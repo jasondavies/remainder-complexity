@@ -80,18 +80,21 @@ theorem slack_pos : 0 < slack H k l := by
 end Scale
 
 
-theorem Sample.one_band (s : Sample S e N w g) (q : Scale H k l)
+/-- A single step only needs the cap on the sample width. This permits a
+change of scale when transferring to real logarithms. -/
+theorem Sample.threshold (s : Sample S e N w g)
+    (hd : 1024 ≤ l) (h₀ : H+2 ≤ l) (hs : sparseSize H ≤ l) (hi : l ≤ k)
+    (hcap : k*l^strength H*l^2*l^strength H ≤ 2^(2*l))
     (hno : ¬Success S H w g) :
     l*low k e N ≤ (l+3)*high k e N + l*slack H k l := by
   let b := k*l^strength H
   let a := b*l^2
   let L := a*l^strength H
   let P := l*fee H a l (2*l) + (l+1)*high k e N + l*k
-  have hi := q.index
-  have hd := q.large
-  have hH := q.opening.trans hi
-  have hb : k ≤ b := budget_le q.lpos k _
-  have ha : k ≤ a := hb.trans (budget_le q.lpos b 2)
+  have hl : 0 < l := by omega
+  have hH := h₀.trans hi
+  have hb : k ≤ b := budget_le hl k _
+  have ha : k ≤ a := hb.trans (budget_le hl b 2)
   have hL : b ≤ L := Nat.mul_le_mul_right _ ha
   have hp : ∀ h, Pivot e N h k l → L ≤ left e h 0 → L ≤ right e h N →
       l*low k e h ≤ P := by
@@ -104,7 +107,7 @@ theorem Sample.one_band (s : Sample S e N w g) (q : Scale H k l)
       by_contra! he
       rw [le_antisymm f.loc he,right,Nat.sub_self] at hr
       omega
-    obtain ⟨F,hF⟩ := s.cover f ha hH hl hr hno q.cap
+    obtain ⟨F,hF⟩ := s.cover f ha hH hl hr hno hcap
     have hm : ∀ j < h, e h ≤ 2^b*(e h-remAt e h (j+1)) := by
       intro j hj
       by_cases ht : j+1 < h
@@ -114,12 +117,17 @@ theorem Sample.one_band (s : Sample S e N w g) (q : Scale H k l)
     exact covered f hh hn hb hm hF
   have h₁ := from_pivots s.seg hd hi hp
   have h₂ : fee H a l (2*l)+2*L+2*k ≤ slack H k l :=
-    allowance_bound hd hi q.size rfl
+    allowance_bound hd hi hs rfl
   have h₃ := Nat.mul_le_mul_left l h₂
   unfold P at h₁
   rw [Nat.mul_add l (2*L),Nat.add_mul l 1,one_mul] at h₁
   rw [Nat.mul_add,Nat.mul_add,Nat.mul_left_comm l 2 k] at h₃
   rw [Nat.add_mul]
   omega
+
+theorem Sample.one_band (s : Sample S e N w g) (q : Scale H k l)
+    (hno : ¬Success S H w g) :
+    l*low k e N ≤ (l+3)*high k e N + l*slack H k l :=
+  s.threshold q.large q.opening q.size q.index q.cap hno
 
 end ShortGCD.Acceleration

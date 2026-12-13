@@ -1460,9 +1460,10 @@ beginning of a segment of length $n'$, every prefix satisfies
 \]
 If $n'\ge N(100p)^{E_1+3}$, every nonzero formal row arising in
 at most $E_1$ further remainders on $v_0,\ldots,v_N$ has absolute
-value at least $v_{n'}$ on this segment. A further subtraction of
-two results is allowed as well. A remainder is taken only with
-positive divisor.
+value at least $v_{n'}$ on this segment. The same holds for
+expression trees of depth at most $E_1$, measuring depth by the
+number of remainder nodes on a longest path. A further subtraction
+of two results is allowed as well. All divisors must be positive.
 \end{lemma}
 
 \begin{proof}
@@ -1478,10 +1479,15 @@ new height and suffices for a subtraction too. Iteration starting
 with $D=\lceil(p+1)N\rceil$ proves the claim.
 \end{proof}
 
-We will apply the lemma after a bounded number of expression
-templates has been specified. In particular in this section and
-the counting argument below we may assume that nonzero rows never
-evaluate to zero. When we produce an arithmetic progression
+In what follows, assuming the reserve means that the segment
+$v_0,\ldots,v_N$ has an extension through $v_{n'}$ satisfying the
+lemma for the depths in use. The available values have their own
+expression trees. We include their initial depths in $E_1$ and
+count only the new operations in a construction from those values.
+The additional depth depends only on $H_0$. Common normalization
+divides all evaluated values by the same positive unit and leaves
+the integer rows unchanged. Thus nonzero rows in the following
+constructions never evaluate to zero. When we produce an arithmetic progression
 \[
               A,\ A+X,\ \ldots,\ A+H_0 X
 \]
@@ -2344,6 +2350,21 @@ bounded-depth expressions for every requested value, with a direct
 bound on the gcd of the pair. This suffices for the early cleanup in
 Section~\ref{sec:cert}. Once the Euclidean cutoff is exceeded,
 independence follows for \emph{any} accepted pair.
+\item The namespace \texttt{Acceleration.Formal} also gives the
+independent-row statement of Proposition~\ref{prop:sample}.
+In \texttt{Operands.lean}, \texttt{bounded\_operands} charges each
+leaf occurrence separately and bounds all intermediate values below
+by the last entry. The proof tracks the actual quotients and the
+sign of the determinant under changes of consecutive pair.
+The reserve, finite-set and small-gap lemmas are in
+\texttt{Guard.lean}, \texttt{SparseList.lean} and
+\texttt{ClosePoints.lean}. For Lemma~\ref{lem:mass},
+\texttt{OneThreshold.lean} uses the integer estimate at
+$2\lambda$. The rounding errors in total length telescope to less
+than one bit. Each edge whose integer length exceeds $k$ has real
+length greater than $k$, so its individual rounding error is at most
+$1/k$ times its real length. This recovers the stated factor
+$1+3/\lambda$.
 \item The files in \texttt{Binary} bound the cost of computing the
 integer parameters. Those in \texttt{Packet} simulate the computation
 and supply the actual initial registers. The interface theorem is

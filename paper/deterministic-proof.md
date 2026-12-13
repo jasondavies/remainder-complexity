@@ -187,6 +187,36 @@ of large edges. [Reserve](../ShortGCD/Acceleration/Reserve.lean)
 ensures that the positive outputs of the chosen expressions stay
 above the final Euclidean entry.
 
+#### The independent-row version
+
+The theorem [`bounded_operands`](../ShortGCD/Acceleration/Operands.lean)
+proves the selection proposition directly with real logarithms. It
+bounds every operand occurrence, with repetitions, and every gate
+in the whole list by $(2H+1)2^{3H+10}$ in total for each count.
+The list has $2H+1$ entries of depth at most $3H+10$. Its two
+distinguished rows are the actual rows of those trees.
+
+* [Coefficients](../ShortGCD/Acceleration/Coefficients.lean) records
+  the minus sign in the determinant at each change of consecutive pair.
+  [Formula](../ShortGCD/Acceleration/Formula.lean) tracks the
+  remainders as well as their integer linear forms.
+* [Guard](../ShortGCD/Acceleration/Guard.lean) proves the reserve for
+  every nonzero generated row, including a final difference.
+  [Independent](../ShortGCD/Acceleration/Independent.lean) uses the
+  strict bound $y/\gcd(x,y) > B$ when $B$ bounds the height of the
+  row for $y$. Proportionality would force both coefficients of that
+  row to be divisible by $y/\gcd(x,y)$, making them zero.
+* [SparseList](../ShortGCD/Acceleration/SparseList.lean) counts the
+  new trees using the available points as leaves. It substitutes their
+  original expressions before checking independence.
+  [ClosePoints](../ShortGCD/Acceleration/ClosePoints.lean) handles
+  nearby residues or a residue near the unit.
+* [LogMass](../ShortGCD/Acceleration/LogMass.lean) compares actual
+  logarithmic lengths with differences of floors. Only the endpoint
+  errors remain in the total. [OneThreshold](../ShortGCD/Acceleration/OneThreshold.lean)
+  works at twice the scale parameter to absorb rounding errors on long
+  edges and recover the factor $1+3/\lambda$ throughout the stated range.
+
 [Local/Trees](../ShortGCD/Acceleration/Local/Trees.lean) gives each
 remainder expression a unary code. At depth zero there are $n+1$
 possibilities, one for each position. At each further depth replace

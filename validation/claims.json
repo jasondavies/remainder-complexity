@@ -947,9 +947,13 @@
       ]
     ],
     "prop:sample": [
-      "Mixed",
-      "The verified version supplies bounded-depth expressions, a size floor and a direct gcd bound. The independent-row formulation is proved in the text.",
+      "Lean",
+      "Actual integer rows on the initial pair, independent output rows, an explicit bound for all operand occurrences and gates, and a floor for every intermediate value. Positivity through the window endpoint suffices.",
       [
+        "Acceleration.Formal.bounded_operands",
+        "Acceleration.Formal.window_list",
+        "Acceleration.Formal.Recipe.sizes",
+        "Acceleration.Formal.Formula.Legal.value",
         "Acceleration.window_seeds",
         "Acceleration.opening_of_room",
         "Acceleration.Local.Attempt.success"
@@ -1009,32 +1013,47 @@
       ]
     ],
     "lem:reserve": [
-      "Mixed",
-      "Bounds on positive expressions and nonvanishing in the coefficient ranges needed by the sample. The separate row statement with its numerical constants is written.",
+      "Lean",
+      "Real prefix bounds and the stated constant 100. The depth bound also allows a final difference of two formal rows.",
       [
+        "Acceleration.Formal.reserve",
+        "Acceleration.Formal.signed_floor",
+        "Acceleration.Formal.Formula.Legal.bound",
         "Acceleration.usable",
         "Acceleration.sample_of_room",
         "Acceleration.Sample.nonzero"
       ]
     ],
     "lem:sparse": [
-      "Mixed",
-      "Lean uses bounded depth, integer spacing and a gcd estimate in place of independent rows.",
+      "Lean",
+      "Real precision and normalization in a common unit. Additional trees use only available values. Substitution recovers the independent rows on the initial pair.",
       [
+        "Acceleration.Formal.sparse_list",
+        "Acceleration.Formal.sparse_integer",
+        "Acceleration.Formal.ready_list",
+        "Acceleration.Formal.Formula.Over.expand",
+        "Acceleration.Formal.Available.pair_bound",
         "Acceleration.Points.ready"
       ]
     ],
     "lem:tiny": [
-      "Mixed",
-      "The small-gap construction in Lean uses integer scales and a coefficient bound.",
+      "Lean",
+      "Real edge lengths, normalized residues and the unit endpoint. Explicit exponents and output counts with independent rows.",
       [
+        "Acceleration.Formal.small_gap_list",
+        "Acceleration.Formal.tiny_gap",
+        "Acceleration.Formal.close_points",
         "Acceleration.Pivot.tiny"
       ]
     ],
     "lem:mass": [
-      "Mixed",
-      "Integer log differences and an explicit slack term. The continuous log proof and its constants are written.",
+      "Lean",
+      "Every contiguous part, the full range of thresholds and the factor 1 + 3/λ on real logarithmic lengths. The proof changes the integer scale before rounding.",
       [
+        "Acceleration.Formal.one_threshold",
+        "Acceleration.Formal.real_band",
+        "Acceleration.Formal.transport",
+        "Acceleration.Sample.threshold",
         "Acceleration.Sample.one_band"
       ]
     ],

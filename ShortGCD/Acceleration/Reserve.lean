@@ -124,14 +124,11 @@ def Opening (S : ℕ → Prop) (H z G : ℕ) :=
     (∀ j, 0 < j → j ≤ H → Get S (depth H) (j*x)) ∧
     (∀ j ≤ H, Get S (depth H) (y+j*x))
 
-theorem opening_of_room (hc : 0 < C) (hH : 0 < H)
-    (s : Window.Bounded C e N) (hn : 2^(rate H*C) ≤ n) (hs : EnoughRoom C n (depth H) N) :
+theorem opening_of_success (hc : 0 < C) (hH : 0 < H)
+    (s : Window.Bounded C e N) (hs : EnoughRoom C n (depth H) N)
+    (h : Success (Entries e n) H (C*n) (Nat.gcd (e 0) (e 1))) :
     Opening (Entries e n) H (e N) (cost (C*n) (Nat.gcd (e 0) (e 1))) := by
-  have he : n ≤ N := by
-    have := height_lower hc n (depth H)
-    unfold EnoughRoom at hs
-    omega
-  obtain ⟨x,y,hx,hy,hg,h₁,h₂⟩ := (sample_of_room hc s hs).success hc (sample_mass s he) hn
+  obtain ⟨x,y,hx,hy,hg,h₁,h₂⟩ := h
   have h₃ : Get (Entries e n) (depth H) x := by simpa using h₁ 1 (by omega) hH
   have h₄ : Get (Entries e n) (depth H) y := by simpa using h₂ 0 (Nat.zero_le _)
   have hp : 0 < y := by
@@ -140,5 +137,14 @@ theorem opening_of_room (hc : 0 < C) (hH : 0 < H)
     rw [show y = 0 by omega,Nat.gcd_zero_right] at hg
     omega
   exact ⟨x,y,(usable hc s hs h₄ hp).1,hp,hy,hg,h₁,h₂⟩
+
+theorem opening_of_room (hc : 0 < C) (hH : 0 < H)
+    (s : Window.Bounded C e N) (hn : 2^(rate H*C) ≤ n) (hs : EnoughRoom C n (depth H) N) :
+    Opening (Entries e n) H (e N) (cost (C*n) (Nat.gcd (e 0) (e 1))) := by
+  have he : n ≤ N := by
+    have := height_lower hc n (depth H)
+    unfold EnoughRoom at hs
+    omega
+  exact opening_of_success hc hH s hs ((sample_of_room hc s hs).success hc (sample_mass s he) hn)
 
 end ShortGCD.Acceleration

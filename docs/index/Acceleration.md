@@ -257,6 +257,26 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Pivot.checks`](../../ShortGCD/Acceleration/Choose.lean#L85)
 - [`ShortGCD.Acceleration.Pivot.choose`](../../ShortGCD/Acceleration/Choose.lean#L109)
 
+## ShortGCD.Acceleration.ClosePoints
+
+- [`ShortGCD.Acceleration.Formal.close_points`](../../ShortGCD/Acceleration/ClosePoints.lean#L24) ✓
+- [`ShortGCD.Acceleration.Formal.tiny_gap`](../../ShortGCD/Acceleration/ClosePoints.lean#L64) ✓
+- [`ShortGCD.Acceleration.Formal.unscale`](../../ShortGCD/Acceleration/ClosePoints.lean#L94) ✓
+- [`ShortGCD.Acceleration.Formal.small_gap_list`](../../ShortGCD/Acceleration/ClosePoints.lean#L109) ✓
+
+## ShortGCD.Acceleration.Coefficients
+
+- [`ShortGCD.Acceleration.Formal.restore_add`](../../ShortGCD/Acceleration/Coefficients.lean#L42) ✓
+- [`ShortGCD.Acceleration.Formal.restore_submul`](../../ShortGCD/Acceleration/Coefficients.lean#L50)
+- [`ShortGCD.Acceleration.Formal.restore_det`](../../ShortGCD/Acceleration/Coefficients.lean#L60) ✓
+- [`ShortGCD.Acceleration.Formal.entry_step`](../../ShortGCD/Acceleration/Coefficients.lean#L70) ✓
+- [`ShortGCD.Acceleration.Formal.value_submul`](../../ShortGCD/Acceleration/Coefficients.lean#L76)
+- [`ShortGCD.Acceleration.Formal.entry_value`](../../ShortGCD/Acceleration/Coefficients.lean#L81) ✓
+- [`ShortGCD.Acceleration.Formal.small.mono`](../../ShortGCD/Acceleration/Coefficients.lean#L93)
+- [`ShortGCD.Acceleration.Formal.small.submul`](../../ShortGCD/Acceleration/Coefficients.lean#L96)
+- [`ShortGCD.Acceleration.Formal.entry_pair`](../../ShortGCD/Acceleration/Coefficients.lean#L105)
+- [`ShortGCD.Acceleration.Formal.entry_small`](../../ShortGCD/Acceleration/Coefficients.lean#L124) ✓
+
 ## ShortGCD.Acceleration.Combine
 
 - [`ShortGCD.Acceleration.with_search`](../../ShortGCD/Acceleration/Combine.lean#L21) ✓
@@ -308,6 +328,26 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Layers.start`](../../ShortGCD/Acceleration/Fold.lean#L188)
 - [`ShortGCD.Acceleration.Layers.close`](../../ShortGCD/Acceleration/Fold.lean#L201)
 
+## ShortGCD.Acceleration.Formula
+
+- [`ShortGCD.Acceleration.Formal.Formula.run_lift`](../../ShortGCD/Acceleration/Formula.lean#L61) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.row_lift`](../../ShortGCD/Acceleration/Formula.lean#L67) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.lift`](../../ShortGCD/Acceleration/Formula.lean#L74) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.above`](../../ShortGCD/Acceleration/Formula.lean#L80) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.bill`](../../ShortGCD/Acceleration/Formula.lean#L86) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.get`](../../ShortGCD/Acceleration/Formula.lean#L93) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.realize`](../../ShortGCD/Acceleration/Formula.lean#L98) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.value`](../../ShortGCD/Acceleration/Formula.lean#L108) ✓
+
+## ShortGCD.Acceleration.Gaps
+
+- [`ShortGCD.Acceleration.Formal.dvd_abs`](../../ShortGCD/Acceleration/Gaps.lean#L24) private
+- [`ShortGCD.Acceleration.Formal.gcd_det`](../../ShortGCD/Acceleration/Gaps.lean#L30) ✓
+- [`ShortGCD.Acceleration.Formal.height_mono`](../../ShortGCD/Acceleration/Gaps.lean#L61)
+- [`ShortGCD.Acceleration.Formal.Available.gap`](../../ShortGCD/Acceleration/Gaps.lean#L64) ✓
+- [`ShortGCD.Acceleration.Formal.Available.pair_bound`](../../ShortGCD/Acceleration/Gaps.lean#L85) ✓
+- [`ShortGCD.Acceleration.Formal.Available.ratio`](../../ShortGCD/Acceleration/Gaps.lean#L106) ✓
+
 ## ShortGCD.Acceleration.Growth
 
 - [`ShortGCD.Acceleration.Bound.of_le`](../../ShortGCD/Acceleration/Growth.lean#L27)
@@ -328,6 +368,15 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Wide.pow`](../../ShortGCD/Acceleration/Growth.lean#L108)
 - [`ShortGCD.Acceleration.Wide.limit`](../../ShortGCD/Acceleration/Growth.lean#L112)
 
+## ShortGCD.Acceleration.Guard
+
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.bound`](../../ShortGCD/Acceleration/Guard.lean#L23) ✓
+- [`ShortGCD.Acceleration.Formal.signed_floor`](../../ShortGCD/Acceleration/Guard.lean#L54) ✓
+- [`ShortGCD.Acceleration.Formal.floor_pair`](../../ShortGCD/Acceleration/Guard.lean#L87) ✓
+- [`ShortGCD.Acceleration.Formal.log_bound`](../../ShortGCD/Acceleration/Guard.lean#L115) ✓
+- [`ShortGCD.Acceleration.Formal.reserve_scale`](../../ShortGCD/Acceleration/Guard.lean#L128) ✓
+- [`ShortGCD.Acceleration.Formal.reserve`](../../ShortGCD/Acceleration/Guard.lean#L145) ✓
+
 ## ShortGCD.Acceleration.Heights
 
 - [`ShortGCD.Acceleration.linear_pair`](../../ShortGCD/Acceleration/Heights.lean#L25)
@@ -337,6 +386,12 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Get.le`](../../ShortGCD/Acceleration/Heights.lean#L89)
 - [`ShortGCD.Acceleration.Get.linear`](../../ShortGCD/Acceleration/Heights.lean#L95)
 - [`ShortGCD.Acceleration.Get.window`](../../ShortGCD/Acceleration/Heights.lean#L113)
+
+## ShortGCD.Acceleration.Independent
+
+- [`ShortGCD.Acceleration.Formal.independent`](../../ShortGCD/Acceleration/Independent.lean#L24) ✓
+- [`ShortGCD.Acceleration.Formal.margin`](../../ShortGCD/Acceleration/Independent.lean#L49) ✓
+- [`ShortGCD.Acceleration.Formal.formula_independent`](../../ShortGCD/Acceleration/Independent.lean#L62) ✓
 
 ## ShortGCD.Acceleration.Local.Counters
 
@@ -510,6 +565,25 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Local.Attempt.success`](../../ShortGCD/Acceleration/Local/Verify.lean#L155) ✓
 - [`ShortGCD.Acceleration.Local.selected_ok`](../../ShortGCD/Acceleration/Local/Verify.lean#L193)
 
+## ShortGCD.Acceleration.LogMass
+
+- [`ShortGCD.Acceleration.Formal.width_eq`](../../ShortGCD/Acceleration/LogMass.lean#L32) ✓
+- [`ShortGCD.Acceleration.Formal.lg_bounds`](../../ShortGCD/Acceleration/LogMass.lean#L38)
+- [`ShortGCD.Acceleration.Formal.width_round`](../../ShortGCD/Acceleration/LogMass.lean#L47) ✓
+- [`ShortGCD.Acceleration.Formal.width_total`](../../ShortGCD/Acceleration/LogMass.lean#L55) ✓
+- [`ShortGCD.Acceleration.Formal.round_total`](../../ShortGCD/Acceleration/LogMass.lean#L67) ✓
+- [`ShortGCD.Acceleration.Formal.round_high`](../../ShortGCD/Acceleration/LogMass.lean#L74) ✓
+- [`ShortGCD.Acceleration.Formal.transport`](../../ShortGCD/Acceleration/LogMass.lean#L95) ✓
+
+## ShortGCD.Acceleration.LogPivot
+
+- [`ShortGCD.Acceleration.Formal.round_edge`](../../ShortGCD/Acceleration/LogPivot.lean#L27)
+- [`ShortGCD.Acceleration.Formal.Controlled.pivot`](../../ShortGCD/Acceleration/LogPivot.lean#L36) ✓
+- [`ShortGCD.Acceleration.Formal.length_lower`](../../ShortGCD/Acceleration/LogPivot.lean#L45) ✓
+- [`ShortGCD.Acceleration.Formal.separated_lg`](../../ShortGCD/Acceleration/LogPivot.lean#L51) ✓
+- [`ShortGCD.Acceleration.Formal.point_le`](../../ShortGCD/Acceleration/LogPivot.lean#L69)
+- [`ShortGCD.Acceleration.Formal.gap_scale`](../../ShortGCD/Acceleration/LogPivot.lean#L75)
+
 ## ShortGCD.Acceleration.Main
 
 - [`ShortGCD.Acceleration.counterexample`](../../ShortGCD/Acceleration/Main.lean#L27) ✓
@@ -523,7 +597,25 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Scale.index`](../../ShortGCD/Acceleration/OneBand.lean#L65)
 - [`ShortGCD.Acceleration.Scale.cap`](../../ShortGCD/Acceleration/OneBand.lean#L67)
 - [`ShortGCD.Acceleration.Scale.slack_pos`](../../ShortGCD/Acceleration/OneBand.lean#L74)
-- [`ShortGCD.Acceleration.Sample.one_band`](../../ShortGCD/Acceleration/OneBand.lean#L83) ✓
+- [`ShortGCD.Acceleration.Sample.threshold`](../../ShortGCD/Acceleration/OneBand.lean#L85) ✓
+- [`ShortGCD.Acceleration.Sample.one_band`](../../ShortGCD/Acceleration/OneBand.lean#L128) ✓
+
+## ShortGCD.Acceleration.OneThreshold
+
+- [`ShortGCD.Acceleration.Formal.room_eventually`](../../ShortGCD/Acceleration/OneThreshold.lean#L28)
+- [`ShortGCD.Acceleration.Formal.wide_eventually`](../../ShortGCD/Acceleration/OneThreshold.lean#L44) ✓
+- [`ShortGCD.Acceleration.Formal.twice_le`](../../ShortGCD/Acceleration/OneThreshold.lean#L50)
+- [`ShortGCD.Acceleration.Formal.Wide.cap`](../../ShortGCD/Acceleration/OneThreshold.lean#L55) ✓
+- [`ShortGCD.Acceleration.Formal.Wide.end_slack`](../../ShortGCD/Acceleration/OneThreshold.lean#L62) ✓
+- [`ShortGCD.Acceleration.Formal.real_band`](../../ShortGCD/Acceleration/OneThreshold.lean#L72) ✓
+- [`ShortGCD.Acceleration.Formal.one_threshold`](../../ShortGCD/Acceleration/OneThreshold.lean#L86) ✓
+
+## ShortGCD.Acceleration.Operands
+
+- [`ShortGCD.Acceleration.Formal.from_success`](../../ShortGCD/Acceleration/Operands.lean#L29) ✓
+- [`ShortGCD.Acceleration.Formal.window_list`](../../ShortGCD/Acceleration/Operands.lean#L37) ✓
+- [`ShortGCD.Acceleration.Formal.window_size`](../../ShortGCD/Acceleration/Operands.lean#L55) ✓
+- [`ShortGCD.Acceleration.Formal.bounded_operands`](../../ShortGCD/Acceleration/Operands.lean#L70) ✓
 
 ## ShortGCD.Acceleration.Packet.Attach
 
@@ -794,6 +886,16 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.logarithmic`](../../ShortGCD/Acceleration/Rate.lean#L105) ✓
 - [`ShortGCD.Acceleration.Rate.integer`](../../ShortGCD/Acceleration/Rate.lean#L129)
 
+## ShortGCD.Acceleration.Recipe
+
+- [`ShortGCD.Acceleration.Formal.Recipe.shift`](../../ShortGCD/Acceleration/Recipe.lean#L29) ✓
+- [`ShortGCD.Acceleration.Formal.realize_family`](../../ShortGCD/Acceleration/Recipe.lean#L37)
+- [`ShortGCD.Acceleration.Formal.recipe_of_opening`](../../ShortGCD/Acceleration/Recipe.lean#L47) ✓
+- [`ShortGCD.Acceleration.Formal.recipe_of_room`](../../ShortGCD/Acceleration/Recipe.lean#L64) ✓
+- [`ShortGCD.Acceleration.Formal.Recipe.total_le`](../../ShortGCD/Acceleration/Recipe.lean#L76)
+- [`ShortGCD.Acceleration.Formal.Recipe.sizes`](../../ShortGCD/Acceleration/Recipe.lean#L84) ✓
+- [`ShortGCD.Acceleration.Formal.Recipe.floor`](../../ShortGCD/Acceleration/Recipe.lean#L89) ✓
+
 ## ShortGCD.Acceleration.Reflection
 
 - [`ShortGCD.Acceleration.Lacunary.subset`](../../ShortGCD/Acceleration/Reflection.lean#L26)
@@ -819,7 +921,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.usable`](../../ShortGCD/Acceleration/Reserve.lean#L91) ✓
 - [`ShortGCD.Acceleration.sample_of_room`](../../ShortGCD/Acceleration/Reserve.lean#L103) ✓
 - [`ShortGCD.Acceleration.sample_mass`](../../ShortGCD/Acceleration/Reserve.lean#L115)
-- [`ShortGCD.Acceleration.opening_of_room`](../../ShortGCD/Acceleration/Reserve.lean#L127) ✓
+- [`ShortGCD.Acceleration.opening_of_success`](../../ShortGCD/Acceleration/Reserve.lean#L127) ✓
+- [`ShortGCD.Acceleration.opening_of_room`](../../ShortGCD/Acceleration/Reserve.lean#L141) ✓
 
 ## ShortGCD.Acceleration.Rows
 
@@ -890,10 +993,33 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Points.diff`](../../ShortGCD/Acceleration/Sparse.lean#L97)
 - [`ShortGCD.Acceleration.Points.ready`](../../ShortGCD/Acceleration/Sparse.lean#L108) ✓
 
+## ShortGCD.Acceleration.SparseList
+
+- [`ShortGCD.Acceleration.Formal.InBand.comparable`](../../ShortGCD/Acceleration/SparseList.lean#L35) ✓
+- [`ShortGCD.Acceleration.Formal.InBand.size`](../../ShortGCD/Acceleration/SparseList.lean#L42) ✓
+- [`ShortGCD.Acceleration.Formal.log_bins`](../../ShortGCD/Acceleration/SparseList.lean#L59) ✓
+- [`ShortGCD.Acceleration.Formal.sparse_list`](../../ShortGCD/Acceleration/SparseList.lean#L85) ✓
+
+## ShortGCD.Acceleration.SparseRows
+
+- [`ShortGCD.Acceleration.Formal.room_margin`](../../ShortGCD/Acceleration/SparseRows.lean#L24) ✓
+- [`ShortGCD.Acceleration.Formal.opening_pair`](../../ShortGCD/Acceleration/SparseRows.lean#L36) ✓
+- [`ShortGCD.Acceleration.Formal.ready_list`](../../ShortGCD/Acceleration/SparseRows.lean#L53) ✓
+- [`ShortGCD.Acceleration.Formal.sparse_integer`](../../ShortGCD/Acceleration/SparseRows.lean#L84) ✓
+
 ## ShortGCD.Acceleration.Streaming
 
 - [`ShortGCD.Acceleration.streaming_gcd`](../../ShortGCD/Acceleration/Streaming.lean#L16) ✓
 - [`ShortGCD.Acceleration.two_pass_gcd`](../../ShortGCD/Acceleration/Streaming.lean#L21) ✓
+
+## ShortGCD.Acceleration.Substitution
+
+- [`ShortGCD.Acceleration.Formal.Formula.Legal.mono`](../../ShortGCD/Acceleration/Substitution.lean#L29)
+- [`ShortGCD.Acceleration.Formal.Formula.Over.expand`](../../ShortGCD/Acceleration/Substitution.lean#L47) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.Over.bill`](../../ShortGCD/Acceleration/Substitution.lean#L56) ✓
+- [`ShortGCD.Acceleration.Formal.Formula.over_of_get`](../../ShortGCD/Acceleration/Substitution.lean#L63)
+- [`ShortGCD.Acceleration.Formal.Formula.choose_over`](../../ShortGCD/Acceleration/Substitution.lean#L71)
+- [`ShortGCD.Acceleration.Formal.new_bill`](../../ShortGCD/Acceleration/Substitution.lean#L95) ✓
 
 ## ShortGCD.Acceleration.Threshold
 

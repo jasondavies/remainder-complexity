@@ -37,8 +37,13 @@ model is faithfully represented by a Lean type.
   The [small instruction set](../ShortGCD/Primitive.lean) has no arithmetic
   constants. Execution fuel is a bound supplied to the semantics. It
   cannot be read by the program. The proofs include the cost of finding
-  a starting interval. Some arithmetic, sampling and renewal lemmas are
-  stated more generally in the paper than in the compiled implementation.
+  a starting interval. The [independent-row argument](../ShortGCD/Acceleration/Operands.lean)
+  tracks the actual expression trees. The [reserve](../ShortGCD/Acceleration/Guard.lean)
+  uses the paper's real prefix bounds. The [finite-set result](../ShortGCD/Acceleration/SparseList.lean)
+  charges only new operations, and the [small-gap result](../ShortGCD/Acceleration/ClosePoints.lean)
+  includes the unit endpoint. The [threshold estimate](../ShortGCD/Acceleration/OneThreshold.lean)
+  applies to all contiguous parts. Some arithmetic and renewal lemmas
+  use different presentations in the manuscript and the executable model.
   The appendix on simpler deterministic and randomized searches is
   written. Its probability calculation is separate from the deterministic
   theorem. The [guide](../paper/deterministic-proof.md) also discusses an

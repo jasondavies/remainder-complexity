@@ -7,7 +7,10 @@
       "Acceleration.Transitions",
       "Deterministic.Quantitative",
       "RecursiveCertificate",
-      "Streaming.Capacity"
+      "Streaming.Capacity",
+      "Acceleration.OneThreshold",
+      "Acceleration.ClosePoints",
+      "Acceleration.SparseList"
     ],
     "checks": [
       "seeded_gcd",

@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,847** explicit theorem and lemma declarations across **563** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,931** explicit theorem and lemma declarations across **577** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 859 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 925 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -18,7 +18,7 @@ The [claim map](CLAIMS.md) links each numbered result to its proof status. The [
 - [`ShortGCD.Streaming.capacity`](../ShortGCD/Streaming/Capacity.lean#L55)
 - [`ShortGCD.Evaluation.exact_optimality`](../ShortGCD/RecursiveCertificate.lean#L243)
 
-Verify 97 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
+Verify 163 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
 
 ### [Shorter remainder derivations by extracting small prime factors](../paper/packed-divisors.tex)
 
@@ -200,7 +200,7 @@ Verify 83 selected statements with `./scripts/check.sh foundations --only lean`.
 
 Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDENCIES.md) for the direct imports of each module.
 
-- [Acceleration](index/Acceleration.md) contains 715 entries.
+- [Acceleration](index/Acceleration.md) contains 799 entries.
 - [Choice](index/Choice.md) contains 101 entries.
 - [Core](index/Core.md) contains 1,233 entries.
 - [Counting](index/Counting.md) contains 196 entries.

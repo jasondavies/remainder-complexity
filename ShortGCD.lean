@@ -18,6 +18,9 @@ public import ShortGCD.Acceleration.Main
 public import ShortGCD.Acceleration.Transitions
 public import ShortGCD.Acceleration.Primitive
 public import ShortGCD.Acceleration.Streaming
+public import ShortGCD.Acceleration.OneThreshold
+public import ShortGCD.Acceleration.ClosePoints
+public import ShortGCD.Acceleration.SparseList
 public import ShortGCD.Streaming.Capacity
 public import ShortGCD.Unimodular
 public import ShortGCD.ProbeControl

@@ -39,7 +39,9 @@ undefined. Read [the proof](ShortGCD/Acceleration/Primitive.lean),
 [the recursive refutation](ShortGCD/Acceleration/Main.lean) and
 [the transition bounds](ShortGCD/Acceleration/Transitions.lean).
 The [proof guide](paper/deterministic-proof.md) explains how one program
-attains all the rates at once.
+attains all the rates at once. For the main selection result, see
+[bounded operands](ShortGCD/Acceleration/Operands.lean) and
+[the threshold estimate for real logarithms](ShortGCD/Acceleration/OneThreshold.lean).
 
 **Unrestricted generation.** Let $G(a,b)$ be the least number of remainder
 calls needed to generate $g$. Each call can use any two earlier values

@@ -497,7 +497,7 @@
   },
   "seeded-gcd": {
     "pages": 36,
-    "pdf_sha256": "963d3f488ef4b13db0f8b7ddd2091837d09f999d30adad09a7dc515fba0e0dd6",
+    "pdf_sha256": "b2d0fc223e096c0e06feecc0368b202b34cb85713c8a8b6ae3bd5c2c449c6841",
     "results": {
       "cor:copies": [
         "2.4",
@@ -553,7 +553,7 @@
       ],
       "thm:det": [
         "A.1",
-        32
+        33
       ],
       "thm:last": [
         "9.2",
@@ -576,7 +576,7 @@
         2
       ]
     },
-    "tex_sha256": "59e46ad3e2a0b24eac8aad336c8d338f2674d2dc268d876b9aae0bccc5334b9f"
+    "tex_sha256": "f8b171bc66933cacc8f1501b6ef130273ee8a1f2a8bad083398ea1a8479f3ec0"
   },
   "shared-subtrees": {
     "pages": 10,

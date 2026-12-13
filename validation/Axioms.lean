@@ -226,6 +226,8 @@ import ShortGCD
 #print axioms ShortGCD.tendsto_card_callsCoprimeness_loglog
 
 -- @target remainder-certificates
+#print axioms ShortGCD.Residues.Forces.zero_reachable
+#print axioms ShortGCD.Residues.Forces.certificate
 #print axioms ShortGCD.Diagram.interior_bound
 #print axioms ShortGCD.Reach.dvd
 #print axioms ShortGCD.Residues.anchor_eq

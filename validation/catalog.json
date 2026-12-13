@@ -81,7 +81,8 @@
       "Residues.Comparison",
       "Residues.Optimal",
       "Residues.Spectrum",
-      "Lucas.Certificates"
+      "Lucas.Certificates",
+      "Residues.Marking"
     ],
     "checks": [
       "certificates"

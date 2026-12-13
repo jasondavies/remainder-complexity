@@ -51,9 +51,9 @@ model is faithfully represented by a Lean type.
   best branch. The transfer theorem includes the seven extra registers.
 * **[Exact certificates](../paper/remainder-certificates.pdf).**
   The classification, comparison and program costs are pointwise. The
-  program attaining a minimum may depend on the input. In the marked
-  certificate argument the proof that the zero test can be supplied is
-  explained in the text. [The note on decision costs](../paper/exact-certificates.md)
+  program attaining a minimum may depend on the input. The
+  [marking proof](../ShortGCD/Residues/Marking.lean) shows that forcing both
+  inputs supplies its own zero test. [The note on decision costs](../paper/exact-certificates.md)
   spells out the distinction between the predicate requiring positive
   inputs and `Nat.Coprime`. Cost counts facts, with tests free.
 * **[Fibonacci and Lucas pairs](../paper/lucas-gcd.pdf).** The bound

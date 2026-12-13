@@ -63,6 +63,11 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Residues.Plan.Fits.run`](../../ShortGCD/Residues/Execute.lean#L110)
 - [`ShortGCD.Residues.Plan.realizes`](../../ShortGCD/Residues/Execute.lean#L132) ✓
 
+## ShortGCD.Residues.Marking
+
+- [`ShortGCD.Residues.Forces.zero_reachable`](../../ShortGCD/Residues/Marking.lean#L17) ✓
+- [`ShortGCD.Residues.Forces.certificate`](../../ShortGCD/Residues/Marking.lean#L42) ✓
+
 ## ShortGCD.Residues.Optimal
 
 - [`ShortGCD.Residues.of_eval`](../../ShortGCD/Residues/Optimal.lean#L26)

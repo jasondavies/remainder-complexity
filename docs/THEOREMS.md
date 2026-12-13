@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,578** explicit theorem and lemma declarations across **513** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,580** explicit theorem and lemma declarations across **514** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 721 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 723 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -48,7 +48,7 @@ Verify 19 selected statements with `./scripts/check.sh fixed-register-gcd --only
 - [`ShortGCD.TwoRegisters.optimal`](../ShortGCD/TwoRegisterOptimal.lean#L57)
 - [`ShortGCD.ThreeRegisters.separation`](../ShortGCD/ThreeRegisters.lean#L251)
 
-Verify 51 selected statements with `./scripts/check.sh remainder-certificates --only lean`.
+Verify 53 selected statements with `./scripts/check.sh remainder-certificates --only lean`.
 
 ### [A deterministic remainder algorithm for Fibonacci and Lucas pairs](../paper/lucas-gcd.tex)
 
@@ -197,7 +197,7 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Modulus](index/Modulus.md) contains 180 entries.
 - [Packed](index/Packed.md) contains 456 entries.
 - [Recent](index/Recent.md) contains 157 entries.
-- [Residues](index/Residues.md) contains 110 entries.
+- [Residues](index/Residues.md) contains 112 entries.
 - [Search](index/Search.md) contains 208 entries.
 - [Space](index/Space.md) contains 144 entries.
 - [Streaming](index/Streaming.md) contains 85 entries.

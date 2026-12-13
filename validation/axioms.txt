@@ -195,6 +195,8 @@
 'ShortGCD.G_le_callsGcd' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ShortGCD.callsCoprimeness_eq_G' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ShortGCD.tendsto_card_callsCoprimeness_loglog' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShortGCD.Residues.Forces.zero_reachable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ShortGCD.Residues.Forces.certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ShortGCD.Diagram.interior_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ShortGCD.Reach.dvd' depends on axioms: [propext, Classical.choice, Quot.sound]
 'ShortGCD.Residues.anchor_eq' depends on axioms: [propext, Classical.choice, Quot.sound]

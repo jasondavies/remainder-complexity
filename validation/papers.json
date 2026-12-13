@@ -348,7 +348,7 @@
   },
   "remainder-certificates": {
     "pages": 9,
-    "pdf_sha256": "a44e87c2bd95e9f85ac6a627c3e9d9bff089e737580170ea885a8822d6ffd0b6",
+    "pdf_sha256": "0be22d2fd2f8740a3103bc063d309aec7fb2ab06293ced15b0b9740d55461b6d",
     "results": {
       "lem:basic": [
         "2.1",
@@ -387,7 +387,7 @@
         6
       ]
     },
-    "tex_sha256": "98128d73671448a6eb842f2faa0a5d3f4f2bf93d30373e343a857743415a059d"
+    "tex_sha256": "049e975b0d3b93e9473e15936931591ba857e61ad76b149dcef4dc96c137d872"
   },
   "remainder-search": {
     "pages": 9,

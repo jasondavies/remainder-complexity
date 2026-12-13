@@ -110,7 +110,7 @@ command for a smaller selection. The last two rows are supporting notes.
 | 97 | `./scripts/check.sh seeded-gcd` | `./scripts/replay.sh seeded-gcd` | [`seeded_gcd`](../scripts/check_seeded_gcd.py), [`greedy_probe`](../scripts/check_greedy_probe.py) |
 | 48 | `./scripts/check.sh packed-divisors` | `./scripts/replay.sh packed-divisors` | [`packed_divisors`](../scripts/check_packed_divisors.py), [`moments`](../scripts/check_moments.py) |
 | 19 | `./scripts/check.sh fixed-register-gcd` | `./scripts/replay.sh fixed-register-gcd` | [`fixed_register`](../scripts/check_fixed_register.py) |
-| 51 | `./scripts/check.sh remainder-certificates` | `./scripts/replay.sh remainder-certificates` | [`certificates`](../scripts/check_certificates.py) |
+| 53 | `./scripts/check.sh remainder-certificates` | `./scripts/replay.sh remainder-certificates` | [`certificates`](../scripts/check_certificates.py) |
 | 29 | `./scripts/check.sh lucas-gcd` | `./scripts/replay.sh lucas-gcd` | [`lucas`](../scripts/check_lucas.py) |
 | 36 | `./scripts/check.sh remainder-search` | `./scripts/replay.sh remainder-search` | [`search`](../scripts/check_search.py) |
 | 0 | `./scripts/check.sh shared-subtrees` | Written proof | [`search`](../scripts/check_search.py), [`airy`](../scripts/check_airy.py) |

@@ -30,6 +30,7 @@ public import ShortGCD.QuotientDepth
 public import ShortGCD.Lucas.Main
 public import ShortGCD.RegisterSeparation
 public import ShortGCD.Residues.Optimal
+public import ShortGCD.Residues.Marking
 public import ShortGCD.Residues.Comparison
 public import ShortGCD.Residues.Spectrum
 public import ShortGCD.Lucas.Certificates

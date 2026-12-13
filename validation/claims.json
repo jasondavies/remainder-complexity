@@ -642,13 +642,15 @@
       ]
     ],
     "prop:mark": [
-      "Mixed",
-      "Exact divisors, necessity and sufficiency in Lean with a recorded test on zero. The last step justifying the availability of that test is written.",
+      "Lean",
+      "Exact divisions and completeness of the marking criterion, including reachability of zero.",
       [
         "Residues.has_exact",
         "Residues.anchor_eq",
         "Residues.forces",
-        "Residues.certifies"
+        "Residues.certifies",
+        "Residues.Forces.zero_reachable",
+        "Residues.Forces.certificate"
       ]
     ],
     "thm:one": [

@@ -92,6 +92,14 @@ availability of a URL.
   nonuniform constructions it needs in both directions, including a
   five-layer conversion for the specific residue gates used here.
 
+* Katharina Lürwer-Brüggemeier and Martin Ziegler,
+  [On Faster Integer Calculations using Non-Arithmetic Primitives](https://arxiv.org/pdf/0709.0624),
+  Section 2.1, [Algorithm 3, Corollary 4 and Scholium 5](https://arxiv.org/pdf/0709.0624#page=3).
+  They give constant-time evaluation on a finite domain with stored
+  constants and credit a proof to Bshouty. Their algorithm extracts a
+  coefficient from a product. The packed-divisors and circuit papers
+  reduce the packed value modulo the difference of base and argument.
+  They bound the sizes of the constants for their particular polynomials.
 * Sidi Mohamed Sedjelmaci, [Arithmetic of Remainders and Δ-GCD algorithm](https://lipn.univ-paris13.fr/~sedjelmaci/issac13.pdf),
   author-hosted manuscript dated 12 January 2013. Section 2 and
   Proposition 2.1 give a basis for multiples reduced modulo an odd
@@ -114,6 +122,13 @@ availability of a URL.
   *Algorithmica* 46(1), 137–148 (2006). The authors analyze the
   probability that two random linear forms have the desired gcd.
   The argument here samples a single form at a changing modulus.
+* Sidi Mohamed Sedjelmaci,
+  [A parallel extended GCD algorithm](https://doi.org/10.1016/j.jda.2006.12.009),
+  *Journal of Discrete Algorithms* 6 (2008), 526–538.
+  [Theorem 20 and its proof](https://lipn.fr/~sedjelmaci/JDA08.pdf#page=12)
+  give the two-input CRCW PRAM time and processor bounds including
+  recovery of Bézout coefficients. The parallel Bézout paper measures
+  threshold depth with a number of inputs that can grow.
 * S. M. Sedjelmaci,
   [Two fast parallel GCD algorithms of many integers](https://doi.org/10.1145/3087604.3087610),
   ISSAC 2017. The [author copy](https://lipn.univ-paris13.fr/~sedjelmaci/Sed17.pdf)

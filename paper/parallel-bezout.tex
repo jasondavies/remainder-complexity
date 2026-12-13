@@ -133,8 +133,13 @@ layout of Section~\ref{sec:network}.
 Cooperman, Feisel, von zur Gathen and Havas~\cite{cfgh} reduce
 many inputs to a pair by random linear combinations.
 Von zur Gathen and Shparlinski~\cite{gs} analyze the probability of
-preserving the gcd using small coefficients. Sedjelmaci~\cite{sed}
-gives CRCW PRAM algorithms for many integers, with a time bound
+preserving the gcd using small coefficients.
+For two $n$-bit integers Sedjelmaci~\cite[Theorem~20]{ext}
+computes the gcd and B\'ezout coefficients in
+$O_\varepsilon(n/\log n)$ time on a CRCW PRAM with
+$O(n^{1+\varepsilon})$ processors for each fixed $\varepsilon>0$.
+His later work~\cite{sed} gives CRCW PRAM algorithms for many
+integers, with a time bound
 independent of the arity over a specified range, and discusses
 extended gcd in Section~6.1. We use random combinations directly
 at every value of a changing modulus. We will not need the gcd
@@ -664,6 +669,12 @@ J. von zur Gathen and I.~E. Shparlinski.
 \emph{GCD of random linear combinations}.
 Algorithmica \textbf{46} (2006), 137--148.
 \href{https://cosec.bit.uni-bonn.de/fileadmin/user_upload/publications/pubs/gatshp06.pdf}{Author copy}.
+
+\bibitem{ext}
+S.~M. Sedjelmaci.
+\emph{A parallel extended GCD algorithm}.
+Journal of Discrete Algorithms \textbf{6} (2008), 526--538.
+\href{https://doi.org/10.1016/j.jda.2006.12.009}{Published article}.
 
 \bibitem{sed}
 S.~M. Sedjelmaci.

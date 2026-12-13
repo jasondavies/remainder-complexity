@@ -333,7 +333,12 @@ $f(1)\le(d_0+1)R\le2^{b_0}$. For $x\le L\le2^{b_0}$ we have
 Since $A\equiv x\pmod{A-x}$, the first remainder in~\eqref{eq:table}
 equals $f(x)$, the second equals $Y(x)$, and~\eqref{eq:error}
 proves the formula. This uses the packed polynomial evaluation
-in~\cite[Section 3]{packed}.
+in~\cite[Section 3]{packed}. For an earlier constant-time evaluation
+by extracting a coefficient from a product see
+L\"urwer-Br\"uggemeier and Ziegler~\cite[Section~2.1]{lz}.
+For the circuit simulation the bit bound matters. The polynomial
+above selects residues without tabulating the output on every
+possible input word.
 
 The data word satisfies
 \[
@@ -1120,6 +1125,11 @@ Journal of Computer and System Sciences \textbf{65} (2002),
 \href{https://doi.org/10.1016/S0022-0000(02)00025-9}{Published article}.
 \href{https://www.cs.rutgers.edu/~allender/papers/division.pdf}{Author version}
 for theorem numbering.
+
+\bibitem{lz}
+K.~L\"urwer-Br\"uggemeier and M.~Ziegler.
+\emph{On faster integer calculations using non-arithmetic primitives}.
+\href{https://arxiv.org/pdf/0709.0624}{arXiv:0709.0624} (2007).
 
 \bibitem{packed}
 J.~Davies.

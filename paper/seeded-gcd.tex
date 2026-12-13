@@ -147,11 +147,11 @@ program must also find the operands, keep the necessary values in
 finitely many registers and recognize the answer. The constants
 here are enormous. A matching lower bound in $L$ remains open.
 
-Bshouty \cite{bshouty} obtained the same asymptotic order for a
-random access machine equipped with shifts and indirect addressing
-\cite[p.~2]{earlier}. Here the program must build and access its
-table with a fixed number of registers using only the two Euclidean
-primitives.
+For inputs bounded by $N$, Bshouty~\cite{bshouty} obtained
+$O(\log N/\log\log N)$ time on a random access machine with
+shifts and indirect addressing, as described in~\cite[p.~2]{earlier}.
+Here the program must build and access its table with a fixed
+number of registers using only the two Euclidean primitives.
 
 On some familiar inputs one can do much better. A companion
 paper \cite{lucas} combines the general bounds with a deterministic
@@ -170,10 +170,34 @@ on an appropriate Euclidean interval. All slower or unsuccessful
 attempts fit the same asymptotic budget. No input length or target
 speed is supplied to the program.
 
-Section~\ref{sec:deterministic} proves the theorem from two propositions.
-Sections~\ref{sec:arithmetic}--\ref{sec:improve} give the fast calculation
-and show how to set it up from a fixed list. Sections~\ref{sec:progression}
-and \ref{sec:mass} obtain the list from a bounded number of operands.
+\paragraph{How one program finds the operands.}
+Proposition~\ref{prop:engine} starts the fast calculation from
+a short list of multiples of $x$ and their translates by $y$.
+Proposition~\ref{prop:sample} supplies such a list from an interval
+of the Euclidean path on which the average decrease in bit length
+is small enough. Its key guarantee is that the number of entries
+needed stays bounded even as the interval grows. Thus the program
+can enumerate the possibilities in time polynomial in the interval
+length, recomputing entries as needed.
+
+Why should this search pay for itself? The program doubles the
+length of the path it explores. Within each stage it repeatedly
+uses one zero test to choose between two shorter intervals.
+Scanning costs less at each successive level, and the time allowed
+for trying lists doubles. Both sums are bounded by a constant
+times the initial length. The program saves only the most promising
+calculation and gives it a deadline. It can certify a positive
+answer simply by checking that it divides both inputs, since
+every value it has generated is a multiple of their gcd.
+
+The program never tests the hypothesis on the average decrease.
+Section~\ref{sec:deterministic} shows that by the required time
+some path of choices makes the retained calculation reliable and
+gives it enough time to finish. Even the counters used to enforce
+the deadlines can be represented by pairs of positions on Euclid's
+path. Sections~\ref{sec:arithmetic}--\ref{sec:improve} prove
+Proposition~\ref{prop:engine}. Sections~\ref{sec:progression}
+and~\ref{sec:mass} prove Proposition~\ref{prop:sample}.
 Section~\ref{sec:optimal} proves a complementary lower bound in
 terms of the actual number of Euclidean divisions. Section~\ref{sec:stream}
 separates one pass from two for a stream of inputs. The appendix

@@ -351,6 +351,14 @@ multiplications and integer divisions. Remainders cost a bounded
 number of these operations. We will implement them in the next
 section, including the supply of their constants.
 
+L\"urwer-Br\"uggemeier and Ziegler~\cite[Section~2.1]{lz} evaluate a
+fixed polynomial on a finite domain in constant time with precomputed
+integers. They extract a coefficient from a product and give an
+explicit bound on the base. We use a single
+remainder for the extraction. The point here is to recover the
+entire common factor with two such evaluations and to bound the
+cost of constructing the five constants by remainders.
+
 \begin{lemma}[Packed polynomial evaluation]\label{lem:poly}
 Suppose $f$ has nonnegative integer coefficients, degree at most
 $s$ and $f(1)\le 2^b$. For $D=2^{b(s+1)+2}$ and $0\le m\le 2^b$,
@@ -1430,6 +1438,11 @@ Research note, \texttt{paper/quotient-chains.md}.
 The \texttt{remainder-complexity} project.
 \emph{Counting remainder programs by histories and divisor ranks}.
 Companion research draft, \texttt{paper/quotient-chains.tex}.
+
+\bibitem{lz}
+K.~L\"urwer-Br\"uggemeier and M.~Ziegler.
+\emph{On faster integer calculations using non-arithmetic primitives}.
+\href{https://arxiv.org/pdf/0709.0624}{arXiv:0709.0624} (2007).
 
 \bibitem{sorenson}
 J.~P. Sorenson.

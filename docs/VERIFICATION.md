@@ -74,7 +74,7 @@ failure. Neither script updates the recorded results.
    [index.py](../scripts/index.py) compares this inventory with the
    source declarations, direct imports, target scopes, manuscript
    references and committed indexes.
-2. **Computations** reruns all 22 distinct scripts and compares standard
+2. **Computations** reruns all 23 distinct scripts and compares standard
    output with [validation](../validation/). The large prefix enumeration
    is included by default. `--quick` skips only this enumeration.
 3. **Papers** builds each selected TeX file alone in a temporary directory

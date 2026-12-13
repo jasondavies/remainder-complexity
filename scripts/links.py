@@ -140,8 +140,13 @@ def main():
                 require(tag in CATALOG, f"Unknown verification target {tag} in {src}")
                 if cmd == "replay":
                     require(goals(tag), f"No Lean replay target for {tag} in {src}")
+    guide = read(Path("docs/VERIFICATION.md"))
+    check_count = len(list(checks("all")))
+    require(f"all {check_count} distinct scripts" in guide,
+            "Update the number of computations in docs/VERIFICATION.md.")
+    require(f"contains {len(pages)} research manuscripts" in read(Path("README.md")),
+            "Update the manuscript count in README.md.")
     for tag in CATALOG:
-        guide = read(Path("docs/VERIFICATION.md"))
         require(verification_line(tag) in guide.splitlines(),
                 f"Review the verification instructions for {tag}.")
     print(f"Checked {counts['local'] + counts['anchor']} local Markdown links "

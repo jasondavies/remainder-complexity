@@ -12,6 +12,13 @@ from tempfile import TemporaryDirectory
 from catalog import ALLOWED, CATALOG, expected_axioms, goals, modules, require, run, setup
 
 
+def reported_theorems(output):
+    """Count exact names, ignoring the optional universe parameters in NanoDa headers."""
+    return Counter(re.findall(
+        r"^theorem[ \t]+([^\s{}:]+?)(?:\.\{\w+(?:,[ \t]*\w+)*\})?(?=\s|:|$)", output, re.M
+    ))
+
+
 def replay(tag, jobs, highlights):
     audited = expected_axioms()
     names = goals(tag, highlights)
@@ -46,7 +53,7 @@ def replay(tag, jobs, highlights):
                                 stderr=subprocess.STDOUT, encoding="utf8")
         if result.returncode:
             raise SystemExit(result.stdout[-4000:])
-        seen = Counter(re.findall(r"^theorem\s+(\S+)", result.stdout, re.M))
+        seen = reported_theorems(result.stdout)
         missing = [name for name in names if seen[name] != 1]
         require(not missing, f"Missing or duplicated NanoDa statements {missing}")
         ok = re.search(r"Checked [1-9][0-9]* declarations with no errors", result.stdout)

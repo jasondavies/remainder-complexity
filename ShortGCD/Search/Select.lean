@@ -74,7 +74,7 @@ lemma Best.replace (hx : V.Best S x) (hy : V.Has (term i))
   · exact he
   exact Nat.dvd_antisymm ((hx.wins p ep j hj he) ▸ hd p ep) (hm p ep)
 
-theorem select (hr : V.Ready (terms h)) (hs : S ⊆ terms h) :
+theorem select_subset (hr : V.Ready S) (hs : S ⊆ terms h) :
     V.Plan S.card (fun U => ∃ x, U.Best S x) := by
   induction S using Finset.induction_on with
   | empty =>
@@ -83,9 +83,9 @@ theorem select (hr : V.Ready (terms h)) (hs : S ⊆ terms h) :
   | @insert i S hn ih =>
     rw [card_insert_of_notMem hn]
     have hi := hs (mem_insert_self ..)
-    apply (ih ((subset_insert ..).trans hs)).bind
+    apply (ih (fun j hj => hr j (mem_insert_of_mem hj)) ((subset_insert ..).trans hs)).bind
     rintro R he ⟨x,hx⟩
-    have hy := (hr _ hi).persist he
+    have hy := (hr _ (mem_insert_self ..)).persist he
     apply Plan.split hy
     · intro U hu hz
       apply Plan.done
@@ -114,18 +114,22 @@ theorem select (hr : V.Ready (terms h)) (hs : S ⊆ terms h) :
     have hd : term i p ∣ x p := heq.symm ▸ hx'.multiple p ep
     exact (Nat.mod_eq_zero_of_dvd hd).not_gt (hnz p ep)
 
+theorem select (hr : V.Ready (terms h)) (hs : S ⊆ terms h) :
+    V.Plan S.card (fun U => ∃ x, U.Best S x) :=
+  select_subset (fun j hj => hr j (hs hj)) hs
+
 lemma Best.correct {p : Input} (hx : V.Best (terms h) x) (ep : V.allowed p) (hc : cost p ≤ h) :
     x p = answer p := by
   obtain ⟨i,hi,he⟩ := occurrence _ (V.pos p ep) hc
   exact hx.wins p ep _ hi he
 
 lemma verify (hx : V.Best (terms h) x) : V.Solves h 2 := by
-  apply Plan.rem V.has_left hx.has hx.positive h 1
+  apply (Plan.rem V.has_left hx.has hx.positive).solves h 1
   intro U hu hm
   apply branch hm
   · intro T ht ha
     have hx' := hx.persist (hu.trans ht)
-    apply Plan.rem T.has_right hx'.has hx'.positive h 0
+    apply (Plan.rem T.has_right hx'.has hx'.positive).solves h 0
     intro R hr hn
     apply branch hn
     · intro A hA hb
@@ -155,7 +159,7 @@ lemma verify (hx : V.Best (terms h) x) : V.Solves h 2 := by
   omega
 
 lemma finish (hr : V.Ready (terms h)) : V.Solves h ((terms h).card+2) := by
-  apply select hr (Finset.Subset.refl _) h 2
+  apply (select hr (Finset.Subset.refl _)).solves h 2
   rintro U _ ⟨x,hx⟩
   exact verify hx
 

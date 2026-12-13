@@ -839,9 +839,41 @@
       ]
     ],
     "thm:random": [
-      "Written",
-      "Expected and hard budgets for a random tape, including the one-bit construction. The proof uses the deterministic tables.",
-      []
+      "Lean",
+      "The two limiting constants for measurable random policies. A fair bit suffices for the leading expected bound at probability one.",
+      [
+        "Search.Batch.randomized",
+        "Search.Batch.finite_bounds",
+        "Search.Batch.one_bit",
+        "Search.Batch.Average",
+        "Search.Batch.Strict",
+        "Search.Batch.Exec.trial"
+      ]
+    ],
+    "prop:randomlower": [
+      "Lean",
+      "Finite bounds on the same family with prescribed gcd and generation cost. The deterministic promise loses at most one call.",
+      [
+        "Search.Tape.random_lower",
+        "Search.Tape.hard_budget",
+        "Search.Tape.certain",
+        "Search.Tape.Costs.prefix",
+        "Search.Tape.Costs.mass",
+        "Search.Batch.Average.lower",
+        "Search.Batch.Strict.lower"
+      ]
+    ],
+    "prop:randomupper": [
+      "Lean",
+      "Two reversed batch orders and one uniform subset. The decision trees compile to policies with the same cost on the full transcript.",
+      [
+        "Search.Batch.average_bounds",
+        "Search.Batch.strict_bounds",
+        "Search.Batch.one_bit",
+        "Search.Batch.sample",
+        "Search.Batch.Exec.policy",
+        "Search.Batch.Exec.compile"
+      ]
     ]
   },
   "fixed-register-gcd": {

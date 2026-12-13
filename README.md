@@ -126,7 +126,7 @@ to check a single development.
 | [Sublogarithmic gcd with a fixed number of registers](paper/fixed-register-gcd.pdf) · [TeX](paper/fixed-register-gcd.tex) | One nondeterministic program under minimum convergent cost, including an all-branches-terminate variant. |
 | [The exact cost of certifying a greatest common divisor](paper/remainder-certificates.pdf) · [TeX](paper/remainder-certificates.tex) | Pointwise classification, equality with decision costs and exact register effects. |
 | [A deterministic remainder algorithm for Fibonacci and Lucas pairs](paper/lucas-gcd.pdf) · [TeX](paper/lucas-gcd.tex) | Logarithmic time in the index and sharp generation thresholds on Fibonacci pairs. |
-| [The cost of finding a short remainder computation](paper/remainder-search.pdf) · [TeX](paper/remainder-search.tex) | Exact minimax comparison cost and a factor approaching two for zero tests. |
+| [The cost of finding a short remainder computation](paper/remainder-search.pdf) · [TeX](paper/remainder-search.tex) | Exact comparison cost, a factor approaching two for zero tests, and both randomized minimax constants. |
 | [Leading constants for trees with shared subtrees](paper/shared-subtrees.pdf) · [TeX](paper/shared-subtrees.tex) | Airy asymptotics for the search counts. Written proof with symbolic checks. |
 | [Recursion is stronger than iteration over remainders](paper/recursion-over-remainders.pdf) · [TeX](paper/recursion-over-remainders.tex) | Separation already for binary input, with an exact space bound for the example. |
 | [Searching for a mark with one register](paper/marked-trees.pdf) · [TeX](paper/marked-trees.tex) | One-register nondeterminism and the precise languages of deterministically searchable addresses. |
@@ -160,8 +160,10 @@ The mathematical dependencies are easier to follow by question.
   divisions through the last exact division, the zero-test certificate
   costs $\min(\ell,G+2)$. [Optimal paths](paper/optimal-paths.md)
   discusses where Euclid attains the pointwise minimum. Search counts
-  all possible computations of a given size. The tree paper studies the
-  asymptotics of those counts separately.
+  all possible computations of a given size. The [randomized result](ShortGCD/Search/Batch/Limits.lean)
+  shows that a single fair bit halves the leading expected cost relative
+  to the deterministic worst case. The tree paper studies the asymptotics
+  of the counts separately.
 * **Which resources matter?** The hierarchy and two-register papers count
   generation under live storage constraints. The recursion and marked-tree
   papers address Problems x2G.6 and x2G.4 in the

@@ -1,0 +1,4 @@
+Deadline and expectation inequalities verified for 340 nonempty success counts.
+h=2 A=96 pairs=4560 promised=2507 exact=1308 max forward+reverse=(14, 30) subset runs=36480
+h=3 A=64 pairs=2016 promised=1829 exact=545 max forward+reverse=(25, 65) subset runs=258048
+h=4 A=192 pairs=18336 promised=17679 exact=4029 max forward+reverse=(67, 174) subset runs=0

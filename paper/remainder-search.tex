@@ -8,7 +8,7 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
 \hypersetup{pdftitle={The cost of finding a short remainder computation},
-  pdfsubject={Generation, deterministic gcd search and the price of comparisons}}
+  pdfsubject={Generation, randomized gcd search and the price of comparisons}}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
@@ -58,7 +58,10 @@ programs is $(2+O((\log h)/h))W_h$. Here $\log W_h=h\log h+O(h)$.
 For $h\ge1$ the lower bounds hold at generation cost exactly $h$,
 with the gcd prescribed and both inputs arbitrarily large. The upper bound with
 zero tests already holds for finite register programs, one per cutoff.
-The main results are formalized in Lean.
+With a random tape and required success probability $p$, the
+least hard budget and the optimal expected cost have leading
+terms $pW_h$ and $pW_h/2$ with free comparisons, twice these
+with only zero tests. The results are formalized in Lean.
 \end{abstract}
 
 \noindent\textbf{Status.} AI-assisted research draft for independent
@@ -522,107 +525,227 @@ Now $hW_{h-1}\le2W_h$, proving the estimate.
 
 \section{Randomized search}\label{sec:random}
 
-We give an extension in the decision model. A random tape, independent
-of the inputs, can be used during the computation. After fixing the
-tape the computation is a deterministic strategy, possibly partial,
-using only the allowed observations and returning a stored value.
-Count every nonterminating or illegal run as having infinite cost.
-Consider the supremum of the expected number of calls on the promise
-$a>b>0$, $G\le h$. We also consider a hard budget on that domain,
-valid on every run.
+A single random bit suffices to halve the leading term in
+worst-case expected cost. We first specify exactly what can be
+observed when that bit, or a longer random tape, is fixed.
+
+A tape is drawn independently of the input on a probability space.
+Conditional on it, a policy can return a stored value or choose
+two stored operands for a remainder. Keep a fresh location for
+every result. Thus after $n$ calls the policy can use $n$ and the
+entire history of allowed observations. With comparisons it can
+test order, zero and one. In the other model it can test only zero.
+For either model, identical observations must give the same action
+on a fixed tape. These policies include computations with arbitrary
+internal control. To simulate them, replay the free steps from their
+earlier observations and the fixed tape. Charge an illegal or
+nonterminating computation infinite cost. For lower bounds one may
+replace a decision to stall forever before the next query, or an
+illegal query, by returning the first input. This only improves cost
+and cannot destroy a correct return.
+
+Assume the stopping and success events through every finite number
+of calls are measurable. Write $E_h(p)$ for the infimum of the
+worst expected cost, and $B_h(p)$ for the least budget valid on
+\emph{every} tape, in both cases requiring probability of success
+at least $p$ on every promised input $a>b>0$, $G(a,b)\le h$.
+Expected cost can equivalently be bounded by bounding the expectations
+of all finite truncations, by monotone convergence. We suppress the
+observation model in the notation. Put
+\[
+  w=\begin{cases}0&\text{with comparisons},\\
+                  1&\text{with zero tests alone},\end{cases}
+  \qquad \lambda=1+w,\qquad M=M_h .
+\]
 
 \begin{theorem}\label{thm:random}
-Fix $0<p\le1$ and require probability of correctness at least $p$
-on every promised pair. Write $\lambda=1$ for free comparisons and
-$\lambda=2$ for the zero test alone. As $h\to\infty$, the infimum
-worst-case expected cost and the least hard budget are respectively
+Fix $0<p\le1$. As $h\to\infty$,
 \[
-          (p+o(1))\,\lambda W_h/2,\qquad
-          (p+o(1))\,\lambda W_h .
+       \frac{E_h(p)}{W_h}\longrightarrow \frac{p\lambda}{2},
+       \qquad
+       \frac{B_h(p)}{W_h}\longrightarrow p\lambda.
 \]
-For $p=1$ the expected bound is attained to leading order by choosing
-between two total deterministic gcd programs with one fair bit.
-For general $p$ we allow an initial random choice of prescribed
-probability. The lower bounds apply even at fixed $G=h$, fixed
+For $p=1$ the expected bound is attained to leading order by
+choosing between two total deterministic gcd programs with one
+fair bit. The lower bounds apply even at fixed $G=h$, fixed
 positive gcd and any lower threshold on the inputs.
 \end{theorem}
 
+\subsection{Finite lower bounds}
+
+\begin{proposition}\label{prop:randomlower}
+For $h\ge2$, $0<p\le1$, we have
+\begin{equation}\label{eq:rlower}
+ E_h(p)\ \ge\
+ p\left(h-1+\frac{\lambda(M+1)}{2}-\frac{w}{M}\right),
+ \qquad B_h(p)\ \ge\ h-1+\lambda pM-w .
+\end{equation}
+It suffices to require the stated performance on the restricted
+inputs of Theorem~\ref{thm:random}. A deterministic strategy
+correct on those inputs needs at least $W_h+w(M-1)$ calls in the
+worst case, even for $h=1$.
+\end{proposition}
+
 \begin{proof}
-Put $M=M_h$ with $h\ge1$. Take an ordinary table and one exceptional
-pair for each $d\in\level_h$, with budget $T=\lambda M$. This is
-large enough for Lemma~\ref{lem:exact}. Give the $M$ exceptional
-pairs equal weight. Fix the random tape.
+Put $d=h-1$ and $T=W_h+wM$. Use an ordinary table through $T$
+calls and a table with exception $i$ for each $i\in\level_h$.
+Take the labels above the given threshold and use the prescribed
+gcd $g$. Since $T\ge h$, Lemma~\ref{lem:exact} gives $G=h$ on
+each exceptional input. Average over these $M$ cases. At $T$ calls
+grant the true answer for free, whether or not the policy ever
+finishes. This caps the cost and can only enlarge the set of
+successes.
 
-Follow the ordinary run up to $T$ calls, or until it stops. In the
-comparison model count a candidate when its code is first generated.
-In the zero-test model count it when its tag is first used as a
-divisor. Write $u$ for the number counted. The $j$-th distinct
-candidate counted costs at least $\lambda j$ calls. In the zero-test
-case this follows from Lemma~\ref{lem:record}, since the $j$ tags
-are also $j$ distinct terms in the recorded set.
+Fix the tape. Let $H\subseteq\level_h$ be the set of successes,
+$c=\card H$, and $t_i$ the capped time on case $i$.
+Follow the ordinary run. At each prefix of $n$ calls, let $S$
+contain the generated codes and both inputs. With comparisons
+take $L=S\cap\level_h$. With zero tests take $L$ to be the
+divisor tags tested so far. In both cases
+\begin{equation}\label{eq:prefix}
+ L\subseteq S\cap\level_h,\qquad
+ \card{S\cap\terms_h}+w\card L\le n+2 .
+\end{equation}
+This follows from the size of the history or
+Lemma~\ref{lem:record}. Moreover, for any nonempty
+$U\subseteq S\cap\level_h$,
+\begin{equation}\label{eq:initial}
+                 d+\card U + w\card L\le n.
+\end{equation}
+Indeed, choose a term of $U$. Its $h-1$ proper non-input
+subterms are earlier terms in $S$ and disjoint from $U$.
 
-The corresponding exceptional run must execute through the counting
-call. This follows from the relabeling arguments above applied to
-the prefix before the call. If the ordinary run reaches $T$, assign the remaining
-ranks arbitrarily to the uncounted pairs and set $u=M$. This is
-valid since each of them has already cost $T$. In all other cases
-every uncounted pair costs at least $\lambda u$, including when a
-run fails or diverges. Therefore the mean over the pairs is at least
+No case outside $L$ has yet changed the observed history. For
+comparisons use the relabeling of Section~\ref{sec:free}. For zero
+tests use Lemma~\ref{lem:transfer}. If the ordinary run stops
+at this prefix with $n<T$, put $U=L\cup H$. Then
 \[
-     \frac{\lambda}{M}\left(\sum_{j=1}^u j+u(M-u)\right)
-            \ \ge\ \frac{\lambda(M+1)}{2M}u .
+            U\subseteq S\cap\level_h,\qquad
+            \card U\le\card L+w .
 \]
-Among any pairs left uncounted there is no possible success with
-comparisons, and at most one with the zero test. In the latter case
-only the tag of the returned value can succeed under the substitution
-of Lemma~\ref{lem:transfer}. If the ordinary computation runs forever
-without another call, so does each uncounted computation. Thus the
-expected completed rank count is at least $pM-1$ on averaging over
-the tape. This gives the asserted lower bound on the worst-case
-expectation, since $M/W_h\to1$. For a hard budget $t<T$, at most
-$\lfloor t/\lambda\rfloor+1$ pairs can succeed by time $t$ on
-each tape, by applying the same argument just through $t$ calls.
-If the ordinary run has used exactly $t$ calls, further cost-free
-steps can still select at most one extra successful tag. Averaging
-gives the other lower bound.
+Indeed no untested case can give the answer with comparisons.
+With zero tests, only the tag of the returned value can succeed
+on an untested case. Such a tag is already in $S$.
+For $c>0$, \eqref{eq:initial} therefore implies
+$n\ge d+\lambda c-w$.
 
-For the upper bounds prepare all earlier terms and the needed
-orientations, as in Sections~\ref{sec:free} and~\ref{sec:upper}.
-Keep the least positive value with comparisons, or use the
-divisibility update with zero tests. Test the resulting candidate
-against both inputs. The total cost thus far is $o(W_h)$. If the
-test fails on a promised input, at least one term in $\level_h$
-gives $g$.
+Now suppose $c>0$. For any integer $0\le u<d+\lambda c-w$
+the ordinary run has made $u$ calls and must continue. This
+deadline is below $T$ because $W_h\ge d+M$, by the same
+proper-subterm count. All cases with $t_i\le u$ must be in
+$L$ by the end of these $u$ calls. Applying \eqref{eq:initial}
+to $L$ when nonempty yields
+\begin{equation}\label{eq:threshold}
+     \card{\{i:t_i\le u\}}\le
+       \max\left(0,\left\lfloor\frac{u-d}{\lambda}\right\rfloor\right).
+\end{equation}
+Thus the maximum cost is at least $d+\lambda c-w$. If a hard
+budget $B$ applies to all tapes and $p>0$, some tape succeeds,
+so $B+w\ge d$. The inequality $B+w\ge d+\lambda c$ then holds
+even on a tape with $c=0$. Averaging and using $\mathbb E c\ge pM$
+proves the hard bound.
 
-Fix any order on that level and choose it or its reverse with equal
-probability. Evaluate in batches of at most $h$ terms, updating the
-candidate each time and verifying it after each batch. If necessary
-run Euclid at the end. Pick any one occurrence of $g$. Its mean
-position is $(M+1)/2$, and the program stops at latest at the end
-of its batch. Each term costs at most $\lambda$. The expected
-remaining cost is at most
+For the deterministic assertion, suppose every case succeeds
+within $B<T$. On the ordinary run stop after $B$ calls if it
+has not already stopped. Either it returns by this time, so that
+$L\cup H=\level_h\subseteq S$, or it would continue, forcing
+$L=\level_h$. In either case $\card L\ge M-w$. Now
+$\terms_h\subseteq S$ by Lemma~\ref{lem:counts}.
+Equation~\eqref{eq:prefix} gives $B\ge W_h+w(M-w)$ as required.
+
+Finally sum the number of cases still running after $u$ calls.
+For $c>0$, \eqref{eq:threshold} first charges $d$ to every case,
+then charges $\lambda$ calls to at least $M-j$ cases for each
+$j=0,\ldots,c-1$, except for $w$ calls in the last block.
+Consequently
 \[
-      \lambda\big((M+1)/2+h-1\big)+2\lceil M/h\rceil.
+ \sum_i t_i
+ \ \ge\ dM+\lambda\sum_{j=0}^{c-1}(M-j)-w(M-c+1)
+ \ \ge\ dM+\frac{\lambda(M+1)c}2-w .
 \]
-The program is total even outside the promise. To obtain the expected
-bound for $p<1$, run it with probability $p$ and return an input
-otherwise. For the hard budget, after preparing and checking the
-earlier terms evaluate a uniformly chosen subset of $\lceil pM\rceil$
-terms of the last level and return the updated candidate. The chance
-of including the selected occurrence is at least $p$.
+The slack in the second inequality is $c(M-c)/2$ for $w=0$
+and $(c-1)(M-c)$ for $w=1$. Since $dM-w\ge0$ for $h\ge2$,
+we can replace this part of the last expression by
+$(dM-w)c/M$. The resulting bound holds at $c=0$ as well.
+Take expectations and divide by $M$. At least one input must
+cost at least the resulting mean, proving \eqref{eq:rlower}.
 \end{proof}
 
-In particular the deterministic lower bound for the zero test has
-the same leading term even if correctness is required only on the
-promise. In fact at most one call is lost from \eqref{eq:lower}.
-Run on an ordinary table with $T=W_h+M_h$ until $T-1$ calls.
-Before then, any return would have to serve all untested cases.
-At most one can be served, and its tag must already have been
-generated. All other tags have been used as divisors. This forces
-$\terms_h\subseteq\codes$ and $\card{\tested}\ge M_h-1$, contradicting
-Lemma~\ref{lem:record}. Failure or divergence would transfer to an
-untested case as well. A still untested case therefore forces at
-least $T-1$ calls.
+\subsection{Two orders and a random subset}
+
+\begin{proposition}\label{prop:randomupper}
+For $h\ge2$ let $N=W_{h-2}+2$, take an integer $q$ with $2^q\ge N$, and put
+\[
+            D=3W_{h-1}+2qN+\lambda(W_{h-1}+2)+2 .
+\]
+For a positive integer $r$ and $0<p\le1$,
+\begin{align*}
+  2E_h(p)&\le
+      p\big(2D+\lambda(M+r)+2(\lfloor M/r\rfloor+2)\big),\\
+  B_h(p)&\le D+\lambda\lceil pM\rceil+2 .
+\end{align*}
+The expected bound at $p=1$ uses only one fair bit.
+\end{proposition}
+
+\begin{proof}
+Prepare $\terms_{h-1}$ and sort the
+required earlier operands as in Section~\ref{sec:upper}. We can
+charge this same amount even when comparisons are free. Test the
+earlier terms as one batch. For each batch start its candidate
+afresh at the second input. With comparisons, take the least
+positive value seen. With zero tests, update by divisibility as
+in Section~\ref{sec:upper}. Test the candidate against both
+inputs and return it if both divisions are exact. Every positive
+value is a multiple of $g$, so a verified answer is correct and a
+batch containing $g$ always succeeds. Up to and including this
+first test we have spent at most $D$ calls.
+
+Every remaining batch of $j$ terms from $\level_h$ costs at most
+$\lambda j+2$, including verification. Indeed
+Lemma~\ref{lem:known} gives the orientations, so one remainder
+per term suffices to produce its value. The update costs at most
+$w$ calls per term. These bounds allow an early exit within a
+verification. If the first batch failed on a promised input,
+Lemma~\ref{lem:schedule} ensures an occurrence of $g$ in $\level_h$.
+
+Partition $\level_h$ into at most $\lfloor M/r\rfloor+1$ batches
+of size at most $r$. Choose with equal probability between any
+fixed order of these batches and its reverse. On exhausting them,
+run Euclid. Thus each of these two programs is total, taking care
+of a zero second input at entry. On a promised input pick a
+single successful occurrence if we need to go beyond the earlier
+terms. In the two runs combined, every other batch is charged
+at most once, and the batch with this occurrence at most twice.
+Thus the sum of the two running costs is at most
+\[
+             2D+\lambda(M+r)+2(\lfloor M/r\rfloor+2).
+\]
+To get success probability $p$, run this procedure with
+probability $p$ and otherwise return the first input.
+
+For a hard budget, take a single last batch consisting of a
+uniform subset of $m=\lceil pM\rceil$ terms. If necessary
+return an input after this batch. Any specified occurrence is
+included with probability
+$\binom{M-1}{m-1}/\binom M m=m/M$. The number of calls never
+exceeds $D+\lambda m+2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:random}]
+Let $h\ge3$, take $r=h$, set $A=7+\lfloor\log_2 h\rfloor$ and
+use $q=2+h(A-1)$ as before. Then $D\le36A W_{h-1}$ by the
+estimates after \eqref{eq:budget}. Each of $2E_h(p)$ and
+$B_h(p)$ lies in
+\[
+        \big[p\lambda M,\quad
+          p\lambda M+100A W_{h-1}+2\lfloor M/h\rfloor\big].
+\]
+For the lower endpoints use Proposition~\ref{prop:randomlower}.
+For the upper endpoints use Proposition~\ref{prop:randomupper},
+$\lambda\le2$ and $W_{h-1}\ge h-1$.
+Since $hW_{h-1}\le2W_h$, the interval length divided by $W_h$
+is at most $204A/h$, and $M/W_h\to1$. This gives both limits.
+\end{proof}
 
 \section{Verification and limits}\label{sec:verification}
 
@@ -654,14 +777,30 @@ Files & Main statements or constructions\\
 \end{tabular}
 \end{center}
 
+For Section~\ref{sec:random}, the \texttt{Tape} directory gives
+the observation rules and the exceptional run analysis.
+\texttt{Tape.random\_lower} and \texttt{Tape.hard\_budget} allow
+arbitrary probability spaces. They even credit a success at the
+truncation time. The \texttt{Batch} directory uses a genuine
+return for the success event. It contains the finite programs,
+their translation to transcript policies and the use of the same
+costs in both descriptions. See \texttt{Batch.one\_bit},
+\texttt{Batch.sample}, \texttt{Batch.Exec.trial} and
+\texttt{Batch.randomized}. All names in this paragraph are
+relative to \texttt{ShortGCD.Search}.
+
 Run \texttt{./scripts/check.sh remainder-search} to check these
 proofs.
 Selected statements are exported with their dependencies by
 \texttt{./scripts/replay.sh remainder-search}. The separate counting
 script \texttt{scripts/check\_search.py} compares enumeration through
-size eight with the postorder count of \cite{trees}. The analytic
-equivalent, tree interpretation and Section~\ref{sec:random}
-are separate written arguments.
+size eight with the postorder count of \cite{trees}.
+The script \texttt{scripts/check\_random\_search.py} checks
+the deadline sums and runs both orders for $h=2,3,4$, including
+inputs outside the promise. It tests every subset for $h=2,3$
+on the indicated finite grids. The analytic equivalent and tree
+interpretation in Section~\ref{sec:count} are separate written
+arguments.
 
 The lower bound concerns the search for a short generation.
 The arithmetic construction prescribes an entire table for a finite

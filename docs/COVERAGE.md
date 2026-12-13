@@ -63,9 +63,16 @@ model is faithfully represented by a Lean type.
   values. They charge no work for the other calls in that round.
 * **[Search](../paper/remainder-search.pdf).** The promise is an upper
   bound on generation cost. Deterministic minimax and counting results
-  include the zero-budget case where appropriate. The randomized
-  expected-cost and hard-budget results use a written random-tape
-  argument. The [leading constants](../paper/shared-subtrees.pdf) are
+  include the zero-budget case where appropriate. The
+  [randomized lower bound](../ShortGCD/Search/Tape/Random.lean) grants
+  a success at the deadline and uses measurable outcomes on arbitrary
+  probability spaces. The [optima](../ShortGCD/Search/Batch/Objectives.lean)
+  require an actual correct return. A common bound on all truncated
+  expectations represents a finite expected-cost bound. The formal
+  model is a policy on the full history, with a proof translating
+  [finite decision trees](../ShortGCD/Search/Batch/Correspondence.lean)
+  into such policies. The [limiting constants](../ShortGCD/Search/Batch/Limits.lean)
+  cover both observation models. The [leading constants](../paper/shared-subtrees.pdf) are
   a separate written development. The finite recurrence and symbolic
   Airy calculations provide checks of examples and expansions only.
 

@@ -63,7 +63,7 @@ def initial : Context where
   pos _ e := e
 
 theorem solve (hk : (terms h).card ≤ 2^k) : initial.Solves (h+2) (budget h k) := by
-  have he := initial.generate hk (h+2) ((terms (h+2)).card+2)
+  have he := (initial.generate hk).solves (h+2) ((terms (h+2)).card+2)
     (fun _ _ hr => finish hr)
   apply he.weaken
   unfold budget

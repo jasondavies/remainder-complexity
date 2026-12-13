@@ -6,6 +6,119 @@
 
 Each link opens the declaration in the Lean source. A check mark denotes a result in the selected axiom audit.
 
+## ShortGCD.Search.Batch.Average
+
+- [`ShortGCD.Search.Batch.chances_nn`](../../ShortGCD/Search/Batch/Average.lean#L29)
+- [`ShortGCD.Search.Batch.chances_total`](../../ShortGCD/Search/Batch/Average.lean#L33)
+- [`ShortGCD.Search.Batch.average_upper`](../../ShortGCD/Search/Batch/Average.lean#L40) ✓
+
+## ShortGCD.Search.Batch.Correspondence
+
+- [`ShortGCD.Search.Batch.past`](../../ShortGCD/Search/Batch/Correspondence.lean#L30)
+- [`ShortGCD.Search.Batch.follow_ordinary`](../../ShortGCD/Search/Batch/Correspondence.lean#L35)
+- [`ShortGCD.Search.Batch.Exec.ends`](../../ShortGCD/Search/Batch/Correspondence.lean#L59)
+- [`ShortGCD.Search.Batch.Exec.policy`](../../ShortGCD/Search/Batch/Correspondence.lean#L95) ✓
+- [`ShortGCD.Search.Batch.Exec.trial`](../../ShortGCD/Search/Batch/Correspondence.lean#L98) ✓
+- [`ShortGCD.Search.Batch.Exec.unique`](../../ShortGCD/Search/Batch/Correspondence.lean#L102) ✓
+
+## ShortGCD.Search.Batch.Decision
+
+- [`ShortGCD.Search.Batch.Exec.compile`](../../ShortGCD/Search/Batch/Decision.lean#L58) ✓
+
+## ShortGCD.Search.Batch.Dispatch
+
+- [`ShortGCD.Search.Batch.Ends.observe_eq`](../../ShortGCD/Search/Batch/Dispatch.lean#L32) ✓
+- [`ShortGCD.Search.Batch.zero`](../../ShortGCD/Search/Batch/Dispatch.lean#L66)
+- [`ShortGCD.Search.Batch.ordinary_stable`](../../ShortGCD/Search/Batch/Dispatch.lean#L72)
+- [`ShortGCD.Search.Batch.dispatch_stable`](../../ShortGCD/Search/Batch/Dispatch.lean#L78) ✓
+- [`ShortGCD.Search.Batch.legal_ok`](../../ShortGCD/Search/Batch/Dispatch.lean#L89)
+- [`ShortGCD.Search.Batch.ordinary_ok`](../../ShortGCD/Search/Batch/Dispatch.lean#L97)
+- [`ShortGCD.Search.Batch.dispatch_ok`](../../ShortGCD/Search/Batch/Dispatch.lean#L102)
+
+## ShortGCD.Search.Batch.Draw
+
+- [`ShortGCD.Search.Batch.draw_prob`](../../ShortGCD/Search/Batch/Draw.lean#L30) ✓
+- [`ShortGCD.Search.Batch.draw_sum`](../../ShortGCD/Search/Batch/Draw.lean#L38)
+- [`ShortGCD.Search.Batch.draw_event`](../../ShortGCD/Search/Batch/Draw.lean#L47)
+
+## ShortGCD.Search.Batch.Finite
+
+- [`ShortGCD.Search.Batch.picked_le`](../../ShortGCD/Search/Batch/Finite.lean#L28)
+- [`ShortGCD.Search.Batch.average_bounds`](../../ShortGCD/Search/Batch/Finite.lean#L31) ✓
+- [`ShortGCD.Search.Batch.strict_bounds`](../../ShortGCD/Search/Batch/Finite.lean#L47) ✓
+- [`ShortGCD.Search.Batch.overhead_le`](../../ShortGCD/Search/Batch/Finite.lean#L57)
+- [`ShortGCD.Search.Batch.pair_cost_le`](../../ShortGCD/Search/Batch/Finite.lean#L67)
+- [`ShortGCD.Search.Batch.strict_cost_le`](../../ShortGCD/Search/Batch/Finite.lean#L75)
+- [`ShortGCD.Search.Batch.finite_bounds`](../../ShortGCD/Search/Batch/Finite.lean#L97) ✓
+
+## ShortGCD.Search.Batch.Launch
+
+- [`ShortGCD.Search.Batch.compiled`](../../ShortGCD/Search/Batch/Launch.lean#L37) ✓
+- [`ShortGCD.Search.Batch.coupled`](../../ShortGCD/Search/Batch/Launch.lean#L66) ✓
+- [`ShortGCD.Search.Batch.fair`](../../ShortGCD/Search/Batch/Launch.lean#L91) ✓
+
+## ShortGCD.Search.Batch.Limits
+
+- [`ShortGCD.Search.Batch.finiteError_mul`](../../ShortGCD/Search/Batch/Limits.lean#L27) ✓
+- [`ShortGCD.Search.Batch.error_zero`](../../ShortGCD/Search/Batch/Limits.lean#L38)
+- [`ShortGCD.Search.Batch.Window.control`](../../ShortGCD/Search/Batch/Limits.lean#L46) ✓
+- [`ShortGCD.Search.Batch.limit_of_window`](../../ShortGCD/Search/Batch/Limits.lean#L77)
+- [`ShortGCD.Search.Batch.randomized`](../../ShortGCD/Search/Batch/Limits.lean#L95) ✓
+
+## ShortGCD.Search.Batch.Lottery
+
+- [`ShortGCD.Search.Batch.subset`](../../ShortGCD/Search/Batch/Lottery.lean#L32) ✓
+- [`ShortGCD.Search.Batch.incidence`](../../ShortGCD/Search/Batch/Lottery.lean#L63) ✓
+- [`ShortGCD.Search.Batch.sample`](../../ShortGCD/Search/Batch/Lottery.lean#L96) ✓
+
+## ShortGCD.Search.Batch.Objectives
+
+- [`ShortGCD.Search.Batch.Correct.capped`](../../ShortGCD/Search/Batch/Objectives.lean#L53) ✓
+- [`ShortGCD.Search.Batch.Average.lower`](../../ShortGCD/Search/Batch/Objectives.lean#L60) ✓
+- [`ShortGCD.Search.Batch.Strict.lower`](../../ShortGCD/Search/Batch/Objectives.lean#L66) ✓
+- [`ShortGCD.Search.Batch.measured`](../../ShortGCD/Search/Batch/Objectives.lean#L75)
+
+## ShortGCD.Search.Batch.Partition
+
+- [`ShortGCD.Search.Batch.divide`](../../ShortGCD/Search/Batch/Partition.lean#L23)
+- [`ShortGCD.Search.Batch.one_bit`](../../ShortGCD/Search/Batch/Partition.lean#L60) ✓
+
+## ShortGCD.Search.Batch.Performance
+
+- [`ShortGCD.Search.Batch.Performs.change`](../../ShortGCD/Search/Batch/Performance.lean#L34) ✓
+- [`ShortGCD.Search.Batch.Performs.weaken`](../../ShortGCD/Search/Batch/Performance.lean#L43)
+- [`ShortGCD.Search.Batch.Performs.give`](../../ShortGCD/Search/Batch/Performance.lean#L46)
+- [`ShortGCD.Search.Batch.Performs.ordered`](../../ShortGCD/Search/Batch/Performance.lean#L53)
+- [`ShortGCD.Search.Batch.Performs.split`](../../ShortGCD/Search/Batch/Performance.lean#L98)
+- [`ShortGCD.Search.Batch.beforeTask`](../../ShortGCD/Search/Batch/Performance.lean#L105)
+
+## ShortGCD.Search.Batch.Schedule
+
+- [`ShortGCD.Search.Batch.toll_nil`](../../ShortGCD/Search/Batch/Schedule.lean#L41)
+- [`ShortGCD.Search.Batch.toll_cons`](../../ShortGCD/Search/Batch/Schedule.lean#L43)
+- [`ShortGCD.Search.Batch.toll_append`](../../ShortGCD/Search/Batch/Schedule.lean#L46)
+- [`ShortGCD.Search.Batch.toll_reverse`](../../ShortGCD/Search/Batch/Schedule.lean#L50)
+- [`ShortGCD.Search.Batch.Target.success`](../../ShortGCD/Search/Batch/Schedule.lean#L53)
+- [`ShortGCD.Search.Batch.Target.miss`](../../ShortGCD/Search/Batch/Schedule.lean#L66)
+- [`ShortGCD.Search.Batch.discharge`](../../ShortGCD/Search/Batch/Schedule.lean#L83)
+- [`ShortGCD.Search.Batch.empty`](../../ShortGCD/Search/Batch/Schedule.lean#L87)
+- [`ShortGCD.Search.Batch.Allowed.subset`](../../ShortGCD/Search/Batch/Schedule.lean#L104)
+- [`ShortGCD.Search.Batch.Allowed.generate`](../../ShortGCD/Search/Batch/Schedule.lean#L108)
+- [`ShortGCD.Search.Batch.run`](../../ShortGCD/Search/Batch/Schedule.lean#L115) ✓
+
+## ShortGCD.Search.Batch.Strict
+
+- [`ShortGCD.Search.Batch.strict_upper`](../../ShortGCD/Search/Batch/Strict.lean#L26) ✓
+
+## ShortGCD.Search.Batch.Winner
+
+- [`ShortGCD.Search.Batch.smaller`](../../ShortGCD/Search/Batch/Winner.lean#L26)
+- [`ShortGCD.Search.Batch.larger`](../../ShortGCD/Search/Batch/Winner.lean#L37)
+- [`ShortGCD.Search.Batch.least`](../../ShortGCD/Search/Batch/Winner.lean#L45)
+- [`ShortGCD.Search.Batch.pick`](../../ShortGCD/Search/Batch/Winner.lean#L74) ✓
+- [`ShortGCD.Search.Batch.failure`](../../ShortGCD/Search/Batch/Winner.lean#L88)
+- [`ShortGCD.Search.Batch.check`](../../ShortGCD/Search/Batch/Winner.lean#L92) ✓
+
 ## ShortGCD.Search.Cost
 
 - [`ShortGCD.Search.Closed.induction`](../../ShortGCD/Search/Cost.lean#L19)
@@ -130,28 +243,29 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 ## ShortGCD.Search.Plan
 
-- [`ShortGCD.Search.Context.Extends.refl`](../../ShortGCD/Search/Plan.lean#L48)
-- [`ShortGCD.Search.Context.Extends.trans`](../../ShortGCD/Search/Plan.lean#L51)
-- [`ShortGCD.Search.Context.Has.persist`](../../ShortGCD/Search/Plan.lean#L54)
-- [`ShortGCD.Search.Context.Fact.persist`](../../ShortGCD/Search/Plan.lean#L56)
-- [`ShortGCD.Search.Context.Has.congr`](../../ShortGCD/Search/Plan.lean#L59)
-- [`ShortGCD.Search.Context.has_left`](../../ShortGCD/Search/Plan.lean#L63)
-- [`ShortGCD.Search.Context.has_right`](../../ShortGCD/Search/Plan.lean#L66)
-- [`ShortGCD.Search.Context.Solves.weaken`](../../ShortGCD/Search/Plan.lean#L78)
-- [`ShortGCD.Search.Context.give`](../../ShortGCD/Search/Plan.lean#L84)
-- [`ShortGCD.Search.Context.slow`](../../ShortGCD/Search/Plan.lean#L91)
-- [`ShortGCD.Search.Context.restricted`](../../ShortGCD/Search/Plan.lean#L108)
-- [`ShortGCD.Search.Context.branch`](../../ShortGCD/Search/Plan.lean#L113)
-- [`ShortGCD.Search.Context.stored`](../../ShortGCD/Search/Plan.lean#L137)
-- [`ShortGCD.Search.Context.has_new`](../../ShortGCD/Search/Plan.lean#L144)
-- [`ShortGCD.Search.Context.Loads.add`](../../ShortGCD/Search/Plan.lean#L147)
-- [`ShortGCD.Search.Context.Plan.pure`](../../ShortGCD/Search/Plan.lean#L162)
-- [`ShortGCD.Search.Context.Plan.bind`](../../ShortGCD/Search/Plan.lean#L167)
-- [`ShortGCD.Search.Context.Plan.weaken`](../../ShortGCD/Search/Plan.lean#L176)
-- [`ShortGCD.Search.Context.Plan.bound`](../../ShortGCD/Search/Plan.lean#L183)
-- [`ShortGCD.Search.Context.Plan.done`](../../ShortGCD/Search/Plan.lean#L186)
-- [`ShortGCD.Search.Context.Plan.split`](../../ShortGCD/Search/Plan.lean#L189)
-- [`ShortGCD.Search.Context.Plan.rem`](../../ShortGCD/Search/Plan.lean#L202)
+- [`ShortGCD.Search.Context.Extends.refl`](../../ShortGCD/Search/Plan.lean#L49)
+- [`ShortGCD.Search.Context.Extends.trans`](../../ShortGCD/Search/Plan.lean#L52)
+- [`ShortGCD.Search.Context.Has.persist`](../../ShortGCD/Search/Plan.lean#L55)
+- [`ShortGCD.Search.Context.Fact.persist`](../../ShortGCD/Search/Plan.lean#L57)
+- [`ShortGCD.Search.Context.Has.congr`](../../ShortGCD/Search/Plan.lean#L60)
+- [`ShortGCD.Search.Context.has_left`](../../ShortGCD/Search/Plan.lean#L64)
+- [`ShortGCD.Search.Context.has_right`](../../ShortGCD/Search/Plan.lean#L67)
+- [`ShortGCD.Search.Context.Solves.weaken`](../../ShortGCD/Search/Plan.lean#L79)
+- [`ShortGCD.Search.Context.give`](../../ShortGCD/Search/Plan.lean#L85)
+- [`ShortGCD.Search.Context.slow`](../../ShortGCD/Search/Plan.lean#L92)
+- [`ShortGCD.Search.Context.restricted`](../../ShortGCD/Search/Plan.lean#L109)
+- [`ShortGCD.Search.Context.stored`](../../ShortGCD/Search/Plan.lean#L123)
+- [`ShortGCD.Search.Context.has_new`](../../ShortGCD/Search/Plan.lean#L130)
+- [`ShortGCD.Search.Context.Loads.add`](../../ShortGCD/Search/Plan.lean#L133)
+- [`ShortGCD.Search.Context.branch`](../../ShortGCD/Search/Plan.lean#L182)
+- [`ShortGCD.Search.Context.Plan.pure`](../../ShortGCD/Search/Plan.lean#L197)
+- [`ShortGCD.Search.Context.Plan.bind`](../../ShortGCD/Search/Plan.lean#L202)
+- [`ShortGCD.Search.Context.Plan.weaken`](../../ShortGCD/Search/Plan.lean#L211)
+- [`ShortGCD.Search.Context.Plan.bound`](../../ShortGCD/Search/Plan.lean#L218)
+- [`ShortGCD.Search.Context.Plan.done`](../../ShortGCD/Search/Plan.lean#L221)
+- [`ShortGCD.Search.Context.Plan.split`](../../ShortGCD/Search/Plan.lean#L224)
+- [`ShortGCD.Search.Context.Plan.rem`](../../ShortGCD/Search/Plan.lean#L237)
+- [`ShortGCD.Search.Context.Plan.solves`](../../ShortGCD/Search/Plan.lean#L242) ✓
 
 ## ShortGCD.Search.Play
 
@@ -230,10 +344,11 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Search.Context.Best.persist`](../../ShortGCD/Search/Select.lean#L56)
 - [`ShortGCD.Search.Context.Best.keep`](../../ShortGCD/Search/Select.lean#L60)
 - [`ShortGCD.Search.Context.Best.replace`](../../ShortGCD/Search/Select.lean#L68)
-- [`ShortGCD.Search.Context.select`](../../ShortGCD/Search/Select.lean#L77) ✓
-- [`ShortGCD.Search.Context.Best.correct`](../../ShortGCD/Search/Select.lean#L117)
-- [`ShortGCD.Search.Context.verify`](../../ShortGCD/Search/Select.lean#L122) ✓
-- [`ShortGCD.Search.Context.finish`](../../ShortGCD/Search/Select.lean#L157)
+- [`ShortGCD.Search.Context.select_subset`](../../ShortGCD/Search/Select.lean#L77) ✓
+- [`ShortGCD.Search.Context.select`](../../ShortGCD/Search/Select.lean#L117) ✓
+- [`ShortGCD.Search.Context.Best.correct`](../../ShortGCD/Search/Select.lean#L121)
+- [`ShortGCD.Search.Context.verify`](../../ShortGCD/Search/Select.lean#L126) ✓
+- [`ShortGCD.Search.Context.finish`](../../ShortGCD/Search/Select.lean#L161)
 
 ## ShortGCD.Search.Sort
 
@@ -262,6 +377,86 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Search.Record.missed`](../../ShortGCD/Search/Tags.lean#L97)
 - [`ShortGCD.Search.Record.spend`](../../ShortGCD/Search/Tags.lean#L106) ✓
 - [`ShortGCD.Search.Record.strict`](../../ShortGCD/Search/Tags.lean#L129) ✓
+
+## ShortGCD.Search.Tape.Deadline
+
+- [`ShortGCD.Search.Tape.horizon_le`](../../ShortGCD/Search/Tape/Deadline.lean#L29)
+- [`ShortGCD.Search.Tape.gate_le`](../../ShortGCD/Search/Tape/Deadline.lean#L32)
+- [`ShortGCD.Search.Tape.gate_mono`](../../ShortGCD/Search/Tape/Deadline.lean#L40)
+- [`ShortGCD.Search.Tape.many`](../../ShortGCD/Search/Tape/Deadline.lean#L43)
+- [`ShortGCD.Search.Tape.Report.early`](../../ShortGCD/Search/Tape/Deadline.lean#L48) ✓
+- [`ShortGCD.Search.Tape.Costs.early`](../../ShortGCD/Search/Tape/Deadline.lean#L70) ✓
+- [`ShortGCD.Search.Tape.done_eq`](../../ShortGCD/Search/Tape/Deadline.lean#L76)
+- [`ShortGCD.Search.Tape.Costs.budget`](../../ShortGCD/Search/Tape/Deadline.lean#L79) ✓
+- [`ShortGCD.Search.Tape.Costs.all`](../../ShortGCD/Search/Tape/Deadline.lean#L94) ✓
+
+## ShortGCD.Search.Tape.Experiment
+
+- [`ShortGCD.Search.Tape.Run.cap`](../../ShortGCD/Search/Tape/Experiment.lean#L26)
+- [`ShortGCD.Search.Tape.Experiment.decompose`](../../ShortGCD/Search/Tape/Experiment.lean#L55)
+- [`ShortGCD.Search.Tape.Experiment.bounded`](../../ShortGCD/Search/Tape/Experiment.lean#L60)
+- [`ShortGCD.Search.Tape.Experiment.time_integrable`](../../ShortGCD/Search/Tape/Experiment.lean#L67)
+- [`ShortGCD.Search.Tape.Experiment.event_integrable`](../../ShortGCD/Search/Tape/Experiment.lean#L70)
+- [`ShortGCD.Search.Tape.Experiment.solved_integrable`](../../ShortGCD/Search/Tape/Experiment.lean#L74)
+- [`ShortGCD.Search.Tape.Experiment.mean_solved`](../../ShortGCD/Search/Tape/Experiment.lean#L78) ✓
+- [`ShortGCD.Search.Tape.Experiment.expected`](../../ShortGCD/Search/Tape/Experiment.lean#L85) ✓
+- [`ShortGCD.Search.Tape.Experiment.budget`](../../ShortGCD/Search/Tape/Experiment.lean#L99) ✓
+
+## ShortGCD.Search.Tape.Meter
+
+- [`ShortGCD.Search.Tape.Meter.free`](../../ShortGCD/Search/Tape/Meter.lean#L30)
+- [`ShortGCD.Search.Tape.Meter.blind`](../../ShortGCD/Search/Tape/Meter.lean#L34)
+- [`ShortGCD.Search.Tape.Meter.start`](../../ShortGCD/Search/Tape/Meter.lean#L37)
+- [`ShortGCD.Search.Tape.prefix_size`](../../ShortGCD/Search/Tape/Meter.lean#L43) ✓
+- [`ShortGCD.Search.Tape.Meter.nonempty`](../../ShortGCD/Search/Tape/Meter.lean#L69)
+- [`ShortGCD.Search.Tape.Meter.price`](../../ShortGCD/Search/Tape/Meter.lean#L76) ✓
+- [`ShortGCD.Search.Tape.Meter.complete`](../../ShortGCD/Search/Tape/Meter.lean#L82) ✓
+- [`ShortGCD.Search.Tape.earlier`](../../ShortGCD/Search/Tape/Meter.lean#L88) ✓
+
+## ShortGCD.Search.Tape.Price
+
+- [`ShortGCD.Search.Tape.positive`](../../ShortGCD/Search/Tape/Price.lean#L26)
+- [`ShortGCD.Search.Tape.offset`](../../ShortGCD/Search/Tape/Price.lean#L29)
+- [`ShortGCD.Search.Tape.price_pos`](../../ShortGCD/Search/Tape/Price.lean#L37)
+- [`ShortGCD.Search.Tape.success_sum`](../../ShortGCD/Search/Tape/Price.lean#L44)
+- [`ShortGCD.Search.Tape.Costs.expected`](../../ShortGCD/Search/Tape/Price.lean#L49) ✓
+- [`ShortGCD.Search.Tape.Costs.limit`](../../ShortGCD/Search/Tape/Price.lean#L65) ✓
+
+## ShortGCD.Search.Tape.Random
+
+- [`ShortGCD.Search.Tape.observe_run`](../../ShortGCD/Search/Tape/Random.lean#L34)
+- [`ShortGCD.Search.Tape.tables`](../../ShortGCD/Search/Tape/Random.lean#L70) ✓
+- [`ShortGCD.Search.Tape.random_lower`](../../ShortGCD/Search/Tape/Random.lean#L87) ✓
+- [`ShortGCD.Search.Tape.hard_budget`](../../ShortGCD/Search/Tape/Random.lean#L97) ✓
+- [`ShortGCD.Search.Tape.certain`](../../ShortGCD/Search/Tape/Random.lean#L106) ✓
+
+## ShortGCD.Search.Tape.Ranks
+
+- [`ShortGCD.Search.Tape.paid_le`](../../ShortGCD/Search/Tape/Ranks.lean#L25)
+- [`ShortGCD.Search.Tape.earn`](../../ShortGCD/Search/Tape/Ranks.lean#L30)
+- [`ShortGCD.Search.Tape.Limited.block`](../../ShortGCD/Search/Tape/Ranks.lean#L47)
+- [`ShortGCD.Search.Tape.Limited.base`](../../ShortGCD/Search/Tape/Ranks.lean#L54)
+- [`ShortGCD.Search.Tape.Limited.partial`](../../ShortGCD/Search/Tape/Ranks.lean#L62)
+- [`ShortGCD.Search.Tape.Limited.last`](../../ShortGCD/Search/Tape/Ranks.lean#L79) ✓
+- [`ShortGCD.Search.Tape.Limited.linear`](../../ShortGCD/Search/Tape/Ranks.lean#L90) ✓
+- [`ShortGCD.Search.Tape.Costs.mass`](../../ShortGCD/Search/Tape/Ranks.lean#L98) ✓
+
+## ShortGCD.Search.Tape.Relabel
+
+- [`ShortGCD.Search.Tape.observes`](../../ShortGCD/Search/Tape/Relabel.lean#L30)
+- [`ShortGCD.Search.Tape.init_subst`](../../ShortGCD/Search/Tape/Relabel.lean#L39)
+- [`ShortGCD.Search.Tape.Meter.step`](../../ShortGCD/Search/Tape/Relabel.lean#L52) ✓
+- [`ShortGCD.Search.Tape.return_support`](../../ShortGCD/Search/Tape/Relabel.lean#L69) ✓
+
+## ShortGCD.Search.Tape.Timeline
+
+- [`ShortGCD.Search.Tape.Run.elapsed`](../../ShortGCD/Search/Tape/Timeline.lean#L47)
+- [`ShortGCD.Search.Tape.Run.answer`](../../ShortGCD/Search/Tape/Timeline.lean#L53)
+- [`ShortGCD.Search.Tape.Run.resume`](../../ShortGCD/Search/Tape/Timeline.lean#L62)
+- [`ShortGCD.Search.Tape.Live.stop`](../../ShortGCD/Search/Tape/Timeline.lean#L89)
+- [`ShortGCD.Search.Tape.Live.advance`](../../ShortGCD/Search/Tape/Timeline.lean#L104)
+- [`ShortGCD.Search.Tape.Live.report`](../../ShortGCD/Search/Tape/Timeline.lean#L127) ✓
+- [`ShortGCD.Search.Tape.Costs.prefix`](../../ShortGCD/Search/Tape/Timeline.lean#L149) ✓
 
 ## ShortGCD.Search.Transport
 

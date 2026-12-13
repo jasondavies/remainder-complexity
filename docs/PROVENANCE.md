@@ -51,6 +51,7 @@ uses [Lake and proof exports](VERIFICATION.md).
 
 | Paper or supplement | Source of the development |
 | --- | --- |
+| [Search under randomization](../paper/remainder-search.pdf) | Section 6 now has stronger finite inequalities and a formal treatment of measurable tapes and finite decision trees in [Tape](../ShortGCD/Search/Tape/) and [Batch](../ShortGCD/Search/Batch/). |
 | [Multiplier steps](../paper/multiplier-steps.pdf) | A new two-value model derived from the cancellation in packed divisors. [Pivot](../ShortGCD/Pivot/) develops the reverse count, an upper construction preserving coprimality and matching hit bounds. |
 | [Relative slopes](../paper/lower-bounds.pdf) | The grid and relative-slope files, extended with an adaptive moment estimate and a formalization of backward substitution, cumulative losses and recency in [Recent](../ShortGCD/Recent). |
 | [Closure and lookup](../paper/closure-and-lookup.pdf) | Earlier radix construction extended by a faster recurrence and a Pell lower bound in [Depth](../ShortGCD/Depth/). |

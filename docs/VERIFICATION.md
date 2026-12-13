@@ -65,7 +65,7 @@ failure. Neither script updates the recorded results.
    [index.py](../scripts/index.py) compares this inventory with the
    source declarations, direct imports, target scopes, manuscript
    references and committed indexes.
-2. **Computations** reruns all 20 distinct scripts and compares standard
+2. **Computations** reruns all 21 distinct scripts and compares standard
    output with [validation](../validation/). The large prefix enumeration
    is included by default. `--quick` skips only this enumeration.
 3. **Papers** builds each selected TeX file alone in a temporary directory
@@ -92,7 +92,9 @@ The second script exports the selected proof terms and their transitive
 dependencies to a temporary file. It runs the Lean kernel on the export,
 requires NanoDa to report each requested statement exactly once and to
 accept the export under the same axiom policy, then runs con-ron with
-`--verified`. The option `--jobs` controls con-ron workers. The independent
+`--verified`. When comparing the full declaration names, the script omits
+NanoDa’s optional universe parameters such as `.{u_1}`. The option
+`--jobs` controls con-ron workers. The independent
 replays cover the exported dependency closures. They do not give an
 independent check of every declaration in Mathlib, the interpretation of
 the model, or the prose. See [Coverage](COVERAGE.md).
@@ -113,7 +115,7 @@ command for a smaller selection. The last two rows are supporting notes.
 | 19 | `./scripts/check.sh fixed-register-gcd` | `./scripts/replay.sh fixed-register-gcd` | [`fixed_register`](../scripts/check_fixed_register.py) |
 | 53 | `./scripts/check.sh remainder-certificates` | `./scripts/replay.sh remainder-certificates` | [`certificates`](../scripts/check_certificates.py) |
 | 29 | `./scripts/check.sh lucas-gcd` | `./scripts/replay.sh lucas-gcd` | [`lucas`](../scripts/check_lucas.py) |
-| 36 | `./scripts/check.sh remainder-search` | `./scripts/replay.sh remainder-search` | [`search`](../scripts/check_search.py) |
+| 91 | `./scripts/check.sh remainder-search` | `./scripts/replay.sh remainder-search` | [`search`](../scripts/check_search.py), [`random_search`](../scripts/check_random_search.py) |
 | 0 | `./scripts/check.sh shared-subtrees` | Written proof | [`search`](../scripts/check_search.py), [`airy`](../scripts/check_airy.py) |
 | 32 | `./scripts/check.sh recursion-over-remainders` | `./scripts/replay.sh recursion-over-remainders` | — |
 | 21 | `./scripts/check.sh marked-trees` | `./scripts/replay.sh marked-trees` | — |

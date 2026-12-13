@@ -772,9 +772,13 @@ of distinct non-input subterms of its code.
    program at each cutoff. The [limiting ratio](../ShortGCD/Search/Ratio.lean)
    is two.
 
-Two extensions have written proofs. Section 6 of the search paper
-determines the leading expected cost under randomization, also
-allowing errors. [Leading constants for trees with shared subtrees](shared-subtrees.pdf)
+Section 6 of the search paper determines the leading expected cost and
+least hard budget under randomization, also allowing errors. The
+[measurable tape lower bounds](../ShortGCD/Search/Tape/Random.lean)
+and [both limits](../ShortGCD/Search/Batch/Limits.lean) are formal.
+Run `python3 scripts/check_random_search.py` for finite examples.
+The separate written proof in
+[Leading constants for trees with shared subtrees](shared-subtrees.pdf)
 identifies the asymptotic equivalent for $M_h$ and $W_h$. Run
 `python3 scripts/check_search.py` to compare two independent counts.
 With SymPy installed, `python3 scripts/check_airy.py` checks the

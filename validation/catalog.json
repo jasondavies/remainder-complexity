@@ -145,17 +145,22 @@
     "title": "The cost of finding a short remainder computation",
     "source": "paper/remainder-search.tex",
     "modules": [
-      "Search.Ratio"
+      "Search.Batch.Limits"
     ],
     "checks": [
-      "search"
+      "search",
+      "random_search"
     ],
     "highlights": [
       "Search.exact_cost",
       "Search.Query.minimax",
       "Search.factorial",
       "Search.sandwich",
-      "Search.ratio"
+      "Search.ratio",
+      "Search.Tape.random_lower",
+      "Search.Tape.hard_budget",
+      "Search.Batch.one_bit",
+      "Search.Batch.randomized"
     ]
   },
   "shared-subtrees": {

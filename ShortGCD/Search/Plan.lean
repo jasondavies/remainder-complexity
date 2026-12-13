@@ -10,7 +10,8 @@ public import ShortGCD.Search.Minimax
 A context describes a set of input pairs and the value available in
 each allocated register. A proof of `Plan W n R` allows us to continue
 with any search knowing `R`, paying at most `n` extra remainders.
-The witness of `Solves` is a concrete finite block of instructions.
+`Task` lets one use a single analysis for fixed and input-dependent
+deadlines. The witness of `Solves` is a finite block of instructions.
 -/
 
 namespace ShortGCD.Search
@@ -110,21 +111,6 @@ lemma restricted (W : Context) (P : Input → Prop) : W.Extends (W.restrict P) :
   rintro x ⟨i,hi,he⟩
   exact ⟨i,hi,fun p h => he p h.1⟩
 
-lemma branch (hx : W.Has x)
-    (hz : ∀ V, W.Extends V → V.Fact (fun p => x p = 0) → V.Solves h k)
-    (hp : ∀ V, W.Extends V → V.Fact (fun p => 0 < x p) → V.Solves h k) :
-    W.Solves h k := by
-  obtain ⟨t,ht⟩ := hz _ (W.restricted (fun p => x p = 0)) (fun _ h => h.2)
-  obtain ⟨u,hu⟩ := hp _ (W.restricted (fun p => 0 < x p)) (fun _ h => h.2)
-  obtain ⟨i,hi,he⟩ := hx
-  refine ⟨.test i t u,fun p e s hs => ?_⟩
-  have hi' := (hs i hi).trans (he p e)
-  rcases (x p).eq_zero_or_pos with h0|h0
-  · obtain ⟨c,hc,hb⟩ := ht p ⟨e,h0⟩ s hs
-    exact ⟨c,.yes (hi'.trans h0) hc,hb⟩
-  obtain ⟨c,hc,hb⟩ := hu p ⟨e,h0⟩ s hs
-  exact ⟨c,.no (hi'.trans_ne h0.ne') hc,hb⟩
-
 def store (W : Context) (x : Quantity) : Context where
   allowed := W.allowed
   count := W.count+1
@@ -152,8 +138,57 @@ lemma Loads.add {s : Tape} {p : Input} (hs : W.Loads p s) (x : Quantity) :
   · simp [store]
   simp only [store,update_of_ne hl.ne,hs i hl]
 
+/-- A task gives a family of search specifications with an allowance
+for additional calls. It supports the three operations used by a plan. -/
+structure Task where
+  goal : Context → ℕ → Prop
+  weaken : ∀ {W n m}, goal W n → n ≤ m → goal W m
+  split : ∀ {W : Context} {x : Quantity} {k}, W.Has x →
+    goal (W.restrict (fun p => x p = 0)) k →
+    goal (W.restrict (fun p => 0 < x p)) k → goal W k
+  rem : ∀ {W : Context} {x y : Quantity} {k}, W.Has x → W.Has y → W.Fact (fun p => 0 < y p) →
+    goal (W.store (fun p => x p % y p)) k → goal W (1+k)
+
+/-- A single fixed deadline on the generation-cost promise. -/
+def deadline (h : ℕ) : Task where
+  goal W k := W.Solves h k
+  weaken ha hb := ha.weaken hb
+  split {W x k} hx hy hn := by
+    obtain ⟨t,ht⟩ := hy
+    obtain ⟨u,hu⟩ := hn
+    obtain ⟨i,hi,he⟩ := hx
+    refine ⟨.test i t u,fun p e s hs => ?_⟩
+    have hi' := (hs i hi).trans (he p e)
+    rcases (x p).eq_zero_or_pos with h0|h0
+    · obtain ⟨c,hc,hb⟩ := ht p ⟨e,h0⟩ s hs
+      exact ⟨c,.yes (hi'.trans h0) hc,hb⟩
+    obtain ⟨c,hc,hb⟩ := hu p ⟨e,h0⟩ s hs
+    exact ⟨c,.no (hi'.trans_ne h0.ne') hc,hb⟩
+  rem {W x y k} hx hy hp hr := by
+    obtain ⟨i,hi,ei⟩ := hx
+    obtain ⟨j,hj,ej⟩ := hy
+    let v : Quantity := fun p => x p % y p
+    obtain ⟨t,ht⟩ := hr
+    refine ⟨.mod W.count i j t,fun p e s hs => ?_⟩
+    have h₁ := (hs i hi).trans (ei _ e)
+    have h₂ := (hs j hj).trans (ej _ e)
+    obtain ⟨c,hc,hb⟩ := ht p e _ (hs.add v)
+    refine ⟨c+1,.mod (by rw [h₂]; exact hp p e) ?_,fun he => ?_⟩
+    · rw [h₁,h₂]
+      exact hc
+    have := hb he
+    omega
+
+lemma branch (hx : W.Has x)
+    (hz : ∀ V, W.Extends V → V.Fact (fun p => x p = 0) → V.Solves h k)
+    (hp : ∀ V, W.Extends V → V.Fact (fun p => 0 < x p) → V.Solves h k) :
+    W.Solves h k := by
+  apply (deadline h).split hx
+  · exact hz _ (W.restricted _) (fun _ h => h.2)
+  exact hp _ (W.restricted _) (fun _ h => h.2)
+
 def Plan (W : Context) (n : ℕ) (R : Context → Prop) : Prop :=
-  ∀ h k, (∀ V, W.Extends V → R V → V.Solves h k) → W.Solves h (n+k)
+  ∀ (q : Task) k, (∀ V, W.Extends V → R V → q.goal V k) → q.goal W (n+k)
 
 namespace Plan
 
@@ -176,7 +211,7 @@ lemma bind (h₁ : W.Plan n R) (h₂ : ∀ V, W.Extends V → R V → V.Plan m R
 lemma weaken (hp : W.Plan n R) (hle : n ≤ m)
     (f : ∀ V, W.Extends V → R V → R' V) : W.Plan m R' := by
   intro h k post
-  apply Solves.weaken (k := n+k) _ (Nat.add_le_add_right hle _)
+  apply h.weaken _ (Nat.add_le_add_right hle _)
   apply hp
   exact fun V hv hr => post V hv (f _ hv hr)
 
@@ -191,30 +226,22 @@ lemma split (hx : W.Has x)
     (hp : ∀ V, W.Extends V → V.Fact (fun p => 0 < x p) → V.Plan n R) :
     W.Plan n R := by
   intro h k post
-  apply branch hx
-  · intro V hv hh
-    apply hz V hv hh
-    exact fun U hu => post U (hv.trans hu)
-  · intro V hv hh
-    apply hp V hv hh
-    exact fun U hu => post U (hv.trans hu)
+  apply h.split hx
+  · have he := W.restricted (fun p => x p = 0)
+    apply hz _ he (fun _ h => h.2)
+    exact fun U hu => post U (he.trans hu)
+  have he := W.restricted (fun p => 0 < x p)
+  apply hp _ he (fun _ h => h.2)
+  exact fun U hu => post U (he.trans hu)
 
 lemma rem (hx : W.Has x) (hy : W.Has y) (hp : W.Fact (fun p => 0 < y p)) :
     W.Plan 1 (fun V => V.Has fun p => x p % y p) := by
   intro h k post
-  obtain ⟨i,hi,ei⟩ := hx
-  obtain ⟨j,hj,ej⟩ := hy
-  let v : Quantity := fun p => x p % y p
-  obtain ⟨t,ht⟩ := post (W.store v) (W.stored _) (W.has_new _)
-  refine ⟨.mod W.count i j t,fun p e s hs => ?_⟩
-  have h₁ := (hs i hi).trans (ei _ e)
-  have h₂ := (hs j hj).trans (ej _ e)
-  obtain ⟨c,hc,hb⟩ := ht p e _ (hs.add v)
-  refine ⟨c+1,.mod (by rw [h₂]; exact hp p e) ?_,fun he => ?_⟩
-  · rw [h₁,h₂]
-    exact hc
-  have := hb he
-  omega
+  exact h.rem hx hy hp (post _ (W.stored _) (W.has_new _))
+
+lemma solves (hp : W.Plan n R) (h k : ℕ)
+    (post : ∀ V, W.Extends V → R V → V.Solves h k) : W.Solves h (n+k) :=
+  hp (deadline h) k post
 
 end Plan
 end Context

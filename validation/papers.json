@@ -445,8 +445,8 @@
     "tex_sha256": "049e975b0d3b93e9473e15936931591ba857e61ad76b149dcef4dc96c137d872"
   },
   "remainder-search": {
-    "pages": 9,
-    "pdf_sha256": "e29a5ce1b4074e3067bfde380823454c3bdee9df36f472c5aab0eba572f85061",
+    "pages": 11,
+    "pdf_sha256": "07f779814b55198d48f2117e9097324464731099b02929b22f4a9756ed56744f",
     "results": {
       "lem:counts": [
         "2.1",
@@ -476,6 +476,14 @@
         "4.2",
         5
       ],
+      "prop:randomlower": [
+        "6.2",
+        8
+      ],
+      "prop:randomupper": [
+        "6.3",
+        9
+      ],
       "thm:main": [
         "1.1",
         2
@@ -485,7 +493,7 @@
         7
       ]
     },
-    "tex_sha256": "e753a0a5be9dc5ee5ba77ba7a714d62c43e6e43fa718d34bc424202c85c2cf66"
+    "tex_sha256": "5fe9bae8946e485949628978f762fbd3de2574eb39e59d1dc56a4080cde941c2"
   },
   "seeded-gcd": {
     "pages": 36,

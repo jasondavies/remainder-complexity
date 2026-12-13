@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,721** explicit theorem and lemma declarations across **540** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,847** explicit theorem and lemma declarations across **563** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 804 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 859 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -77,8 +77,12 @@ Verify 29 selected statements with `./scripts/check.sh lucas-gcd --only lean`.
 - [`ShortGCD.Search.factorial`](../ShortGCD/Search/Recursive.lean#L141)
 - [`ShortGCD.Search.sandwich`](../ShortGCD/Search/Programs.lean#L138)
 - [`ShortGCD.Search.ratio`](../ShortGCD/Search/Ratio.lean#L133)
+- [`ShortGCD.Search.Tape.random_lower`](../ShortGCD/Search/Tape/Random.lean#L87)
+- [`ShortGCD.Search.Tape.hard_budget`](../ShortGCD/Search/Tape/Random.lean#L97)
+- [`ShortGCD.Search.Batch.one_bit`](../ShortGCD/Search/Batch/Partition.lean#L60)
+- [`ShortGCD.Search.Batch.randomized`](../ShortGCD/Search/Batch/Limits.lean#L95)
 
-Verify 36 selected statements with `./scripts/check.sh remainder-search --only lean`.
+Verify 91 selected statements with `./scripts/check.sh remainder-search --only lean`.
 
 ### [Leading constants for trees with shared subtrees](../paper/shared-subtrees.tex)
 
@@ -209,7 +213,7 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Pivot](index/Pivot.md) contains 141 entries.
 - [Recent](index/Recent.md) contains 157 entries.
 - [Residues](index/Residues.md) contains 112 entries.
-- [Search](index/Search.md) contains 208 entries.
+- [Search](index/Search.md) contains 334 entries.
 - [Space](index/Space.md) contains 144 entries.
 - [Streaming](index/Streaming.md) contains 85 entries.
 - [Supplement](index/Supplement.md) contains 43 entries.

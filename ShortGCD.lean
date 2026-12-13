@@ -38,6 +38,7 @@ public import ShortGCD.Search.Minimax
 public import ShortGCD.Search.Graphs
 public import ShortGCD.Search.Recursive
 public import ShortGCD.Search.Ratio
+public import ShortGCD.Search.Batch.Limits
 public import ShortGCD.Space.Exact
 public import ShortGCD.Space.Unary
 public import ShortGCD.Choice.Forbidden

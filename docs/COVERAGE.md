@@ -73,9 +73,11 @@ model is faithfully represented by a Lean type.
 
 * **[Packed divisors](../paper/packed-divisors.pdf).** The unrestricted
   upper bound, the reduced version and the single-graph counterexample
-  are proved in Lean. The formal path uses rational slopes, indexed
-  prefixes, integer thresholds and explicit word operations. The paper
-  also presents general real and set formulations. The counting result in
+  are proved in Lean. All numbered claims have Lean counterparts,
+  including the multiplier list for arbitrary real slopes, the
+  fifteen-operation computation with five fixed constants and the
+  disjoint pairs from arbitrary separated sets. The natural-number
+  startup and descent statements give explicit call bounds. The counting result in
   Section 7 also has a formal proof via the sharper frequency charge.
   The direct proof using harmonic sums is given in the paper.
   The [distributional corollary](MOMENTS.md)

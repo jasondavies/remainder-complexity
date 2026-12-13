@@ -104,8 +104,15 @@ theorem Pool.small_exp (h : Pool P s) (hp : 2 ≤ P) :
     linarith only [Nat.pow_le_pow_right hp' (by decide : 4 ≤ 8),
       Nat.pow_le_pow_right hp' (by decide : 6 ≤ 8),Nat.zero_le (P^8)]
 
-theorem pack_size (hp : 1024 ≤ P) : 2^((bits P+2)*(degreeBound P+1)^2) ≤ space P := by
+def packedSpace (P : ℕ) := 2^((bits P+2)*(degreeBound P+1)^2)
+
+/-- Leave room for the additions in the rounding step. -/
+theorem pack_room (hp : 1024 ≤ P) : 3 * packedSpace P < space P := by
   have hp' : 0 < P := by omega
+  have ha : 3 * packedSpace P < 2^2 * packedSpace P :=
+    Nat.mul_lt_mul_of_pos_right (by decide) (by unfold packedSpace; positivity)
+  refine ha.trans_le ?_
+  rw [packedSpace,← pow_add,space]
   apply Nat.pow_le_pow_right (by decide : 0 < 2)
   have h₁ : bits P + 2 ≤ 514*P^8 := by
     unfold bits
@@ -113,11 +120,15 @@ theorem pack_size (hp : 1024 ≤ P) : 2^((bits P+2)*(degreeBound P+1)^2) ≤ spa
   have h₂ : degreeBound P + 1 ≤ 17*P^5 := by
     unfold degreeBound
     linarith [pow_pos hp' 5]
-  apply (Nat.mul_le_mul h₁ (Nat.pow_le_pow_left h₂ 2)).trans
+  apply (Nat.add_le_add_left (Nat.mul_le_mul h₁ (Nat.pow_le_pow_left h₂ 2)) 2).trans
   calc
-    _ = (514*17^2)*P^18 := by ring
+    _ = 2 + (514*17^2)*P^18 := by ring
+    _ ≤ (2+514*17^2)*P^18 := by rw [add_mul]; gcongr; exact Nat.le_mul_of_pos_right _ (by positivity)
     _ ≤ P^2*P^18 := Nat.mul_le_mul_right _ (le_trans (by decide) (Nat.pow_le_pow_left hp _))
     _ = P^20 := by ring
+
+theorem pack_size (hp : 1024 ≤ P) : packedSpace P ≤ space P :=
+  (Nat.le_mul_of_pos_left _ (by decide : 0 < 3)).trans (pack_room hp).le
 
 theorem input_size (hp : 2 ≤ P) (h : Pool P s) :
     modulus s * 2^(P^4) ≤ 2^(bits P) := by
@@ -158,8 +169,8 @@ structure Valid (q : Constants) (T L U : ℕ) : Prop where
 
 end Constants
 
-theorem Pool.constants (h : Pool P s) (hp : 1024 ≤ P) :
-    ∃ q : Constants, q.Valid (modulus s) (2^(P^4)) (space P) := by
+theorem Pool.packed_constants (h : Pool P s) (hp : 1024 ≤ P) :
+    ∃ q : Constants, q.Valid (modulus s) (2^(P^4)) (packedSpace P) := by
   have hp' : 2 ≤ P := by omega
   have hp₀ : 0 < P := by omega
   have hl := h.small_log hp'
@@ -169,9 +180,9 @@ theorem Pool.constants (h : Pool P s) (hp : 1024 ≤ P) :
   let B := (polyExp P s).eval D
   let S := ringSize P s
   let E := denom P s
-  have hD : D ≤ space P := hl.constants.1.trans (pack_size hp)
-  have hA : A ≤ space P := hl.constants.2.trans (pack_size hp)
-  have hB : B ≤ space P := he.constants.2.trans (pack_size hp)
+  have hD : D ≤ packedSpace P := hl.constants.1
+  have hA : A ≤ packedSpace P := hl.constants.2
+  have hB : B ≤ packedSpace P := he.constants.2
   have hS : S ≤ 2^(bits P) := by
     apply h.ring_le.trans
     apply Nat.pow_le_pow_right (by decide)
@@ -201,5 +212,11 @@ theorem Pool.constants (h : Pool P s) (hp : 1024 ≤ P) :
   rw [Constants.recover,hw]
   exact exact_product (Nat.gcd_pos_of_pos_left x h.pos) (by nlinarith : 1 ≤ P^2)
     h.ring_pos hl' (h.log_bound x) hu'
+
+theorem Pool.constants (h : Pool P s) (hp : 1024 ≤ P) :
+    ∃ q : Constants, q.Valid (modulus s) (2^(P^4)) (space P) := by
+  obtain ⟨q,hq⟩ := h.packed_constants hp
+  exact ⟨q,hq.pos,hq.denom,fun a ha => (hq.fit a ha).trans (pack_size hp),
+    hq.large,hq.multiple,hq.exact⟩
 
 end ShortGCD.Packed

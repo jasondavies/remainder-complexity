@@ -120,6 +120,20 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.prices`](../../ShortGCD/Packed/Design.lean#L37)
 - [`ShortGCD.Packed.design`](../../ShortGCD/Packed/Design.lean#L53)
 
+## ShortGCD.Packed.Disjoint
+
+- [`ShortGCD.Packed.Prefix.Translates.mono`](../../ShortGCD/Packed/Disjoint.lean#L24)
+- [`ShortGCD.Packed.Prefix.finish`](../../ShortGCD/Packed/Disjoint.lean#L28) private
+- [`ShortGCD.Packed.Prefix.family_translates`](../../ShortGCD/Packed/Disjoint.lean#L44) ✓
+- [`ShortGCD.Packed.Prefix.comparable`](../../ShortGCD/Packed/Disjoint.lean#L65) private
+- [`ShortGCD.Packed.Prefix.ladder`](../../ShortGCD/Packed/Disjoint.lean#L85) private
+- [`ShortGCD.Packed.Prefix.cluster_size`](../../ShortGCD/Packed/Disjoint.lean#L121)
+- [`ShortGCD.Packed.Prefix.disjoint_cluster`](../../ShortGCD/Packed/Disjoint.lean#L140) ✓
+- [`ShortGCD.Packed.Prefix.calls_of_get`](../../ShortGCD/Packed/Disjoint.lean#L213)
+- [`ShortGCD.Packed.Prefix.gather_calls`](../../ShortGCD/Packed/Disjoint.lean#L229)
+- [`ShortGCD.Packed.Prefix.collect_list`](../../ShortGCD/Packed/Disjoint.lean#L240)
+- [`ShortGCD.Packed.Prefix.cluster_calls`](../../ShortGCD/Packed/Disjoint.lean#L265) ✓
+
 ## ShortGCD.Packed.Distinct
 
 - [`ShortGCD.Packed.Prefix.val_nat`](../../ShortGCD/Packed/Distinct.lean#L22)
@@ -156,6 +170,13 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.ratio_mono`](../../ShortGCD/Packed/Dual.lean#L136)
 - [`ShortGCD.Packed.rescale`](../../ShortGCD/Packed/Dual.lean#L139)
 - [`ShortGCD.Packed.new_index`](../../ShortGCD/Packed/Dual.lean#L157)
+
+## ShortGCD.Packed.Elementary
+
+- [`ShortGCD.Packed.Elementary.Run.bound`](../../ShortGCD/Packed/Elementary.lean#L32) ✓
+- [`ShortGCD.Packed.Elementary.Run.rem`](../../ShortGCD/Packed/Elementary.lean#L44)
+- [`ShortGCD.Packed.Elementary.factor`](../../ShortGCD/Packed/Elementary.lean#L66) ✓
+- [`ShortGCD.Packed.Elementary.fifteen`](../../ShortGCD/Packed/Elementary.lean#L110) ✓
 
 ## ShortGCD.Packed.Exponential
 
@@ -197,9 +218,11 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.Pool.denom_pos`](../../ShortGCD/Packed/Factor.lean#L76)
 - [`ShortGCD.Packed.Pool.denom_le`](../../ShortGCD/Packed/Factor.lean#L79)
 - [`ShortGCD.Packed.Pool.small_exp`](../../ShortGCD/Packed/Factor.lean#L88)
-- [`ShortGCD.Packed.pack_size`](../../ShortGCD/Packed/Factor.lean#L107)
-- [`ShortGCD.Packed.input_size`](../../ShortGCD/Packed/Factor.lean#L122)
-- [`ShortGCD.Packed.Pool.constants`](../../ShortGCD/Packed/Factor.lean#L161) ✓
+- [`ShortGCD.Packed.pack_room`](../../ShortGCD/Packed/Factor.lean#L110) ✓
+- [`ShortGCD.Packed.pack_size`](../../ShortGCD/Packed/Factor.lean#L130)
+- [`ShortGCD.Packed.input_size`](../../ShortGCD/Packed/Factor.lean#L133)
+- [`ShortGCD.Packed.Pool.packed_constants`](../../ShortGCD/Packed/Factor.lean#L172) ✓
+- [`ShortGCD.Packed.Pool.constants`](../../ShortGCD/Packed/Factor.lean#L216) ✓
 
 ## ShortGCD.Packed.Gaps
 
@@ -381,6 +404,13 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.Setup.sum_form`](../../ShortGCD/Packed/Opening.lean#L53)
 - [`ShortGCD.Packed.Setup.install_form`](../../ShortGCD/Packed/Opening.lean#L58)
 
+## ShortGCD.Packed.Packets
+
+- [`ShortGCD.Packed.Prefix.startup`](../../ShortGCD/Packed/Packets.lean#L30) ✓
+- [`ShortGCD.Packed.HasList.packet`](../../ShortGCD/Packed/Packets.lean#L67)
+- [`ShortGCD.Packed.setup_charge`](../../ShortGCD/Packed/Packets.lean#L77) private
+- [`ShortGCD.Packed.list_descent`](../../ShortGCD/Packed/Packets.lean#L94) ✓
+
 ## ShortGCD.Packed.Pairs
 
 - [`ShortGCD.Packed.Graph.telescope`](../../ShortGCD/Packed/Pairs.lean#L19) private
@@ -480,6 +510,15 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.by_left`](../../ShortGCD/Packed/Rate.lean#L94)
 - [`ShortGCD.Packed.by_smaller`](../../ShortGCD/Packed/Rate.lean#L105)
 - [`ShortGCD.Packed.generation`](../../ShortGCD/Packed/Rate.lean#L119) ✓
+
+## ShortGCD.Packed.RealList
+
+- [`ShortGCD.Packed.Mesh.lt`](../../ShortGCD/Packed/RealList.lean#L25)
+- [`ShortGCD.Packed.Mesh.lower`](../../ShortGCD/Packed/RealList.lean#L31)
+- [`ShortGCD.Packed.Mesh.upper`](../../ShortGCD/Packed/RealList.lean#L44)
+- [`ShortGCD.Packed.Mesh.floor`](../../ShortGCD/Packed/RealList.lean#L57)
+- [`ShortGCD.Packed.Mesh.close`](../../ShortGCD/Packed/RealList.lean#L66)
+- [`ShortGCD.Packed.real_list`](../../ShortGCD/Packed/RealList.lean#L99) ✓
 
 ## ShortGCD.Packed.Reciprocal
 

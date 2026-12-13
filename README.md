@@ -53,8 +53,12 @@ G(a,b)=O\left(\frac{L\log\log L}{(\log L)^2}\right)
 $$
 
 The proof finds coefficients with a large common factor and recovers
-that factor by evaluating a polynomial on packed integers. See the
-[integer rate inequalities](ShortGCD/Packed/Rate.lean).
+that factor by evaluating two polynomials on packed integers. The
+[factor calculation](ShortGCD/Packed/Elementary.lean) takes 15 elementary
+integer operations with five fixed constants. The
+[descent](ShortGCD/Packed/Packets.lean) implements the arithmetic by
+remainders. See the [integer rate inequalities](ShortGCD/Packed/Rate.lean)
+and [formal coverage](docs/CLAIMS.md) of all 13 numbered results.
 The cost of finding the short derivation in one deterministic program
 at this rate remains open.
 

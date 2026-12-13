@@ -33,7 +33,10 @@
     "modules": [
       "Packed.Hits",
       "Supplement.Obstruction",
-      "Counting.Harmonic"
+      "Counting.Harmonic",
+      "Packed.RealList",
+      "Packed.Packets",
+      "Packed.Elementary"
     ],
     "checks": [
       "packed_divisors",
@@ -43,7 +46,10 @@
       "Packed.size_bound",
       "Packed.generation",
       "Packed.Graph.many_optimal",
-      "Packed.Graph.no_power_saving"
+      "Packed.Graph.no_power_saving",
+      "Packed.Elementary.fifteen",
+      "Packed.list_descent",
+      "Packed.Prefix.cluster_calls"
     ],
     "also": [
       "Moments.weighted",

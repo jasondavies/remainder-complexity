@@ -504,6 +504,17 @@ import ShortGCD
 #print axioms ShortGCD.Space.Unary.explicit
 
 -- @target packed-divisors
+#print axioms ShortGCD.Packed.real_list
+#print axioms ShortGCD.Packed.pack_room
+#print axioms ShortGCD.Packed.Pool.packed_constants
+#print axioms ShortGCD.Packed.Elementary.Run.bound
+#print axioms ShortGCD.Packed.Elementary.factor
+#print axioms ShortGCD.Packed.Elementary.fifteen
+#print axioms ShortGCD.Packed.Prefix.family_translates
+#print axioms ShortGCD.Packed.Prefix.disjoint_cluster
+#print axioms ShortGCD.Packed.Prefix.cluster_calls
+#print axioms ShortGCD.Packed.Prefix.startup
+#print axioms ShortGCD.Packed.list_descent
 #print axioms ShortGCD.Counting.Expr.charge_le_harmonic
 #print axioms ShortGCD.Counting.Expr.price_le_harmonic
 #print axioms ShortGCD.Counting.Graph.harmonic_subset

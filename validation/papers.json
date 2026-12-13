@@ -188,7 +188,7 @@
   },
   "packed-divisors": {
     "pages": 18,
-    "pdf_sha256": "af0ab16d6c7628a8ddf0718f4d701ca8c187c77abdba98c034da32409ea3a9bd",
+    "pdf_sha256": "91d0e3bc2458e5f376321bddf701b440b7cbaef214552f96db566e1e7a0cad7d",
     "results": {
       "cor:distribution": [
         "1.3",
@@ -243,7 +243,7 @@
         2
       ]
     },
-    "tex_sha256": "23e3e4c7a355f971487562be6d0e30b948296c6055364f41e3569feb67c59fe3"
+    "tex_sha256": "81b88518d92367c254a4fe57ab837ade07f0285c9a3372ed62dcd9ed296c0017"
   },
   "quotient-chains": {
     "pages": 9,

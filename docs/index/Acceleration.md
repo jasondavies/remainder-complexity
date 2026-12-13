@@ -284,11 +284,12 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.crop`](../../ShortGCD/Acceleration/Families.lean#L59)
 - [`ShortGCD.Acceleration.Family.across`](../../ShortGCD/Acceleration/Families.lean#L124)
 - [`ShortGCD.Acceleration.Family.move`](../../ShortGCD/Acceleration/Families.lean#L134)
-- [`ShortGCD.Acceleration.Family.double`](../../ShortGCD/Acceleration/Families.lean#L157)
-- [`ShortGCD.Acceleration.Family.finish`](../../ShortGCD/Acceleration/Families.lean#L190)
-- [`ShortGCD.Acceleration.Family.ready`](../../ShortGCD/Acceleration/Families.lean#L205)
-- [`ShortGCD.Acceleration.familySize_pos`](../../ShortGCD/Acceleration/Families.lean#L222)
-- [`ShortGCD.Acceleration.Family.opening`](../../ShortGCD/Acceleration/Families.lean#L224)
+- [`ShortGCD.Acceleration.Family.double_dist`](../../ShortGCD/Acceleration/Families.lean#L158)
+- [`ShortGCD.Acceleration.Family.double`](../../ShortGCD/Acceleration/Families.lean#L195)
+- [`ShortGCD.Acceleration.Family.finish`](../../ShortGCD/Acceleration/Families.lean#L200)
+- [`ShortGCD.Acceleration.Family.ready`](../../ShortGCD/Acceleration/Families.lean#L215)
+- [`ShortGCD.Acceleration.familySize_pos`](../../ShortGCD/Acceleration/Families.lean#L232)
+- [`ShortGCD.Acceleration.Family.opening`](../../ShortGCD/Acceleration/Families.lean#L234)
 
 ## ShortGCD.Acceleration.Fold
 

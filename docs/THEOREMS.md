@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,329** explicit theorem and lemma declarations across **480** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,357** explicit theorem and lemma declarations across **484** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 664 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 675 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -26,8 +26,11 @@ Verify 97 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
 - [`ShortGCD.Packed.generation`](../ShortGCD/Packed/Rate.lean#L119)
 - [`ShortGCD.Packed.Graph.many_optimal`](../ShortGCD/Packed/Hits.lean#L91)
 - [`ShortGCD.Packed.Graph.no_power_saving`](../ShortGCD/Packed/Hits.lean#L150)
+- [`ShortGCD.Packed.Elementary.fifteen`](../ShortGCD/Packed/Elementary.lean#L110)
+- [`ShortGCD.Packed.list_descent`](../ShortGCD/Packed/Packets.lean#L94)
+- [`ShortGCD.Packed.Prefix.cluster_calls`](../ShortGCD/Packed/Disjoint.lean#L265)
 
-Verify 37 selected statements with `./scripts/check.sh packed-divisors --only lean`.
+Verify 48 selected statements with `./scripts/check.sh packed-divisors --only lean`.
 
 ### [Sublogarithmic gcd with a fixed number of registers](../paper/fixed-register-gcd.tex)
 
@@ -177,7 +180,7 @@ Verify 83 selected statements with `./scripts/check.sh foundations --only lean`.
 
 Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDENCIES.md) for the direct imports of each module.
 
-- [Acceleration](index/Acceleration.md) contains 714 entries.
+- [Acceleration](index/Acceleration.md) contains 715 entries.
 - [Choice](index/Choice.md) contains 101 entries.
 - [Core](index/Core.md) contains 1,233 entries.
 - [Counting](index/Counting.md) contains 132 entries.
@@ -186,7 +189,7 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Hierarchy](index/Hierarchy.md) contains 153 entries.
 - [Lucas](index/Lucas.md) contains 168 entries.
 - [Modulus](index/Modulus.md) contains 180 entries.
-- [Packed](index/Packed.md) contains 429 entries.
+- [Packed](index/Packed.md) contains 456 entries.
 - [Residues](index/Residues.md) contains 110 entries.
 - [Search](index/Search.md) contains 208 entries.
 - [Space](index/Space.md) contains 144 entries.

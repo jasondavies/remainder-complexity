@@ -362,10 +362,11 @@ $f(m)+m\le 2^{b(s+1)}+2^b<D$. Also $f(D)\le 2^b D^s$.
 \end{proof}
 
 \begin{proposition}\label{prop:factor}
-For $0\le m\le TL$, the integer $\gcd(T,m)$ can be found with
-an absolute constant number of the indicated operations. Five
-fixed constants suffice in addition to $T$. For large $P$ the
-constants and intermediate integers are below $2^{P^{20}}$.
+For all $0\le m\le TL$ the same straight-line program of
+$15$ elementary integer operations computes $\gcd(T,m)$.
+It uses five fixed constants in addition to the input $m$.
+For large $P$ the constants and all intermediate integers are
+below $2^{P^{20}}$.
 \end{proposition}
 
 \begin{proof}
@@ -426,7 +427,11 @@ $\log E\le h\log h+4hP^4$. This proves the size assumptions,
 including $m,a\le 2^b$. The five constants are
 $D,f(D),f_1(D),S,E$. First evaluate $f(m)$ with a subtraction
 and a remainder, reduce modulo $S$, and use the same evaluation
-rule for $f_1(a)$. The combined bit bound is $O(P^{18})$.
+rule for $f_1(a)$. This uses two subtractions and three remainders.
+Each remainder $u\rem v$ takes three operations via
+$u-\fl{u/v}v$. The final rounding uses three additions, counting
+both doublings, and one division. Thus the total is
+$2+3\cdot3+3+1=15$. The combined bit bound is $O(P^{18})$.
 \end{proof}
 
 \paragraph{Relation to smooth-number methods.}
@@ -992,7 +997,8 @@ We use two separated portions of the prefix for that purpose.
 \subsection{Making translations from a cluster}
 
 \begin{lemma}\label{lem:cluster}
-Fix $H_0$. Suppose a set of distinct positive residues below $m$
+Fix $H_0\ge1$ and let $d\ge1$ be an integer.
+Suppose a set of distinct positive residues below $m$
 has size at least $C_1 d^2$, where $C_1$ depends only on $H_0$,
 and each can be generated in at most one call.
 If every residue and every positive gap is at least $2^{-d}m$,
@@ -1318,6 +1324,30 @@ prove Theorem~\ref{thm:short}, the latter in the form
   (G(a,b)+1)L(n)^2\le C n L(L(n))
   \quad\text{if}\quad \min(a,b)/\gcd(a,b)\le2^n,\quad n\ge1.
 \]
+The auxiliary results are also available as separate statements.
+\begin{itemize}
+\item For Lemma~\ref{lem:list}, \texttt{real\_list} extends the
+rational case to every real slope. Take a mesh with denominator
+$(L^2+TL)!$. This includes the boundaries of all the approximation
+and floor tests. Replacing a point in a half-open mesh interval
+by the midpoint preserves all floors. Any closed approximation
+interval containing the midpoint contains the whole mesh interval.
+\item For Proposition~\ref{prop:factor}, \texttt{Elementary.fifteen}
+counts the elementary operations. A wire is a function of $m$, so
+the choices of operands are shared by all inputs in the interval.
+The separate theorem \texttt{Arithmetic.factor} implements this
+calculation in the word machine.
+\item For Proposition~\ref{prop:descent}, \texttt{list\_descent}
+starts with the natural numbers in \eqref{eq:open}. Its call count
+$t'$ satisfies $t'd\le C(P^{96}d+r')$ whenever $x\le2^{r'}m$.
+Take $r'=\cl{\log(x/m)}$.
+\item For Lemma~\ref{lem:cluster}, \texttt{Prefix.cluster\_calls}
+proves that $2(H_0+1)(2^{H_0+3}-1)$ calls suffice, including the
+calls generating the residues used. For Lemma~\ref{lem:startup},
+\texttt{Prefix.startup} gives both alternatives directly for a
+stored segment.
+\end{itemize}
+
 The files \texttt{Graphs.lean}, \texttt{Pairs.lean} and
 \texttt{Hits.lean} establish Corollary~\ref{cor:hits}.
 In particular \texttt{Graph.many\_optimal} includes the length and
@@ -1352,10 +1382,14 @@ budgets are impossible, and for $Y>X^2$ or $k>2N$ the claimed
 asymptotic estimate follows from the grid size. The proof
 by harmonic sums above is independent of this formal route.
 
-The script \texttt{scripts/check\_packed\_divisors.py} replays
-arithmetic examples and checks shortest graphs by exhaustive
-search on small grids. The proofs of the asymptotic results do
-not use the output of this script.
+The script \texttt{scripts/check\_packed\_divisors.py} tests
+the $15$-operation schedule on $781$ inputs at reduced parameters.
+For $T=6$, $L=128$ it checks the multiplier list on $10\,180$
+open intervals and all their left endpoints, partitioning $[0,1)$
+at every change of a relevant inequality or floor. It also
+replays physical remainders and checks shortest graphs by
+exhaustive search on small grids. The proofs do not use this
+output.
 
 To check this paper and replay the selected proofs with their
 dependencies, run both commands from the repository root.

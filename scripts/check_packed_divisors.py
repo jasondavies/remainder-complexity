@@ -136,7 +136,40 @@ def packed(c, bits):
         assert result == sum(v*m**i for i, v in enumerate(c))
         return result
 
-    return evaluate
+    return evaluate, d, a
+
+
+# The six initial wires are m, D, f(D), f_1(D), S and E.
+PROGRAM = (
+    ("-", 1, 0),                        # D-m
+    ("//", 2, 6), ("*", 7, 6), ("-", 2, 8),
+    ("//", 9, 4), ("*", 10, 4), ("-", 9, 11),
+    ("-", 1, 12),                       # D-log_code
+    ("//", 3, 13), ("*", 14, 13), ("-", 3, 15),
+    ("+", 16, 16), ("+", 17, 5), ("+", 5, 5), ("//", 18, 19),
+)
+
+
+def elementary(m, constants):
+    assert len(constants) == 5 and len(PROGRAM) == 15
+    wires = [m, *constants]
+    bound = 3*max(constants)
+    for op, i, j in PROGRAM:
+        x, y = wires[i], wires[j]
+        if op == "//":
+            assert y > 0
+            out = x//y
+        elif op == "-":
+            assert x >= y
+            out = x-y
+        elif op == "*":
+            out = x*y
+        else:
+            assert op == "+"
+            out = x+y
+        assert 0 <= out <= bound
+        wires.append(out)
+    return wires[9], wires[12], wires[16], wires[20]
 
 
 def log_weight(p, e, scale):
@@ -169,7 +202,7 @@ def factor_polynomial(primes, e, scale):
 
 
 def verify_factors():
-    # Reduced parameters. Exhaustively check four periods and test large inputs.
+    # Reduced parameters. Exhaust the interval 0 <= m <= T L with L=128.
     primes, e, scale = [2, 3], 4, 2
     t = prod(primes)
     s = t**e
@@ -179,17 +212,20 @@ def verify_factors():
     terms = [factorial(order)//factorial(i)*s**(order-i)*scale**i
              for i in range(order)] + [0]*(len(c)-order)
     bits = max(sum(c), sum(terms), s, 65536).bit_length()
-    log_poly, exp_poly = packed(c, bits), packed(terms, bits)
-    cases = list(range(24)) + [65520+i for i in range(12)]
+    log_poly, radix, a = packed(c, bits)
+    exp_poly, radix2, b = packed(terms, bits)
+    assert radix == radix2
+    cases = list(range(128*t+1)) + [65520+i for i in range(12)]
     for m in cases:
         log_code = log_poly(m) % s
         assert log_code == sum(log_weight(p, e, scale)*(t//p)**e
                                for p in primes if m % p == 0)
         result = (2*exp_poly(log_code)+denom)//(2*denom)
         assert result == gcd(t, m)
-    print(f"Packed polynomial extraction checked {len(cases)} inputs, "
-          "including zero and every divisor of 6.")
-
+        assert elementary(m, (radix, a, b, s, denom)) == (
+            log_poly(m), log_code, exp_poly(log_code), result)
+    print(f"Packed polynomial extraction and the 15-operation program agree "
+          f"with gcd on {len(cases)} inputs, including all of [0, {128*t}].")
 
 
 def multiplier_list(t, length, gain):
@@ -218,10 +254,37 @@ def multiplier_list(t, length, gain):
     return chosen
 
 
+def verify_real_cover(t, length, gain, choices):
+    """Test every endpoint and one point per open interval of constant truth."""
+    cuts = {Fraction(0), Fraction(1)}
+    for r in choices:
+        cuts.update(Fraction(i, t*r) for i in range(1, t*r))
+    limit = min(16*t-1, length)
+    for q in range(1, limit+1):
+        for p in range(q+1):
+            for sign in (-1, 1):
+                b = Fraction(p*length + sign, q*length)
+                if 0 < b < 1:
+                    cuts.add(b)
+    points = sorted(cuts)
+
+    def meets(b):
+        v, w = b.as_integer_ratio()
+        return (any(min(q*v % w, -q*v % w)*length <= w
+                    for q in range(1, limit+1)) or
+                any(gcd(t, t*r*v//w) >= gain for r in choices))
+
+    for a, b in zip(points, points[1:]):
+        assert meets(a) and meets((a+b)/2)
+    print(f"Real slopes covered for T={t}, L={length} on {len(points)-1} "
+          "open intervals and all their left endpoints.")
+
+
 def verify_contractions():
     t, length, gain = 6, 128, 2
     choices = multiplier_list(t, length, gain)
     assert choices
+    verify_real_cover(t, length, gain, choices)
     rng, counts = Random(98433), Counter()
     for run in range(1000):
         g = rng.randint(1, 20)

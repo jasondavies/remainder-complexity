@@ -314,9 +314,10 @@
       ]
     ],
     "lem:list": [
-      "Mixed",
-      "Lean handles the rational slopes used in the construction. The proof for arbitrary real slopes is written.",
+      "Lean",
+      "One list for all real slopes via a common rational mesh.",
       [
+        "Packed.real_list",
         "Packed.ready_list",
         "Packed.multiplier_list"
       ]
@@ -347,10 +348,12 @@
       ]
     ],
     "prop:factor": [
-      "Mixed",
-      "Word circuit and constants formalized. The presentation as a bounded count of the specified elementary operations is written.",
+      "Lean",
+      "A fixed sequence of fifteen operations works on the entire interval. Every wire satisfies the stated bound. The word implementation is separate.",
       [
-        "Packed.Pool.constants",
+        "Packed.Elementary.fifteen",
+        "Packed.Elementary.Run.bound",
+        "Packed.Pool.packed_constants",
         "Packed.Constants.card",
         "Packed.Arithmetic.factor"
       ]
@@ -364,24 +367,28 @@
       ]
     ],
     "prop:descent": [
-      "Mixed",
-      "Explicit circuit, route and packet bounds. The paper combines them in asymptotic notation.",
+      "Lean",
+      "Starting with the list of natural numbers, the setup cost is at most a constant times the 96th power of the prime bound. Use the ceiling of the binary logarithm for the remaining ratio.",
       [
+        "Packed.list_descent",
         "Packed.Setup.descent",
         "Packed.fixed_packet"
       ]
     ],
     "lem:cluster": [
-      "Mixed",
-      "The implementation uses indexed groups of residues. The more general set argument is written.",
+      "Lean",
+      "The two gaps come from disjoint pairs in the original set. One derivation produces every required multiple and translate.",
       [
+        "Packed.Prefix.cluster_calls",
+        "Packed.Prefix.disjoint_cluster",
         "Packed.Prefix.Group.cluster"
       ]
     ],
     "lem:startup": [
-      "Mixed",
-      "Explicit progress and opening-list estimates under the parameters of the construction.",
+      "Lean",
+      "A stored Euclidean segment gives a small positive value in three calls or a complete opening list with the gcd bound, in a number of calls depending only on the list length.",
       [
+        "Packed.Prefix.startup",
         "Packed.Prefix.opening_list",
         "Packed.Prefix.progress"
       ]

@@ -154,8 +154,10 @@ theorem move (ha : x ∈ T) (hb : y ∈ T) (hxy : x ≠ y) (h : b ≤ H+1)
   · rw [Nat.dist_comm,Nat.dist_eq_sub_of_le hlt.le]
     exact hh _ hb _ ha hlt
 
-theorem double (h : b ≤ H+1) (ht : 0 < t) (hc : 16*t ≤ #T) :
-    ∃ A, t ≤ #A ∧ Family S (d+1) H X G (b+b) A := by
+/-- The new centers are isometric to a subset of the old ones. -/
+theorem double_dist (h : b ≤ H+1) (ht : 0 < t) (hc : 16*t ≤ #T) :
+    ∃ A, t ≤ #A ∧ Family S (d+1) H X G (b+b) A ∧
+      ∀ x ∈ A, ∀ y ∈ A, ∃ u ∈ T, ∃ v ∈ T, Nat.dist x y = Nat.dist u v := by
   obtain ⟨a,ha,A,hs,hn,hne,hside,hc'⟩ := crop ht hc
   let g := fun x => Nat.dist x a - b*X
   have ht' := Nat.mul_le_mul_right X h
@@ -169,7 +171,7 @@ theorem double (h : b ≤ H+1) (ht : 0 < t) (hc : 16*t ≤ #T) :
     rcases hside with he|he <;> have := he x hx' <;> have := he y hy' <;>
       unfold Nat.dist at * <;> omega
   obtain ⟨hc₁,hc₂⟩ := (f.gap.subset hs).transport g hd
-  refine ⟨A.image g,by omega,?_,?_,hc₂,?_⟩
+  refine ⟨A.image g,by omega,⟨?_,?_,hc₂,?_⟩,?_⟩
   · intro x he y he'
     obtain ⟨u,hu,rfl⟩ := mem_image.mp he
     obtain ⟨v,hv,rfl⟩ := mem_image.mp he'
@@ -185,7 +187,15 @@ theorem double (h : b ≤ H+1) (ht : 0 < t) (hc : 16*t ≤ #T) :
   · intro x he j hj
     obtain ⟨u,hu,rfl⟩ := mem_image.mp he
     exact f.move hx (hs hu) ha (hne _ hu) h hj
+  · intro x h₁ y h₂
+    obtain ⟨u,hu,rfl⟩ := mem_image.mp h₁
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp h₂
+    exact ⟨u,hs hu,v,hs hv,hd u hu v hv⟩
 
+theorem double (h : b ≤ H+1) (ht : 0 < t) (hc : 16*t ≤ #T) :
+    ∃ A, t ≤ #A ∧ Family S (d+1) H X G (b+b) A := by
+  obtain ⟨A,hn,hd,_⟩ := f.double_dist hx h ht hc
+  exact ⟨A,hn,hd⟩
 
 theorem finish (h : H+1 ≤ b) (ht : 1 < #T) : Ready S (d+3) H G := by
   obtain ⟨u,hu,v,hv,he⟩ := one_lt_card.mp ht

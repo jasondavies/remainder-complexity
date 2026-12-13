@@ -20,10 +20,10 @@ variable {ℓ k P n m r C N t d a b : ℕ} {S : Finset ℝ} {e : ℕ → ℕ}
 
 theorem reduce (D : FromPacket ℓ C) (h : Range k P n) (s : Segment e N)
     (hc : (e 0).Coprime (e 1)) (he : e 0 ≤ 2^(n/64)*e N)
-    (hl : prefixLength (size ℓ) (speed k) ≤ N)
+    (hl : prefixLength (size ℓ) k ≤ N)
     (hs : ∀ j ≤ N, (e j:ℝ) ∈ S) (hm : (m:ℝ) ∈ S)
     (hp : 0 < m) (hm' : m ≤ 2^r) (hr : r ≤ n) :
-    ∃ z t : ℕ, 0 < z ∧ z ≤ 2^(n/4) ∧ t*speed k ≤ stepFactor ℓ C*r ∧ Route S t {(z:ℝ)} := by
+    ∃ z t : ℕ, 0 < z ∧ z ≤ 2^(n/4) ∧ t*k ≤ stepFactor ℓ C*r ∧ Route S t {(z:ℝ)} := by
   induction r using Nat.strong_induction_on generalizing S m with
   | h r ih =>
     rcases le_or_gt m (2^(n/4)) with hsmall|hlarge
@@ -46,10 +46,10 @@ theorem reduce (D : FromPacket ℓ C) (h : Range k P n) (s : Segment e N)
 
 theorem long_branch (D : FromPacket ℓ C) (h : Range k P n)
     (hab : b < a) (ha : a ≤ 2^n) (hc : a.Coprime b)
-    (hl : prefixLength (size ℓ) (speed k) ≤ N)
+    (hl : prefixLength (size ℓ) k ≤ N)
     (hv : ∀ i ≤ N, 2^(n-n/64) < remainder a b i)
     (hd : Derives {a,b} N (euclidStore a b N)) :
-    G a b*speed k ≤ (N+2)*speed k + stepFactor ℓ C*n+2*(sizeCost (2^(n/4))*speed k) := by
+    G a b*k ≤ (N+2)*k + stepFactor ℓ C*n+2*(sizeCost (2^(n/4))*k) := by
   have s : Segment (remainder a b) N :=
     segment_of_input hab (fun i hi => Nat.zero_lt_of_lt (hv (i+1) hi))
   have he : a ≤ 2^(n/64)*remainder a b N := by
@@ -68,7 +68,7 @@ theorem long_branch (D : FromPacket ℓ C) (h : Range k P n)
     (hfinish.subset (mem_insert_of_mem (mem_singleton_self _))) hm hz hz'
     (sizeCost_bound _)
   rw [hc.gcd_eq_one,Nat.gcd_one_right,←hc.gcd_eq_one] at h₁
-  have hh := Nat.mul_le_mul_right (speed k) (G_le (hfinish.then_generate h₁))
+  have hh := Nat.mul_le_mul_right k (G_le (hfinish.then_generate h₁))
   apply hh.trans
   have hi := (Nat.mul_le_mul_right _ hj).trans ht
   simp only [add_mul]

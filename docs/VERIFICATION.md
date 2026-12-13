@@ -65,7 +65,7 @@ failure. Neither script updates the recorded results.
    [index.py](../scripts/index.py) compares this inventory with the
    source declarations, direct imports, target scopes, manuscript
    references and committed indexes.
-2. **Computations** reruns all 21 distinct scripts and compares standard
+2. **Computations** reruns all 22 distinct scripts and compares standard
    output with [validation](../validation/). The large prefix enumeration
    is included by default. `--quick` skips only this enumeration.
 3. **Papers** builds each selected TeX file alone in a temporary directory
@@ -112,6 +112,7 @@ command for a smaller selection. The last two rows are supporting notes.
 | 163 | `./scripts/check.sh seeded-gcd` | `./scripts/replay.sh seeded-gcd` | [`seeded_gcd`](../scripts/check_seeded_gcd.py), [`greedy_probe`](../scripts/check_greedy_probe.py) |
 | 48 | `./scripts/check.sh packed-divisors` | `./scripts/replay.sh packed-divisors` | [`packed_divisors`](../scripts/check_packed_divisors.py), [`moments`](../scripts/check_moments.py) |
 | 82 | `./scripts/check.sh multiplier-steps` | `./scripts/replay.sh multiplier-steps` | [`multiplier_steps`](../scripts/check_multiplier_steps.py) |
+| 152 | `./scripts/check.sh parallel-arithmetic` | `./scripts/replay.sh parallel-arithmetic` | [`parallel_arithmetic`](../scripts/check_parallel_arithmetic.py) |
 | 19 | `./scripts/check.sh fixed-register-gcd` | `./scripts/replay.sh fixed-register-gcd` | [`fixed_register`](../scripts/check_fixed_register.py) |
 | 53 | `./scripts/check.sh remainder-certificates` | `./scripts/replay.sh remainder-certificates` | [`certificates`](../scripts/check_certificates.py) |
 | 29 | `./scripts/check.sh lucas-gcd` | `./scripts/replay.sh lucas-gcd` | [`lucas`](../scripts/check_lucas.py) |

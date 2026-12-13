@@ -17,14 +17,14 @@ namespace ShortGCD.Packed
 
 open Finset FixedRegister FixedRegister.Pulses FixedRegister.Pulses.Item
 
-variable {M : Device} {L : Menu} {U x y T H J d i w r W : ℕ}
+variable {M : Device} {L : Menu} {U x y T H d i w r W : ℕ}
 
 def Stopped (B x y T H z : ℕ) : Prop :=
   0 < z ∧ x.gcd y ∣ z ∧ (z ≤ (T*2^H)^2*x.gcd y ∨ B^64*z < x)
 
-namespace Scheme
+namespace Strategy
 
-variable (P : Scheme M L U T H J d)
+variable (P : Strategy M L U T H d)
 include P
 
 theorem descend (R : Room M U x) (hy : y ≤ x) (hb : M.B = 2^W) (hw : Current U x y w i)
@@ -39,14 +39,14 @@ theorem descend (R : Room M U x) (hy : y ≤ x) (hb : M.B = 2^W) (hw : Current U
       exact le_of_not_gt fun h => (Nat.pow_lt_pow_right (by decide : 1 < 2) h).not_ge h₁
     by_cases hsmall : w ≤ (T*2^H)^2*x.gcd y
     · exact ⟨w,i,0,⟨hw.pos,hw.multiple,.inl hsmall⟩,by omega,.refl _⟩
-    obtain ⟨z,h,t,hz,hg,he,h₁,h₂,h₃,h₄⟩ := P.shorten R hy hw (lt_of_not_ge hsmall)
+    obtain ⟨z,h,t,hz,hg,he,h₁,h₂,h₃,h₄⟩ := P.step P.ops P.zero R hy hw (lt_of_not_ge hsmall)
     rcases lt_or_ge (M.B^64*z) x with hcross|hnext
     · exact ⟨z,i,t,⟨hz,hg,.inr hcross⟩,by omega,h₄⟩
     have hw' : z < w := by
       have h₅ := Nat.pow_le_pow_right (by decide : 0 < 2) (P.rate.trans_le h₁)
       have h₆ := (Nat.mul_le_mul_right z h₅).trans he
       omega
-    obtain ⟨j,hj,hj'⟩ := advance P R hw hz hg hw'.le hnext
+    obtain ⟨j,hj,hj'⟩ := advance P.ops R hw hz hg hw'.le hnext
     have hsave : 2^(r+h)*z ≤ x := by
       rw [pow_add,mul_assoc]
       exact (Nat.mul_le_mul_left _ he).trans hr
@@ -68,6 +68,6 @@ theorem reduction (R : Room M U x) (hy : y ≤ x) (hb : M.B = 2^W) :
   exact ⟨z,j,t,hz,by simpa using ht,
     hl.start (union_subset (Subset.refl _) subset_union_left)⟩
 
-end Scheme
+end Strategy
 
 end ShortGCD.Packed

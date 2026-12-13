@@ -21,19 +21,19 @@ variable {ℓ k P n m r C N t d : ℕ} {S : Finset ℝ} {e : ℕ → ℕ}
 
 structure Range (k P n : ℕ) : Prop where
   large : 2^40 ≤ k
-  power : P = 2^(2*k)
+  width : k ≤ P
+  supply : Available P k
   small : P^97 ≤ n
   big : n ≤ 2^(P^4)
 
-lemma Range.pos (h : Range k P n) : 0 < speed k :=
-  lt_of_lt_of_le (by have := h.large; omega : 0 < k) (speed_ge (by have := h.large; omega))
+lemma Range.pos (h : Range k P n) : 0 < k :=
+  by have := h.large; omega
 
-lemma Range.fit (h : Range k P n) : speed k ≤ n/64 := by
-  have hu : 64 ≤ P := h.power ▸
-    Nat.pow_le_pow_right (by decide : 0 < 2) (by have := h.large; omega : 6 ≤ 2*k)
+lemma Range.fit (h : Range k P n) : k ≤ n/64 := by
+  have hu : 64 ≤ P := (show 64 ≤ 2^40 by decide).trans (h.large.trans h.width)
   apply (Nat.le_div_iff_mul_le (by decide : 0 < 64)).mpr
   calc
-    _ ≤ P*P := Nat.mul_le_mul ((speed_le k).trans_eq h.power.symm) hu
+    _ ≤ P*P := Nat.mul_le_mul h.width hu
     _ = P^2 := by rw [sq]
     _ ≤ P^97 := Nat.pow_le_pow_right (by omega) (by decide)
     _ ≤ _ := h.small
@@ -52,8 +52,8 @@ lemma threshold (hn : 64 ≤ n) :
 def stepFactor (ℓ C : ℕ) :=
   expense 1 + packetCost ℓ (size ℓ+5) + 256*C
 
-private lemma paid (h : Range k P n) (ht : t*speed k ≤ C*(P^97+n)) :
-    (packetCost ℓ (size ℓ+5)+t)*speed k ≤ stepFactor ℓ C*(n/64) := by
+private lemma paid (h : Range k P n) (ht : t*k ≤ C*(P^97+n)) :
+    (packetCost ℓ (size ℓ+5)+t)*k ≤ stepFactor ℓ C*(n/64) := by
   have h₁ := h.size
   have h₂ : P^97+n ≤ 256*(n/64) := by have := h.small; omega
   have h₃ := ht.trans (Nat.mul_le_mul_left C h₂)
@@ -64,11 +64,11 @@ private lemma paid (h : Range k P n) (ht : t*speed k ≤ C*(P^97+n)) :
 
 theorem progress (D : FromPacket ℓ C) (h : Range k P n) (s : Segment e N)
     (hc : (e 0).Coprime (e 1)) (he : e 0 ≤ 2^(n/64)*e N)
-    (hl : prefixLength (size ℓ) (speed k) ≤ N)
+    (hl : prefixLength (size ℓ) k ≤ N)
     (hs : ∀ j ≤ N, (e j:ℝ) ∈ S) (hm : (m:ℝ) ∈ S)
     (hm' : m ≤ 2^n) (h₀ : 2^(n/4) < m) :
     ∃ z t d, 0 < z ∧ 0 < d ∧ 2^d*z ≤ m ∧
-      t*speed k ≤ stepFactor ℓ C*d ∧ Route S t {(z:ℝ)} := by
+      t*k ≤ stepFactor ℓ C*d ∧ Route S t {(z:ℝ)} := by
   have hp : 0 < m := Nat.zero_lt_of_lt h₀
   obtain ⟨U,hu,hq⟩ := opening_list s he hl hc (by positivity)
     ((threshold h.size).trans_lt h₀)
@@ -78,14 +78,14 @@ theorem progress (D : FromPacket ℓ C) (h : Range k P n) (s : Segment e N)
   rcases hq with ⟨z,hz,hz',hg⟩|hr
   · have hb : expense 1 ≤ stepFactor ℓ C :=
       (Nat.le_add_right ..).trans (Nat.le_add_right ..)
-    exact ⟨z,_,speed k,hz,h.pos,hz',Nat.mul_le_mul_right _ hb,Route.get (reach hg hf)⟩
+    exact ⟨z,_,k,hz,h.pos,hz',Nat.mul_le_mul_right _ hb,Route.get (reach hg hf)⟩
   have hu' (x : ℕ) (hx : x ∈ U) : x ≤ m := by
     obtain ⟨j,_,rfl⟩ := hu _ hx
     exact (Nat.mod_lt _ hp).le
   obtain ⟨q,hx,hg,hh⟩ := packet_cost hr hf hu' hm
   have hv : 0 < q.gcd := Nat.gcd_pos_of_pos_left _ q.pos
   have hq₁ := hx.trans hm'
-  obtain ⟨t,ht,hp⟩ := D _ _ _ h.large h.power (by have := h.size; omega) h.big q n
+  obtain ⟨t,ht,hp⟩ := D _ _ _ h.large h.width h.supply (by have := h.size; omega) h.big q n
     hq₁ (hq₁.trans (Nat.le_mul_of_pos_right _ hv))
   refine ⟨q.gcd,_,n/64,hv,h.pos.trans_le h.fit,?_,paid h ht,hh.trans hp⟩
   apply (Nat.mul_le_mul_left _ hg).trans

@@ -20,12 +20,12 @@ variable {ℓ k P n m C d H : ℕ}
 def price (ℓ C : ℕ) := 112*sparseSize (size ℓ)+3 + stepFactor ℓ C
 
 lemma prefix_budget (h : Range k P n) (H : ℕ) :
-    (prefixLength H (speed k)+2)*speed k ≤ (112*sparseSize H+3)*n := by
-  have hd : speed k ≤ P := (speed_le _).trans_eq h.power.symm
+    (prefixLength H k+2)*k ≤ (112*sparseSize H+3)*n := by
+  have hd : k ≤ P := h.width
   have hp : 0 < P := h.pos.trans_le hd
-  have h₁ : speed k+1 ≤ 2*P := by omega
-  have h₂ : stride (speed k) ≤ 14*P := by unfold stride; omega
-  have h₃ : sampleCount H (speed k) ≤ 2*P*(sparseSize H*(2*P)) :=
+  have h₁ : k+1 ≤ 2*P := by omega
+  have h₂ : stride k ≤ 14*P := by unfold stride; omega
+  have h₃ : sampleCount H k ≤ 2*P*(sparseSize H*(2*P)) :=
     Nat.mul_le_mul h₁ (Nat.mul_le_mul_left _ h₁)
   unfold prefixLength
   calc
@@ -40,9 +40,9 @@ lemma prefix_budget (h : Range k P n) (H : ℕ) :
     _ = _ := by rw [add_mul]
 
 theorem recurrence (D : FromPacket ℓ C) (h : Range k P n) :
-    sizeCost (2^n)*speed k ≤ price ℓ C*n +
-      max (sizeCost (2^(n-n/64))*speed k) (2*(sizeCost (2^(n/4))*speed k)) := by
-  let N := prefixLength (size ℓ) (speed k)
+    sizeCost (2^n)*k ≤ price ℓ C*n +
+      max (sizeCost (2^(n-n/64))*k) (2*(sizeCost (2^(n/4))*k)) := by
+  let N := prefixLength (size ℓ) k
   have hn : 0 < N := Nat.succ_pos _
   have hp := prefix_budget h (size ℓ)
   apply (Nat.le_div_iff_mul_le h.pos).mp
@@ -86,9 +86,9 @@ lemma late_charge (n B L : ℕ) :
     _ = _ := by ring
 
 /-- The square-root term pays for leaves too small for the fixed schedule. -/
-theorem iterate (D : FromPacket ℓ C) (hk : 2^40 ≤ k) (hp : P = 2^(2*k))
+theorem iterate (D : FromPacket ℓ C) (hk : 2^40 ≤ k) (hp : k ≤ P) (ha : Available P k)
     (hn : n ≤ 2^(P^4)) :
-    sizeCost (2^n)*speed k ≤ 128*price ℓ C*n+2*P^98*Nat.sqrt n := by
+    sizeCost (2^n)*k ≤ 128*price ℓ C*n+2*P^98*Nat.sqrt n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rcases lt_or_ge n (P^97) with hsmall|hlarge
@@ -99,10 +99,10 @@ theorem iterate (D : FromPacket ℓ C) (hk : 2^40 ≤ k) (hp : P = 2^(2*k))
       apply le_trans _ (Nat.le_add_left ..)
       calc
         _ ≤ 2*P^97*P := Nat.mul_le_mul (Nat.mul_le_mul_left _ hsmall.le)
-          ((speed_le _).trans_eq hp.symm)
+          hp
         _ = 2*P^98 := by rw [mul_assoc,←pow_succ]
         _ ≤ _ := Nat.le_mul_of_pos_right _ hs
-    have h : Range k P n := ⟨hk,hp,hlarge,hn⟩
+    have h : Range k P n := ⟨hk,hp,ha,hlarge,hn⟩
     have := h.size
     have he := ih (n-n/64) (by omega) (by omega)
     have hl := ih (n/4) (by omega) (by omega)
@@ -111,14 +111,14 @@ theorem iterate (D : FromPacket ℓ C) (hk : 2^40 ≤ k) (hp : P = 2^(2*k))
     exact max_le ((Nat.add_le_add_left he _).trans (early_charge h.size _ _))
       ((Nat.add_le_add_left (Nat.mul_le_mul_left _ hl) _).trans (late_charge ..))
 
-theorem bound (D : FromPacket ℓ C) (hk : 2^40 ≤ k) (hp : P = 2^(2*k))
+theorem bound (D : FromPacket ℓ C) (hk : 2^40 ≤ k) (hp : k ≤ P) (ha : Available P k)
     (hn : P^256 ≤ n) (hn' : n ≤ 2^(P^4)) :
-    sizeCost (2^n)*speed k ≤ (128*price ℓ C+2)*n := by
-  have hp' : 0 < P := by rw [hp]; positivity
+    sizeCost (2^n)*k ≤ (128*price ℓ C+2)*n := by
+  have hp' : 0 < P := by omega
   have hs : P^98 ≤ Nat.sqrt n := by
     rw [Nat.le_sqrt',←pow_mul]
     exact (Nat.pow_le_pow_right hp' (by decide)).trans hn
-  apply (iterate D hk hp hn').trans
+  apply (iterate D hk hp ha hn').trans
   rw [add_mul,mul_assoc 2]
   exact Nat.add_le_add_left (Nat.mul_le_mul_left _ ((Nat.mul_le_mul_right _ hs).trans
     (Nat.sqrt_le n))) _

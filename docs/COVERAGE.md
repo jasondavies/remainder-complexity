@@ -94,6 +94,17 @@ model is faithfully represented by a Lean type.
   The direct proof using harmonic sums is given in the paper.
   The [distributional corollary](MOMENTS.md)
   counts only optimal productive hits for its lower estimate.
+* **[Circuit transfer](../paper/parallel-arithmetic.pdf).** The
+  [depth implication](../ShortGCD/Parallel/Depth.lean) is conditional
+  on a lower bound for unrestricted generation. The proof uses
+  one fixed circuit at a time and permits any valid answer to the
+  [approximation problem](../ShortGCD/Parallel/Channels.lean).
+  The [five-layer conversion](../ShortGCD/Parallel/Binary.lean),
+  [integer program](../ShortGCD/Parallel/StraightLine.lean) and
+  [Euclidean update bounds](../ShortGCD/Parallel/Continuants.lean)
+  are formal. Bit-time accounting and padding are written deductions.
+  The converse complexity-class simulation uses the
+  [division theorem](SOURCES.md#arithmetic-and-storage).
 * **[Multiplier steps](../paper/multiplier-steps.pdf).** The [Pivot
   library](../ShortGCD/Pivot/) proves the finite bounds for an adaptive
   path and a prescribed sequence, the two lists giving short paths,

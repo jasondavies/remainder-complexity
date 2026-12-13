@@ -1,0 +1,5 @@
+Packed table evaluations 390, six layers on 65 inputs
+Binary conversions 8191, nonzero corrections k 8178
+Exhaustive base-four carry tests on five columns 16807
+Dyadic inputs 87381, maximum Euclidean updates 12
+Positive lifted multiples 96820

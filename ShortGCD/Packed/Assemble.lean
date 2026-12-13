@@ -50,13 +50,13 @@ lemma spare_room (hu : 2048 ≤ U) (hn : N ≤ U) (hf : frequency n ≤ U) :
     _ = 2*(1024*frequency n)*N*B^127 := by unfold Forms.limit Forms.freq frequency; ring
     _ ≤ _ := Nat.mul_le_mul_right _ hh
 
-structure Blueprint (B U T H J d : ℕ) (F : Finset ℕ) : Prop where
+structure Blueprint (B U T H d : ℕ) (F : Finset ℕ) : Prop where
   bound : ∀ a ∈ F, a ≤ B^2
   scheme : ∀ {M : Device} {n δ : ℕ}, M.B = B → basic B U n ⊆ M.consts →
-    Scheme M ⟨F,δ⟩ U T H J d
+    Strategy M ⟨F,δ⟩ U T H d
 
-theorem assemble {F : Finset ℕ} {T J : ℕ}
-    (D : Blueprint B U T H J d F)
+theorem assemble {F : Finset ℕ} {T : ℕ}
+    (D : Blueprint B U T H d F)
     (hr : W = 16*R) (hu : U = 2^R) (hb : B = 2^W)
     (hd : 2^40 ≤ d) (hh : 0 < H) (hm : H*d ≤ W)
     (hs : H ≤ R) (ht : T ≤ 2^H) (hn : 0 < N) (hn' : N ≤ 2^H)
@@ -79,7 +79,7 @@ theorem assemble {F : Finset ℕ} {T J : ℕ}
   obtain ⟨δ,_,hδ,ha⟩ := common_phase hsmall
   let L : Menu := ⟨F,δ⟩
   let k := (U^2)^4*B^127
-  let p : Schedule := ⟨N,W,U,T,H,J,d,k,n⟩
+  let p : Schedule := ⟨N,W,U,T,H,d,k,n⟩
   have hpow : B = (U^2)^8 := by rw [he,←pow_mul]
   obtain ⟨hhead,_,hspace,hk,hdiv⟩ := separate (hlarge.trans hu') hpow
     (k:=k) (i:=index (n+330)) rfl (hf'.trans hu')

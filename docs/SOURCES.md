@@ -52,6 +52,16 @@ availability of a URL.
 
 ## Arithmetic and storage
 
+* William Hesse, Eric Allender and David A. Mix Barrington,
+  [Uniform constant-depth threshold circuits for division and iterated multiplication](https://doi.org/10.1016/S0022-0000(02)00025-9),
+  *Journal of Computer and System Sciences* 65(4), 695–716 (2002).
+  The [author version](https://www.cs.rutgers.edu/~allender/papers/division.pdf)
+  gives residue conversion in Theorem 4.1 and division and iterated
+  multiplication in first-order logic with majority in Corollary 6.3.
+  The latter supplies the circuit simulation of integer programs.
+  The five-layer conversion in the other direction has its own proof
+  for the specific residue gates used here.
+
 * Sidi Mohamed Sedjelmaci, [Arithmetic of Remainders and Δ-GCD algorithm](https://lipn.univ-paris13.fr/~sedjelmaci/issac13.pdf),
   author-hosted manuscript dated 12 January 2013. Section 2 and
   Proposition 2.1 give a basis for multiples reduced modulo an odd
@@ -121,6 +131,12 @@ The [multiplier paper](../paper/multiplier-steps.pdf) gives the prime
 selection, covering and coprime-pair arguments from packed divisors in
 full. Their proofs are shared in Lean. The update in this paper counts
 cancellation as part of one step.
-Likewise the [search paper](../paper/remainder-search.pdf) proves the
+The [circuit transfer](../paper/parallel-arithmetic.pdf) uses
+Lemma 2.3 and Sections 4–6 of [packed divisors](../paper/packed-divisors.pdf).
+Its Section 5 specifies the changes of parameters and the replacement
+shortening rule. The two simulations share the arithmetic identity
+of its Lemma 3.1. Only the transfer to remainders needs the clock and
+the startup argument.
+The [search paper](../paper/remainder-search.pdf) proves the
 finite cost formula without using the leading constants in the
 [tree paper](../paper/shared-subtrees.pdf).

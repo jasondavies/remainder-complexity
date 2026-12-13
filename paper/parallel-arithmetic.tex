@@ -1,0 +1,900 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Threshold circuits, integer division and short remainder derivations},
+  pdfsubject={A depth consequence of a remainder lower bound}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Threshold circuits and remainder derivations}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\bits}{\ell}
+\newcommand{\tbits}{\lambda}
+\newcommand{\TC}{\mathrm{TC}^{0}}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\Approx}{\mathsf{Approx}}
+\emergencystretch=2em
+\title{\bfseries Threshold circuits, integer division\\and short remainder derivations}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How hard would it be to prove a sharp lower bound on the number
+of remainders needed to generate a gcd? Write $G_N$ for the maximum
+of the minimum lengths on pairs bounded by $2^N$, with all earlier
+values available. We prove that a lower bound matching
+$O(N\log\log N/(\log N)^2)$ would force a depth lower bound of the
+same order for polynomial-size nonuniform threshold circuits solving
+an explicit rational approximation problem. This implication holds
+even for a lower bound at infinitely many lengths. The approximation
+problem has a polynomial-time solution.
+
+The key arithmetic construction evaluates many tables indexed by
+small residues and adds the selected entries exactly. It gives an
+independent simulation theorem. A threshold circuit of width $n$
+and depth $t$ can be evaluated by a fixed sequence of $9(t+6)$
+integer operations with polynomial bit bounds. The available
+operations are addition, ordered subtraction, multiplication and
+floor division. In the gcd application we account for constructing
+the constants and implementing the arithmetic by remainders.
+The finite transfers and the lower-bound implications are
+formalized in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:checks} specifies the scope of the formal proofs.
+
+\section{What a lower bound would imply}\label{sec:transfer}
+
+Given $a,b\in\N$, a derivation starts with these two numbers. One
+step appends $x\rem y=x-y\fl{x/y}$ with $x,y$ chosen from the
+available entries and $y>0$. All entries remain available. Let
+$G(a,b)$ be the least number of steps until $\gcd(a,b)$ occurs, and put
+\[
+ G_N=\max_{0\le a,b\le 2^N}G(a,b).
+\]
+Choices may depend arbitrarily on the input. There is no charge for
+finding a successful derivation. There are no extra input constants.
+
+The packed-divisors bound~\cite[Theorem 1.1]{packed} gives
+\begin{equation}\label{eq:rate}
+          G_N=O\left(\frac{N\log\log N}{(\log N)^2}\right).
+\end{equation}
+All logarithms are binary. One difficulty with proving a converse
+is that a single short computation graph can succeed on
+$2^{2N-o(N)}$ coprime pairs~\cite[Corollary 1.2]{packed}. We study a
+different difficulty. Even a modest improvement in circuit depth
+for a particular computational problem would improve~\eqref{eq:rate}.
+
+\paragraph{The computational problem.}
+For an integer $m\ge1$, the input to $\Approx_m$ is an integer
+$0\le X<2^{2m}$ given by its $2m$ binary digits. Any two integers
+$p,q$ satisfying
+\begin{equation}\label{eq:approx}
+  0\le p\le 2^m,\qquad 1\le q\le 2^m,\qquad
+  \abs{qX-p2^{2m}}\le 2^m
+\end{equation}
+are valid outputs. We use $m+1$ bits for each. The circuit may
+choose freely among valid outputs, with no coprimality or tie
+condition. In Section~\ref{sec:approx} we give a specific
+polynomial-time function choosing one such pair.
+
+\paragraph{Circuit convention.}
+A width-$n$ circuit carries a row of $n$ bits. It starts with the
+input bits in increasing order of significance followed by zeros.
+Each level forms a fresh row. Each gate tests whether at least a
+specified number of votes are true. A vote is a previous bit or its
+complement. Repetitions count, and each gate has at most $n$ votes.
+Quotas range from $0$ to $n+1$, so both constants are allowed.
+Outputs select positions of the final row, allowing repetitions.
+Depth counts levels. A circuit for $\Approx_m$ has $2m\le n$.
+
+This convention includes polynomial-size circuits of unweighted
+threshold gates after polynomial padding. Place each gate at one
+more than the greatest level among its predecessors and carry
+earlier bits forward by one-vote gates. Width can cover both the
+number of live bits and the largest fan-in. Positive and complemented
+votes suffice for ordinary Boolean gates. This also permits integer
+weights of polynomial magnitude when their total absolute weight
+is polynomial, by adjusting the quota and repeating votes.
+
+\begin{theorem}[Finite transfer]\label{thm:threshold}
+There is an absolute $C>0$ with the following property. If a width-$n$,
+depth-$t$ threshold circuit solves $\Approx_m$ on every input, then
+for every $N\ge(n+3)^{8192}$,
+\begin{equation}\label{eq:threshold}
+                  (G_N+2)m\le C N(t+6).
+\end{equation}
+\end{theorem}
+
+The large exponent leaves room for a particularly simple separation
+of scales. What matters for the converse is that it is fixed.
+For $u\ge1$ write $\bits(u)=1+\fl{\log u}$ and
+$\tbits(u)=\bits(\bits(u))$.
+
+\begin{corollary}[Circuit depth]\label{cor:depth}
+Suppose that for some $L>0$ the inequality
+\begin{equation}\label{eq:lower}
+     N\tbits(N)\le L(G_N+2)\bits(N)^2
+\end{equation}
+holds for arbitrarily large $N$. For each fixed positive integer $a$,
+there is a constant $K>0$ and there are arbitrarily large $m$ at
+which \emph{every} circuit for $\Approx_m$ with $n+3\le m^a$ satisfies
+\begin{equation}\label{eq:depth}
+                  m\tbits(m)\le K t\bits(m)^2.
+\end{equation}
+If~\eqref{eq:lower} holds for every sufficiently large $N$, then
+\eqref{eq:depth} holds for every sufficiently large $m$.
+\end{corollary}
+
+\begin{proof}
+Enlarge $L$ to an integer if needed. A correct circuit has $t\ge1$,
+since the initial row on $X=0$ is all zeros and $q$ must be positive.
+Suppose $m\le N$, $m^{8192a}\le N\le m^b$ and $b$ is a positive
+integer. Then $\tbits(m)\le\tbits(N)$ and $\bits(N)\le b\bits(m)$.
+Multiplying~\eqref{eq:lower} by $m$, applying~\eqref{eq:threshold}
+and cancelling $N$ proves~\eqref{eq:depth} with $K=7LCb^2$.
+
+Put $e=8192a+1$. For arbitrarily large admissible $N$ take
+$m=2^{\fl{(\log N)/e}}$. Then $m^e\le N<(2m)^e\le m^{2e}$
+once $m\ge2$. Use $b=2e$. For the eventual version take $N=m^e$
+and $b=e$.
+\end{proof}
+
+Thus polynomial-size nonuniform circuits solving $\Approx_m$ at
+depth $o(m\tbits(m)/\bits(m)^2)$ for all sufficiently large $m$
+would imply the corresponding little-$o$ bound for $G_N$.
+The hypothesis of Corollary~\ref{cor:depth} remains open. The
+corollary also applies to any specified function solving the
+problem, including the one below.
+
+\paragraph{An independent arithmetic consequence.}
+We first simulate circuits in an arithmetic model and then use the
+same construction in the more restrictive setting of remainder
+derivations. The distinction matters. A straight-line integer program
+starts with a single integer input and a fixed set of constants.
+A step uses earlier values and one of $+$, nonnegative subtraction,
+multiplication and floor division by a positive integer. The operands
+and operation at each step are fixed for the entire input interval.
+A remainder costs three steps by its defining formula.
+
+\begin{theorem}[Straight-line simulation]\label{thm:program}
+For every width-$n$, depth-$t$ circuit there is a single program
+which takes $0\le X<2^n$ and returns the integer whose bits are
+the entire final row in the same order. It uses $9(t+6)$ steps,
+at most $4(t+6)$ constants, and every constant and wire value is at most
+$2^{(n+3)^{640}}$.
+\end{theorem}
+
+Section~\ref{sec:sum} proves the arithmetic identity used in both
+theorems. Section~\ref{sec:binary} supplies the input bits and gives
+the proof of Theorem~\ref{thm:program}. Theorem~\ref{thm:threshold}
+requires the additional argument in Section~\ref{sec:machine}.
+In particular, its proof cannot simply insert the constants from
+Theorem~\ref{thm:program} into a remainder derivation.
+
+\section{A concrete approximation function}\label{sec:approx}
+
+Write $Q=2^m$ and $D=Q^2$. Start with
+\[
+     (a,b,p,q,r,u)=(D,X,1,0,0,1).
+\]
+While $b>Q$, take $j=\fl{a/b}$ and perform the simultaneous update
+\begin{equation}\label{eq:turn}
+ (a,b,p,q,r,u)\longleftarrow (b,a\rem b,q,p+jq,u,r+ju).
+\end{equation}
+Return $(q,u)$. For example, at $m=3$, $X=42$, the consecutive
+remainder pairs are $(64,42),(42,22),(22,20),(20,2)$ and the
+answer is $(2,3)$. The error is $|3\cdot42-2\cdot64|=2$.
+
+\begin{proposition}\label{prop:answer}
+The algorithm terminates within $4m$ updates and solves
+$\Approx_m$. Before each executed update every state entry and
+the quotient are at most $D$.
+\end{proposition}
+
+\begin{proof}
+The invariants are $a>Q$, $0\le b<a$, $u\ge1$ and
+\[
+  au+br=D,\qquad aq+bp=X,\qquad \abs{up-rq}=1.
+\]
+Substitution of~\eqref{eq:turn} checks each equality. For instance
+the new first linear form is $b(r+ju)+(a-jb)u$.
+Consequently $\abs{uX-qD}=b$ and $u\le Q$.
+At termination $q\le u$, since otherwise $qD-uX\ge D>Q$.
+While $b>Q$ the linear forms bound every coefficient by $D$.
+Also $a\le D$, so $j\le D$.
+
+After two executed updates the new $a$ is the former $a\rem b$,
+at most $a/2$. Indeed the remainder is less than $b$ and at most
+$a-b$. Thus $4m$ updates would bring $a$ to at most 1. The stopping
+test must succeed by then.
+\end{proof}
+
+All products and sums in the update are at most $D+D^2$, so
+ordinary integer algorithms take polynomial time in $m$.
+The explicit function matters for the interpretation of the lower
+bound. A hypothetical lower bound for all circuits choosing any
+answer would in particular be one for this deterministic computation.
+
+\section{Adding table entries selected by residues}\label{sec:sum}
+
+Let $P\ge1024$ and let $S$ be a set of at most $P$ distinct primes
+at most $P$. Define
+\[
+ T=\prod_{p\in S}p,\qquad M=2^{P^2},\qquad L=M^2,\qquad
+ e=4P^2,\qquad R=T^e .
+\]
+In particular $T\le P^P\le M$ and $2^e=L^2$.
+For each $p$ let $w_p$ be a table of $p$ entries in $\{0,\ldots,M\}$.
+Our object is the ordinary integer sum
+\[
+                 F(x)=\sum_{p\in S} w_p(x\rem p).
+\]
+It is always less than $L$.
+
+\begin{lemma}[Table sum]\label{lem:table}
+There are four nonnegative integer constants $A,K,R,L$, fixed
+independently of $x$, such that for $0\le x\le L$,
+\begin{equation}\label{eq:table}
+   F(x)=\fl{\frac{L\big((K\rem(A-x))\rem R\big)}{R}}.
+\end{equation}
+The computation requires nine integer steps, with $A>x$. Every
+constant, input and intermediate value is at most $2^{P^{20}}$.
+\end{lemma}
+
+\begin{proof}
+Two tasks are involved. A polynomial selects the desired terms.
+A single rounding operation adds them without returning to their
+individual prime components.
+
+\paragraph{An indicator.}
+Put $\phi_p(Y)=1+(p^e-1)Y$ and
+\[
+ I_p(Y)=\phi_p\left(\phi_p\left(\phi_p(Y^{p-1})^e\right)^e\right).
+\]
+Modulo $p^e$, the map $\phi_p$ is $Y\mapsto 1-Y$.
+If $p\nmid y$, the inner flip vanishes modulo $p$ by Fermat's
+theorem. Raising it to the $e$th power makes it zero modulo $p^e$,
+and the two remaining flips give zero modulo $p^e$.
+If $p\mid y$, the inner flip is 1 modulo $p$ and the middle flip
+is zero modulo $p$. We obtain
+\[
+ I_p(y)\equiv {\bf1}_{p\mid y}\pmod{p^e}.
+\]
+All coefficients are nonnegative and the degree is $(p-1)e^2$.
+
+\paragraph{Separate denominators.}
+Round each table entry upwards, with an extra unit even at exact
+integers, by putting
+\[
+  c_{p,r}=\fl{\frac{p^e w_p(r)}{L}}+1,\qquad
+  Y(x)=\sum_{p\in S}(T/p)^e\,c_{p,x\rem p}.
+\]
+The individual errors add to less than one output unit, since
+\begin{equation}\label{eq:error}
+ 0\le \frac{L Y(x)}R-F(x)
+       \le L\sum_{p\in S}\frac1{p^e}
+       \le \frac{L|S|}{2^e}<1 .
+\end{equation}
+In particular $Y(x)<R$ because $F(x)\le L-1$. This explains why
+one can reduce a modular expression to recover an ordinary sum.
+
+\paragraph{One polynomial.}
+Form
+\[
+ g(Z)=\sum_{p\in S}(T/p)^e
+        \sum_{0\le r<p} c_{p,r}\,I_p(Z+p-r).
+\]
+The $p$-term has the required residue modulo $p^e$ and vanishes
+modulo every other prime power dividing $R$ in its defining product.
+Equivalently, multiplication by $(T/p)^e$ sends each congruence
+modulo $p^e$ into a congruence modulo $R$.
+Hence $g(x)\equiv Y(x)\pmod R$. Reduce each coefficient of $g$
+modulo $R$ to get a polynomial $f$ with the same property.
+
+\paragraph{Evaluation.}
+Set
+\[
+ d_0=16P^5,\qquad b_0=512P^8,\qquad
+ A=2^{b_0(d_0+1)+2},\qquad K=f(A).
+\]
+The degree is at most $d_0$. Also $R\le2^{4P^4}$ and
+$f(1)\le(d_0+1)R\le2^{b_0}$. For $x\le L\le2^{b_0}$ we have
+\[
+           f(x)+x\le 2^{b_0(d_0+1)}+2^{b_0}<A.
+\]
+Since $A\equiv x\pmod{A-x}$, the first remainder in~\eqref{eq:table}
+equals $f(x)$, the second equals $Y(x)$, and~\eqref{eq:error}
+proves the formula. This uses the packed polynomial evaluation
+in~\cite[Section 3]{packed}.
+
+The data word satisfies
+\[
+ K\le 2^{b_0} A^{d_0}
+       \le 2^{(b_0+2)(d_0+1)^2}\le 2^{P^{20}}.
+\]
+For the last inequality one can use
+$(b_0+2)(d_0+1)^2\le514\cdot17^2 P^{18}$.
+The same bound on bit size covers $A$ and $LR$.
+The subtraction, two remainders, multiplication and final division
+cost $1+3+3+1+1=9$ steps. In a remainder computed as
+$x-y\fl{x/y}$ the product is at most $x$.
+\end{proof}
+
+\subsection{Updating all registers at once}
+
+A residue network on $S$ has one register $u_p\in\{0,\ldots,p-1\}$
+per prime. The input $x$ gives $u_p=x\rem p$. One layer is specified
+by arbitrary nonnegative tables $W_{p,q}(r)$ and performs
+\begin{equation}\label{eq:update}
+       u'_q=\left(\sum_{p\in S}W_{p,q}(u_p)\right)\rem q
+            \quad(q\in S).
+\end{equation}
+At the end one can read an ordinary integer
+$\sum_{p\in S}w_p(u_p)$ with $0\le w_p(r)\le M$.
+
+\begin{lemma}\label{lem:registers}
+For inputs $0\le x\le L$, a network of $h$ layers followed by one
+readout can be evaluated by one straight-line program of $9(h+1)$
+steps with at most $4(h+1)$ constants and the bound of
+Lemma~\ref{lem:table} on all values.
+\end{lemma}
+\begin{proof}
+A word $z\le L$ represents $u$ if $z\rem p=u_p$ for all $p$.
+For each source $p$ and possible entry $r$ choose the Chinese
+remainder representative
+\[
+ w_p(r)\in[0,T),\qquad w_p(r)\equiv W_{p,q}(r)\pmod q
+                                     \quad\text{for every }q\in S .
+\]
+This is a legal table entry by $T\le M$. Apply Lemma~\ref{lem:table}
+to $z$. The answer represents $u'$ by~\eqref{eq:update} and is less
+than $L$. There is no need to choose a canonical representative
+between updates. Start at $z=x$, repeat $h$ times, and apply the
+same lemma to the readout tables.
+\end{proof}
+
+For a small example of the logic of a layer, take $S=\{2,3\}$.
+To send votes $a,b$ to the two destinations use
+$(3a+4b)\rem 6$ as the entry. Two sources sending $(1,0)$ and
+$(1,2)$ give entries $3$ and $5$. Their sum $8$ represents
+$(0,2)$. The arithmetic formula produces the sum, which is
+immediately usable by the next layer.
+
+\section{Simulating a circuit}\label{sec:binary}
+
+We require enough registers for parallel carry tests. For width $n$
+put $J=64(n+3)^2$. Call a pair $(P,S)$ as in Section~\ref{sec:sum}
+a grid if $|S|\ge J$ and every $p\in S$ is at least $J$.
+
+\begin{lemma}[Choice of grid]\label{lem:grid}
+If $(n+3)^{8192}\le N$, there is a grid with $P$ even and
+\begin{equation}\label{eq:window}
+                 P^{256}\le N\le 2^{P^4}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+Take $k=\fl{(\log N)/512}$ and $P=2^{2k}$. Then
+$(n+3)^{16}<2^{k+1}$, so $k\ge 8$ and $2J\le 2^k$.
+The first inequality in~\eqref{eq:window} follows from
+$512k\le\log N$. For the second, use $\log N<512(k+1)$ and
+$16k\le 2^k$ for $k\ge8$ to get $512(k+1)\le P$.
+
+There are at least $P/(4k)$ primes up to $P$. Indeed the central
+binomial coefficient lies between $2^P/(P+1)$ and $P^{\pi(P)}$.
+The lower estimate uses the sum of the binomial coefficients.
+For the upper one, each power of $p$ up to $P$ contributes at most
+one to the $p$-valuation of $\binom{P}{P/2}$ by counting multiples
+in the three factorials. Hence each prime contributes a factor
+at most $P$. Taking logarithms gives the asserted prime count
+since $\log(P+1)\le2k+1\le P/2$. Even after discarding all
+integers less than $2^k$, at least $J$ primes remain.
+\end{proof}
+
+At any stage of a simulation a register may represent a value by
+a fixed unary decoding of its residue. The decoding can be used in
+every outgoing table in~\eqref{eq:update}. In particular one layer
+can form, independently at each destination, a sum of nonnegative
+unary functions of the source values, followed by any fixed unary
+decoding, whenever the sum is less than $J$. Multiple summands from
+the same source are combined in one table. Unused registers send
+zero. There is room for any set of at most $J$ destinations.
+
+\subsection{Input conversion}
+
+We start with the residues of $X$, not with the residues of its
+individual bits. Conversion between Chinese remainder and binary
+representations is central to the division circuits
+of~\cite[Theorem 4.1 and Section 6]{hab}. Here we give the details
+for the particular operation~\eqref{eq:update}, including the
+number of layers and upper bounds on all the sums.
+
+\begin{lemma}[Binary conversion]\label{lem:bits}
+On a grid for width $n$, five layers suffice to make all $n$ bits
+of $X$ available in distinct registers with fixed unary decodings,
+for $0\le X<2^n$.
+\end{lemma}
+\begin{proof}
+Use $r=n+2$ source primes from $S$ and let $T_0$ be their product.
+Thus $4\cdot 2^n\le T_0$. For each such $p$ let $z_p$ be the Chinese
+remainder representative in $[0,T_0)$ of $X\rem p$ at $p$ and
+zero at the other source primes. It is a function of one register.
+Write
+\[
+     \sum_p z_p=X+kT_0,\qquad 0\le k\le r .
+\]
+The sum and $z_p$ can be very large. The construction only needs
+their small contributions to certain sums. Put
+\[
+    b=\bits(n+3),\quad B=2^b,\quad
+    d_j(y)=\fl{y/B^j}\rem B .
+\]
+We have $n+3<B\le 2(n+3)$. Indices $j$ range from 0 to $n-1$.
+
+\paragraph{First layer.}
+Compute the $n$ sums $C'_j=\sum_p d_j(z_p)$ and the estimate
+\[
+      E=\sum_p\fl{\frac{4r z_p}{T_0}},\qquad
+      k=\fl{\frac{E+r}{4r}}.
+\]
+The formula for $k$ follows from
+$4rk\le E+r$ and $E\le4rk+4rX/T_0\le4rk+r$.
+Here $C'_j<B^2$ and $E\le4r^2$, both below $J$.
+Only the decoded value $k$ is needed from the estimate.
+
+\paragraph{Second layer.}
+There is one additional summand
+\[
+ z_*=(r-k)T_0+\big(2^n-(rT_0\rem 2^n)\big)
+\]
+determined by $k$. The total $Y=z_*+\sum_p z_p$ is congruent
+to $X$ modulo $2^n$. Compute $C_j=C'_j+d_j(z_*)$ for all $j$.
+Each $C_j<B^2$, since the number of summands is $n+3<B$.
+
+\paragraph{Third layer.}
+Split each column into its low digit and its contribution to the
+next column. Compute
+\[
+    s_j=(C_j\rem B)+\fl{C_{j-1}/B},\qquad C_{-1}=0 .
+\]
+Each $s_j\le2B-2$. Now every residual carry is a single bit. More
+precisely, set $\alpha_0=0$ and
+$\alpha_{j+1}=\fl{(s_j+\alpha_j)/B}$. Then
+\begin{equation}\label{eq:carry}
+       \alpha_j\in\{0,1\},\qquad d_j(Y)=(s_j+\alpha_j)\rem B .
+\end{equation}
+To see this, let $c_0=0$ and $c_{j+1}=\fl{(C_j+c_j)/B}$. Dividing
+each summand by $B$ successively shows that $\fl{Y/B^j}$ equals
+the sum of the individually truncated quotients plus $c_j$.
+Induction gives $c_j=\fl{C_{j-1}/B}+\alpha_j$, proving~\eqref{eq:carry}.
+
+\paragraph{Fourth layer.}
+Retain the $s_j$ and compute, for all $i,j$, the flags
+\begin{equation}\label{eq:flags}
+ f_{j,i}={\bf1}\{i<j,\ s_i\ge B,\ s_l+1\ge B\ \text{for every }i<l<j\}.
+\end{equation}
+For $i<j$ count failed tests, at most $n$, and decode zero
+as success. For $i\ge j$ the decoded flag is zero. There are
+$n+n^2$ destinations. Induction in~\eqref{eq:carry} gives
+$\alpha_j=1$ exactly when at least one flag $f_{j,i}$ is set.
+Indeed a carry out of column $j$ is generated by $s_j\ge B$ or
+propagated from column $j$ when $s_j+1\ge B$.
+
+\paragraph{Fifth layer.}
+Bit $l$ uses $j=\fl{l/b}$. Send to its destination the sum
+\[
+                  (n+1)s_j+\sum_i f_{j,i}<J.
+\]
+The quotient by $n+1$ is $s_j$ and the remainder is positive
+exactly when $\alpha_j=1$. A unary decoder recovers the digit
+in~\eqref{eq:carry} and then its bit at position $l\rem b$.
+This is bit $l$ of $X$ since $Y\equiv X\pmod{2^n}$.
+\end{proof}
+
+\subsection{Gates and readouts}
+
+\begin{lemma}\label{lem:compile}
+An $n$-bit input and $t$ circuit levels on a grid for width $n$
+require $5+t$ network layers. The integer packing of the last row
+is available by one readout. For a circuit solving $\Approx_m$
+with $2m\le n$, the two selected outputs are available by two
+readouts from the same network.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:bits}. For each level a source sends, to each
+destination, the number of true votes contributed by that bit.
+The sum is at most $n<J$ and the decoder compares it with the
+quota. For the final row $(v_i)$ the readout is
+$\sum_{0\le i<n}2^i v_i$. This is below $2^n\le M$.
+For a selected output use the positions of the selected bits,
+grouping repeated indices into a single weight. Each selected
+integer for $\Approx_m$ is at most $2^m\le M$ on the required
+input interval. Since all contributions are nonnegative, clipping
+any readout table entry above $M$ to $M$ cannot change such a sum.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:program}]
+Apply Lemma~\ref{lem:grid} at $N=(n+3)^{8192}$. It gives
+$P\le(n+3)^{32}$, hence $P^{20}\le(n+3)^{640}$. The input fits
+in $[0,L]$. Apply Lemma~\ref{lem:registers} to the network and
+single final readout of Lemma~\ref{lem:compile}.
+\end{proof}
+
+\begin{corollary}\label{cor:tc}
+A language is in nonuniform $\TC$ if and only if, at each input
+length, its characteristic bit can be computed by a constant number
+of straight-line integer operations with polynomial bit bounds on
+all constants and wire values. The input string is supplied as a
+single integer with the length fixed externally.
+\end{corollary}
+\begin{proof}
+For the forward direction, pad the row with high zeros to polynomial
+width. A final level places the answer at bit zero and clears
+the other bits. Apply Theorem~\ref{thm:program}. Conversely, the
+operation sequence and its constants may be hardwired at the given
+length. Binary addition and ordered subtraction have constant-depth
+polynomial-size threshold circuits, for instance by the usual
+generate and propagate tests for the carries. For multiplication
+and division use Hesse, Allender and Barrington~\cite[Corollary 6.3]{hab}.
+All intermediate binary lengths are polynomial, so composing a
+bounded number of such circuits suffices.
+\end{proof}
+
+The simulation includes no bitwise primitives in its arithmetic
+instruction set. It does allow nonuniform integer constants. We
+make no assertion that a uniform circuit can be translated into a
+uniform sequence with the same cost of preparing the constants.
+
+\section{Returning to the two input integers}\label{sec:machine}
+
+A fast calculation on polynomially many bits is useful here only
+if the initial words, all intermediate representations and the
+change of scale are paid for. We describe precisely how we use
+the remainder implementation of~\cite[Sections 4--6]{packed}.
+Its shortening step is replaced. The reader for changing the scale
+and the preparation from two inputs are retained.
+
+\subsection{The approximation at a descent step}
+
+\begin{lemma}\label{lem:lift}
+Let $0\le v<w$, $m\ge1$, $Q=2^m$ and
+$X=\fl{Q^2v/w}$. If $(p,q)$ solves~\eqref{eq:approx}, then
+\[
+                 2^{m-1}\abs{qv-pw}\le w .
+\]
+The difference is nonzero if $w\nmid qv$. Each common divisor
+of $v,w$ divides the difference.
+\end{lemma}
+\begin{proof}
+The floor error satisfies $0\le Q^2v-wX<w$. Consequently
+\[
+  Q^2\abs{qv-pw}
+       \le q\abs{Q^2v-wX}+w\abs{qX-pQ^2}
+       \le 2Qw .
+\]
+The remaining assertions follow by divisibility.
+\end{proof}
+
+For example $v=67$, $w=101$, $m=3$ give $X=42$ and the
+answer $(2,3)$ of Section~\ref{sec:approx} gives
+$\abs{3\cdot67-2\cdot101}=1$. A similar combination could give
+zero if the reduced denominator were small. We use the two
+original operands to exclude this case.
+
+\subsection{The reusable part of the descent}\label{sec:budget}
+
+Fix an even $P\ge1024$ and an integer $2^{40}\le d\le P$. Use
+the parameters
+\[
+            H=P^4,\qquad W=P^{64},\qquad B=2^W,\qquad U=2^{W/16}.
+\]
+Here $B$ is the machine base, replacing the local digit base of
+Section~\ref{sec:binary}. The input-length range is~\eqref{eq:window}.
+
+In the clock construction of~\cite[Sections 4 and 5]{packed}, a
+\emph{tick} is one layer of depth in a bounded calculation using
+encoded values. A fixed bound on the size and depth of one block
+of gates gives an absolute bound on its cost in remainders per
+tick. Arbitrarily many blocks can be concatenated at the sum of
+their charges. We use depth at most $65536$ per block and at most
+$2^{90}$ values passed to the next block. These loose bounds
+ensure that a long network can be charged by its number of layers.
+Unrestricted parallelism on the individual bits of a word is
+never assumed in this accounting.
+
+At the start of a descent block the two operands are $x>0$ and
+$0\le y\le x$, with $g=\gcd(x,y)$. Their raw entries and words
+$1,y/x$ persist. A changing value $w$ satisfies
+\begin{equation}\label{eq:current}
+ 0<w\le x,\qquad g\mid w,\qquad
+ \rho=U^i/x,\quad 0\le i\le1024,\quad 1\le\rho w\le U .
+\end{equation}
+It is available both raw and as the word $\rho w$. A block starts
+at $w=x$. A fixed menu can contain words of size at most $B^2$.
+It includes, for $s=P^{32}$, the $2s+1$ or fewer powers
+\[
+     2^j\quad(0\le j<s), \qquad 2^{sj}\quad(0\le j\le s).
+\]
+Their products supply the required powers of two up to $B$.
+The clock has a fixed additional set of arithmetic constants
+as in~\cite[Section 4]{packed}.
+
+We record the parameter dependence of the construction. This is
+where a rate $d$ obtained from a circuit can enter the argument.
+
+\begin{lemma}[Descent budget]\label{lem:budget}
+Suppose there is a menu of at most $4P^{32}$ words as above,
+usable at every scale, with the following shortening rule in the
+clock model. From any state~\eqref{eq:current} with
+$w>2^{2H}g$, the rule supplies $z,\rho z$, retains the input
+operands and uses $\tau$ ticks, with
+\begin{equation}\label{eq:strategy}
+    z>0,\quad g\mid z,\quad 2^h z\le w,\quad
+    d\le h\le H,\quad \tau d\le16000h .
+\end{equation}
+Then for all $N$ in~\eqref{eq:window},
+\[
+                         (G_N+2)d=O(N)
+\]
+with an absolute constant.
+\end{lemma}
+
+\begin{proof}
+Use the main stage of~\cite[Section 5]{packed} with its auxiliary
+multiplier product set to 1. The stopping conditions are
+$w\le 2^{2H}g$ or $B^{64}w<x$. When neither holds, use
+\eqref{eq:strategy}. After obtaining $z$ either stop or renormalize
+to~\eqref{eq:current} at cost at most 1024 ticks, multiplying the
+scaled value by $U$ until it is at least 1. This succeeds since
+$U^{1024}=B^{64}$. The first crossing of the lower endpoint gives
+a value at most $U$. The total of the $h$ charges before a last
+step is at most $64W$, and one more step adds at most $H$.
+Since $d\le h$ for each step, the total tick charge times $d$
+is at most $18000(64W+H)$.
+
+Here are the further costs in the companion construction and the
+conditions under which its estimates apply.
+\begin{itemize}
+\item At the small-multiple stop, Euclidean cleanup using $x,y$
+takes $O(H)$ calls. At a scale crossing the mixture
+$x+jy$, for some $0\le j<N$, permits the next block to start
+with $w,(x+jy)\rem w$ and a gcd between $g$ and $2Ng$, divisible
+by $g$~\cite[Lemma 2.3]{packed}. The new coefficient costs $O(H)$
+ticks since $N\le2^H$. The reader in~\cite[Section 5.2]{packed}
+passes the data to the new scale. The bound $2Ng\le2^{4H}g$
+pays for the later cleanup at the old scale.
+\item The menu is renewed at cost proportional to its length plus
+a fixed cost. Its size times $d$ is at most $4P^{32}d\le W$,
+and $Hd\le W$. The clock has room for these operations. In
+the integer implementation the main tick count is chosen as
+$\fl{2000000 W/d}$, with 330 additional ticks. The lower bound
+on $d$ leaves room for the Fibonacci indices, since for the
+total tick count $l$ one has $64l+514\le W/16$.
+\item From the fixed opening list of~\cite[Section 5]{packed},
+installing the menu and the clock costs $O(P^{32}W)=O(P^{96})$
+calls. Each scale crossing decreases the leading input by more
+than $64W$ bits. Thus from this list, with $x\le2^r g$,
+the total cost times $d$ is $O(P^{97}+r)$. This includes the
+last block, even when there is no crossing.
+\end{itemize}
+
+For clarity we recall how the opening list is paid for on arbitrary
+inputs. At smaller lengths $j$ keep $P$ and $d$ fixed. For
+$P^{97}\le j\le N$, the Euclidean prefix argument
+of~\cite[Section 6]{packed} costs $O((d+1)^3)=O(j/d)$
+calls and gives either a recursive pair of length at most
+$j-\fl{j/64}$ or a stored prefix. In the latter case, each use
+of the prefix gives a decrease of at least $d$ bits at bounded
+cost, or an opening list whose gcd saves at least $\fl{j/64}$ bits.
+Each application with a list costs $O(j/d)$ by the preceding
+paragraph with $r=j$. There are at most 128 such applications.
+Once the resulting number $v$ is at most $2^{\fl{j/4}}$, two
+smaller gcd computations suffice, first with $v,a\rem v$ and
+then with their gcd and the remainder of $b$ by that gcd.
+Here one has normalized the inputs $a,b$ to be coprime by
+homogeneity of remainders.
+
+These are exactly the uses of the shortening rate in the proof.
+They give, for $A(j)=dG_j$,
+\[
+ A(j)\le C_0 j+\max\{ A(j-\fl{j/64}),\,2A(\fl{j/4})\}.
+\]
+Below the range use $G_j\le 2j$ by Euclidean halving. Induction
+gives $A(j)\le128C_0j+2P^{98}\fl{\sqrt j}$, since
+$128\fl{j/64}\ge j$ in the recursive range and
+$2\fl{\sqrt{\fl{j/4}}}\le\fl{\sqrt j}$. At $j=N$ the square-root
+term is $O(N)$ and $2d\le2N$.
+\end{proof}
+
+\subsection{Running the network at one scale}
+
+Let the network have $l$ layers on a set of primes as in
+Section~\ref{sec:sum}. Suppose its two readouts give an answer
+to $\Approx_m$ at each $0\le X<2^{2m}$, with $m\le P$.
+
+\begin{proposition}\label{prop:step}
+If $(l+1)d\le m-1$, this network gives a menu and a shortening
+rule satisfying Lemma~\ref{lem:budget}.
+\end{proposition}
+\begin{proof}
+In addition to the powers already listed, the menu needs
+$2^{2m}$ and at most $4(l+2)$ entries for the network and the
+readouts. Since $l+1\le m-1\le P$, the total size is at most
+$4P^{32}$. All extra entries are at most $2^{P^{20}}\le U$ by
+Lemma~\ref{lem:table} and $16P^{20}\le P^{64}$.
+
+Assume $w>2^{2H}g$. There is a $c\in\{x,y\}$ whose residue
+$v=c\rem w$ has reduced denominator $w/\gcd(w,v)>2^H$.
+Otherwise the product of the two reduced denominators is at most
+$2^{2H}$ and multiplies both $x$ and $y$ into multiples of $w$.
+It would therefore multiply $g$ into a multiple of $w$, a
+contradiction. In particular $g\mid v$ and $w\nmid qv$ for
+$1\le q\le2^m$.
+
+Generate $v,\rho v$ by the digit division of~\cite[Section 5.1]{packed}.
+In detail, the scaled divisor is $S_0=\rho w$. Start at the word
+$c/x$ and take a quotient digit by $S_0$. Multiply the word
+remainder by $U$ to form the next dividend. After $i+1$ digits
+the accumulated quotient is $\fl{c/w}$ and the last remainder
+word is $\rho v$. In parallel, accumulate the partial quotient
+times $w$ by the same radix recurrence, keeping this product raw.
+It never exceeds $c$. Subtraction from $c$ gives the raw $v$.
+There are at most 1025 digits. The implementation uses at most
+15000 ticks, including these raw calculations.
+
+With the stored power $2^{2m}$ form
+\[
+          X=\fl{\frac{2^{2m}\rho v}{\rho w}}
+                =\fl{\frac{2^{2m}v}{w}} .
+\]
+This takes 13 more ticks. In particular $1\le\rho w\le U$ and the
+numerator is at most $U^2$. The exact division routine applies.
+
+In one network layer let $z_0\le L$ be the current word. For
+\eqref{eq:table} all constants are at most $U$, the divisors
+are positive, and the product before the last division is at
+most $LR\le U$. A constant can be selected in one tick, with
+one more for $A-z_0$. Word division uses 11 ticks and a remainder
+uses 13, including the final multiplication and subtraction.
+Consequently $2+2\cdot13+1+11=40$ ticks suffice for~\eqref{eq:table}.
+The first input fits since $2^{2m}\le L$. Lemma~\ref{lem:registers}
+bounds all subsequent inputs. Read $p,q$ concurrently in one
+additional 40-tick block. At the block boundaries it suffices to
+carry the two representations of each of $x,y,w,v$ and one
+network word or two output words.
+
+Finally form $z=\abs{qv-pw}$ and its scaled word in two more ticks,
+choosing the order of subtraction in the derivation. As
+$p,q\le 2^m\le U$, raw products are at most $Ux$ and scaled products
+are at most $U^2$, within the bounds of~\cite[Section 5.1]{packed}.
+By Lemma~\ref{lem:lift}, $z>0$, $g\mid z$ and $2^{m-1}z\le w$.
+Take $h=m-1$. The total charge satisfies
+\[
+           \big(15015+40(l+1)\big)d\le 16000h.
+\]
+All costs are independent of the choice of physical scale.
+\end{proof}
+
+\begin{theorem}[Transfer from residues]\label{thm:residues}
+For every such network, every even $P\ge1024$ and every $N$
+satisfying~\eqref{eq:window}, one has
+\[
+                        (G_N+2)m\le C N(l+1)
+\]
+for an absolute constant $C$.
+\end{theorem}
+\begin{proof}
+Write $d=\fl{(m-1)/(l+1)}$. If $d<2^{40}$, use $m\le2^{40}(l+1)$
+and $G_N+2\le4N$. Otherwise $2^{40}\le d\le P$ and
+Proposition~\ref{prop:step} and Lemma~\ref{lem:budget} apply.
+Now $m\le(d+1)(l+1)\le2d(l+1)$, as required.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:threshold}]
+Choose the grid of Lemma~\ref{lem:grid} at the given $N$.
+We have $m\le n\le P$. Lemma~\ref{lem:compile} gives a network
+with $l=5+t$ layers, and Theorem~\ref{thm:residues} gives
+\eqref{eq:threshold}.
+\end{proof}
+
+\section{Verification and scope}\label{sec:checks}
+
+The Lean development is in \texttt{ShortGCD/Parallel/}. The
+following entry points are relative to \texttt{ShortGCD.Parallel}.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Declaration\\
+\midrule
+Finite transfer and depth consequence &
+  \texttt{threshold\_transfer}, \texttt{depth\_transfer}\\
+Arbitrarily large and eventual versions &
+  \texttt{often}, \texttt{eventual}\\
+Euclidean algorithm & \texttt{answer\_close}, \texttt{Tracks.active}\\
+Table sum and elementary cost & \texttt{table\_eval}, \texttt{nine}\\
+Binary conversion and simulation & \texttt{Grid.binary}, \texttt{Grid.compile}\\
+One straight-line program & \texttt{arithmetic}\\
+Clock implementation & \texttt{lookup\_circuit}, \texttt{step}, \texttt{available}\\
+Transfer from residues & \texttt{transfer}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The common library separates the shortening rule
+(\texttt{ShortGCD.Packed.Strategy}) from the proofs of the
+descent and the prefix recurrence. The latter take the rate as a
+parameter. The proof of Theorem~\ref{thm:threshold} includes that
+machinery. The proof of Theorem~\ref{thm:program} uses the
+straight-line semantics of \texttt{ShortGCD.Packed.Elementary}.
+No external complexity-class assertion is required by either
+simulation. The conversion of the arithmetic bound in
+Proposition~\ref{prop:answer} into a polynomial bit-time estimate,
+the usual circuit padding conventions and the complexity-class
+argument in Corollary~\ref{cor:tc} are written deductions.
+
+From the repository root run
+\begin{verbatim}
+./scripts/check.sh parallel-arithmetic
+./scripts/replay.sh parallel-arithmetic
+\end{verbatim}
+The first command also runs
+\texttt{scripts/check\_parallel\_arithmetic.py}. The script constructs
+the polynomial and evaluates the nine operations with source primes
+2 and 3, exponent 8, and $L=64$. For these smaller parameters it
+checks the error conditions and chooses a radix directly from the
+polynomial. Separate tests recover every input through 12 bits,
+check the simultaneous carry tests on all five-column sequences
+over $\{0,\ldots,6\}$ in base four, and exercise the Euclidean
+algorithm through $m=8$, including the endpoint $m=0$.
+They also lift its answers to small rational slopes. None of the
+proofs relies on enumeration.
+
+Our implication concerns the minimum cost of unrestricted
+derivations. It says nothing about how to choose such a derivation
+efficiently. A genuine lower bound at the scale of~\eqref{eq:rate}
+would give a depth bound for the explicit computation in
+Section~\ref{sec:approx}. A depth lower bound for that computation
+alone would leave the original question open.
+
+\begin{thebibliography}{9}
+
+\bibitem{hab}
+W. Hesse, E. Allender and D.~A. Mix Barrington.
+\emph{Uniform constant-depth threshold circuits for division and
+iterated multiplication}.
+Journal of Computer and System Sciences \textbf{65} (2002),
+695--716.
+\href{https://doi.org/10.1016/S0022-0000(02)00025-9}{Published article}.
+\href{https://www.cs.rutgers.edu/~allender/papers/division.pdf}{Author version}
+for theorem numbering.
+
+\bibitem{packed}
+The \texttt{remainder-complexity} project.
+\emph{Shorter remainder derivations by extracting small prime factors}.
+Companion research draft, \texttt{paper/packed-divisors.tex}.
+
+\end{thebibliography}
+\end{document}

@@ -2,9 +2,9 @@
 
 **How much work is needed to compute a greatest common divisor when the only arithmetic operation is remainder?**
 
-[Main Conjecture paper](paper/seeded-gcd.pdf) · [Packed divisors](paper/packed-divisors.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
+[Main Conjecture paper](paper/seeded-gcd.pdf) · [Packed divisors](paper/packed-divisors.pdf) · [Circuit transfer](paper/parallel-arithmetic.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
 
-This repository contains 16 research manuscripts, a shared Lean 4 library
+This repository contains 17 research manuscripts, a shared Lean 4 library
 and reproducible computations. The papers are drafts for independent review.
 [Coverage](docs/COVERAGE.md) distinguishes results proved in Lean,
 arguments completed in the text and results that have a written proof only.
@@ -99,6 +99,21 @@ $\varepsilon>0$. **A matching unrestricted lower bound remains open.**
 The stronger restricted results below specify which operand choices
 or storage rules they use.
 
+**A consequence of a matching lower bound.** The
+[circuit paper](paper/parallel-arithmetic.pdf) relates unrestricted
+generation to a dyadic approximation problem. Given $0\le X<2^{2m}$,
+find $0\le p\le2^m$, $1\le q\le2^m$ with $|qX-p2^{2m}|\le2^m$.
+The [Euclidean algorithm](ShortGCD/Parallel/Continuants.lean) solves
+this in polynomial time. A matching lower bound for unrestricted
+generation at arbitrarily large lengths would imply a depth bound of
+$\Omega(m\log\log m/(\log m)^2)$ at arbitrarily large precisions,
+even for polynomial-size nonuniform threshold circuits.
+The [Lean transfer](ShortGCD/Parallel/Depth.lean) includes this
+quantifier and the stronger eventual version. Independently, a
+[fixed integer program](ShortGCD/Parallel/StraightLine.lean) can
+simulate a depth-$t$ circuit in $9(t+6)$ operations using
+polynomially many bits per word and nonuniform constants.
+
 **A matching bound for multiplier steps.** In a related model the state
 is just two numbers. A step chooses a positive multiplier $A$ from a
 fixed list and replaces $(x,y)$ by
@@ -125,6 +140,7 @@ to check a single development.
 | [Deterministic sublogarithmic gcd by remainders](paper/seeded-gcd.pdf) · [TeX](paper/seeded-gcd.tex) | One algorithm including unsuccessful searches, tested against the Main Conjecture. |
 | [Shorter remainder derivations by extracting small prime factors](paper/packed-divisors.pdf) · [TeX](paper/packed-divisors.tex) | The shorter unrestricted upper bound, large hit sets and arbitrary input weights. |
 | [Euclidean steps with multipliers and cancellation](paper/multiplier-steps.pdf) · [TeX](paper/multiplier-steps.tex) | Matching step and hit bounds when the state is a pair and the multiplier comes from a fixed list. |
+| [Threshold circuits, integer division and short remainder derivations](paper/parallel-arithmetic.pdf) · [TeX](paper/parallel-arithmetic.tex) | Simulating a threshold layer and the circuit lower bound that a matching unrestricted lower bound would imply. |
 | [Sublogarithmic gcd with a fixed number of registers](paper/fixed-register-gcd.pdf) · [TeX](paper/fixed-register-gcd.tex) | One nondeterministic program under minimum convergent cost, including an all-branches-terminate variant. |
 | [The exact cost of certifying a greatest common divisor](paper/remainder-certificates.pdf) · [TeX](paper/remainder-certificates.tex) | Pointwise classification, equality with decision costs and exact register effects. |
 | [A deterministic remainder algorithm for Fibonacci and Lucas pairs](paper/lucas-gcd.pdf) · [TeX](paper/lucas-gcd.tex) | Logarithmic time in the index and sharp generation thresholds on Fibonacci pairs. |

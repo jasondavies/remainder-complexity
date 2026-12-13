@@ -1319,5 +1319,144 @@
         "Packed.Graph.pairs_many"
       ]
     ]
+  },
+  "parallel-arithmetic": {
+    "thm:threshold": [
+      "Lean",
+      "Finite bound for every correct approximation circuit and every admissible input length, with a common constant.",
+      [
+        "Parallel.Threshold.correct",
+        "Parallel.threshold_transfer"
+      ]
+    ],
+    "cor:depth": [
+      "Lean",
+      "Both frequency statements. The proof converts polynomial windows of input lengths to explicit depth constants.",
+      [
+        "Parallel.Matching",
+        "Parallel.Hard",
+        "Parallel.depth_transfer",
+        "Parallel.often",
+        "Parallel.eventual"
+      ]
+    ],
+    "thm:program": [
+      "Lean",
+      "All inputs use the same ordered arithmetic operations. The bound includes every intermediate and the little-endian packing of the entire output row.",
+      [
+        "Packed.Elementary.Run.bound",
+        "Parallel.Grid.output",
+        "Parallel.polynomial_space",
+        "Parallel.arithmetic"
+      ]
+    ],
+    "prop:answer": [
+      "Lean",
+      "Euclidean updates with the stated stopping and value bounds. The polynomial bit-time interpretation is a written consequence.",
+      [
+        "Parallel.Tracks.active",
+        "Parallel.Tracks.stops",
+        "Parallel.answer_close"
+      ]
+    ],
+    "lem:table": [
+      "Lean",
+      "Exact ordinary sum after reduction and rounding. Nine elementary operations count each remainder as three and preserve the value bound.",
+      [
+        "Parallel.eval_poly",
+        "Parallel.rounding",
+        "Parallel.no_wrap",
+        "Parallel.table_eval",
+        "Parallel.advice_fit",
+        "Parallel.nine"
+      ]
+    ],
+    "lem:registers": [
+      "Lean",
+      "The intermediate word encodes every destination. The straight-line schedule includes one readout.",
+      [
+        "Parallel.Encodes.move",
+        "Parallel.execute_correct",
+        "Parallel.sequence",
+        "Parallel.network_program"
+      ]
+    ],
+    "lem:grid": [
+      "Lean",
+      "A single set of primes satisfies both the width and the input-length bounds.",
+      [
+        "Packed.prime_family",
+        "Parallel.precision_scale",
+        "Parallel.grid_exists"
+      ]
+    ],
+    "lem:bits": [
+      "Lean",
+      "Recover the correction from rounded sums, compute all carries and extract the binary digits in five layers.",
+      [
+        "Parallel.Source.recover",
+        "Parallel.pieces_mod",
+        "Parallel.sum_digit",
+        "Parallel.count_carry",
+        "Parallel.Grid.binary"
+      ]
+    ],
+    "lem:compile": [
+      "Lean",
+      "The last row can be packed in one readout. The two-output version respects the size bound on both tables.",
+      [
+        "Parallel.Grid.operate",
+        "Parallel.Grid.output",
+        "Parallel.Grid.compile"
+      ]
+    ],
+    "cor:tc": [
+      "Mixed",
+      "The forward arithmetic simulation is formalized. The class-level conventions and converse use the written argument and the division theorem of Hesse, Allender and Barrington.",
+      [
+        "Parallel.arithmetic"
+      ]
+    ],
+    "lem:lift": [
+      "Lean",
+      "Rounding loses at most one bit. Nonvanishing assumes the stated divisibility exclusion. The common-divisor assertion uses divisibility of the absolute difference.",
+      [
+        "Parallel.lift_gap",
+        "Parallel.Close.lift",
+        "Packed.dist_dvd"
+      ]
+    ],
+    "lem:budget": [
+      "Lean",
+      "The shortening hypothesis is an explicit interface. The assembly, block and prefix bounds are parameterized by the rate.",
+      [
+        "Packed.Strategy",
+        "Packed.Strategy.reduction",
+        "Packed.assemble",
+        "Packed.fixed_packet",
+        "Packed.Prefix.bound"
+      ]
+    ],
+    "prop:step": [
+      "Lean",
+      "The complete word calculation, including the two readouts, fits the budget at every scale.",
+      [
+        "Parallel.lookup_circuit",
+        "Parallel.simulate",
+        "Parallel.evaluate",
+        "Parallel.prepare",
+        "Parallel.step",
+        "Parallel.blueprint",
+        "Parallel.available"
+      ]
+    ],
+    "thm:residues": [
+      "Lean",
+      "The rate bound handles short precisions and expensive networks by the elementary Euclidean estimate.",
+      [
+        "Parallel.charge_rate",
+        "Parallel.transfer"
+      ]
+    ]
   }
 }

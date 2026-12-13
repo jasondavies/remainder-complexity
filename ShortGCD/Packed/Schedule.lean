@@ -23,7 +23,6 @@ structure Schedule where
   U : ℕ
   T : ℕ
   H : ℕ
-  J : ℕ
   d : ℕ
   k : ℕ
   n : ℕ
@@ -31,7 +30,7 @@ structure Schedule where
 def Schedule.total (p : Schedule) := p.n+330
 
 structure Setup (M : Device) (A : Archive) (L : Menu) (p : Schedule) : Prop where
-  ops : Scheme M L p.U p.T p.H p.J p.d
+  ops : Strategy M L p.U p.T p.H p.d
   kit : Kit M A p.k (index p.total) (index p.n)
   read : Reading.Ready M
   equip : Equipped M A L p.total
@@ -63,8 +62,7 @@ theorem atScale {z : ℝ} (hz : 0 < z) : Setup (M.atScale z) A L p := by
   have E := P.equip
   have R := P.read
   have S := P.ops
-  exact ⟨⟨⟨O.base,O.large,O.one,O.digit,O.shift,O.powers⟩,S.zero,S.pos,S.member,S.fit,
-      S.short,S.price,S.rate,S.span,S.recover,S.cover⟩,
+  exact ⟨⟨⟨O.base,O.large,O.one,O.digit,O.shift,O.powers⟩,S.zero,S.height,S.rate,S.span,S.step⟩,
     ⟨C,K.bound,K.main,K.later,K.read,K.loaded⟩,⟨R.large,R.even,R.half,R.one⟩,
     ⟨C,E.size,E.clock,E.words,E.phase⟩,P.timed,
     ⟨P.refill.limit,P.refill.offset,P.refill.step⟩,P.base,P.size,P.input,P.modulus,P.space,

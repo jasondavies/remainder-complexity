@@ -80,6 +80,33 @@
       "Packed.Graph.pairs_many"
     ]
   },
+  "parallel-arithmetic": {
+    "title": "Threshold circuits, integer division and short remainder derivations",
+    "source": "paper/parallel-arithmetic.tex",
+    "modules": [
+      "Parallel.StraightLine",
+      "Parallel.Depth",
+      "Parallel.Continuants"
+    ],
+    "checks": [
+      "parallel_arithmetic"
+    ],
+    "highlights": [
+      "Parallel.threshold_transfer",
+      "Parallel.often",
+      "Parallel.eventual",
+      "Parallel.arithmetic",
+      "Parallel.table_eval",
+      "Parallel.Grid.binary",
+      "Parallel.answer_close"
+    ],
+    "also": [
+      "Packed.fixed_packet",
+      "Packed.Prefix.bound",
+      "Packed.Elementary.Run.bound",
+      "Packed.prime_family"
+    ]
+  },
   "fixed-register-gcd": {
     "title": "Sublogarithmic gcd with a fixed number of registers",
     "source": "paper/fixed-register-gcd.tex",

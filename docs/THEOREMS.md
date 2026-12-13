@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,931** explicit theorem and lemma declarations across **577** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **6,072** explicit theorem and lemma declarations across **600** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 925 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1073 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -22,8 +22,8 @@ Verify 163 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
 
 ### [Shorter remainder derivations by extracting small prime factors](../paper/packed-divisors.tex)
 
-- [`ShortGCD.Packed.size_bound`](../ShortGCD/Packed/Rate.lean#L77)
-- [`ShortGCD.Packed.generation`](../ShortGCD/Packed/Rate.lean#L119)
+- [`ShortGCD.Packed.size_bound`](../ShortGCD/Packed/Rate.lean#L79)
+- [`ShortGCD.Packed.generation`](../ShortGCD/Packed/Rate.lean#L121)
 - [`ShortGCD.Packed.Graph.many_optimal`](../ShortGCD/Packed/Hits.lean#L91)
 - [`ShortGCD.Packed.Graph.no_power_saving`](../ShortGCD/Packed/Hits.lean#L150)
 - [`ShortGCD.Packed.Elementary.fifteen`](../ShortGCD/Packed/Elementary.lean#L110)
@@ -41,6 +41,18 @@ Verify 48 selected statements with `./scripts/check.sh packed-divisors --only le
 - [`ShortGCD.Pivot.necessary`](../ShortGCD/Pivot/Obstruction.lean#L62)
 
 Verify 82 selected statements with `./scripts/check.sh multiplier-steps --only lean`.
+
+### [Threshold circuits, integer division and short remainder derivations](../paper/parallel-arithmetic.tex)
+
+- [`ShortGCD.Parallel.threshold_transfer`](../ShortGCD/Parallel/Depth.lean#L21)
+- [`ShortGCD.Parallel.often`](../ShortGCD/Parallel/Depth.lean#L104)
+- [`ShortGCD.Parallel.eventual`](../ShortGCD/Parallel/Depth.lean#L117)
+- [`ShortGCD.Parallel.arithmetic`](../ShortGCD/Parallel/StraightLine.lean#L80)
+- [`ShortGCD.Parallel.table_eval`](../ShortGCD/Parallel/Packing.lean#L70)
+- [`ShortGCD.Parallel.Grid.binary`](../ShortGCD/Parallel/Binary.lean#L76)
+- [`ShortGCD.Parallel.answer_close`](../ShortGCD/Parallel/Continuants.lean#L137)
+
+Verify 152 selected statements with `./scripts/check.sh parallel-arithmetic --only lean`.
 
 ### [Sublogarithmic gcd with a fixed number of registers](../paper/fixed-register-gcd.tex)
 
@@ -209,7 +221,8 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Hierarchy](index/Hierarchy.md) contains 153 entries.
 - [Lucas](index/Lucas.md) contains 168 entries.
 - [Modulus](index/Modulus.md) contains 180 entries.
-- [Packed](index/Packed.md) contains 456 entries.
+- [Packed](index/Packed.md) contains 457 entries.
+- [Parallel](index/Parallel.md) contains 140 entries.
 - [Pivot](index/Pivot.md) contains 141 entries.
 - [Recent](index/Recent.md) contains 157 entries.
 - [Residues](index/Residues.md) contains 112 entries.

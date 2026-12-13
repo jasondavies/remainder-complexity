@@ -54,7 +54,9 @@ lemma configured (D : FromPacket ℓ C) (hn : 0 < n)
     (sizeCost (2^n)+2)*bitLength n^2 ≤
       (2*1024^2*(128*Prefix.price ℓ C+4))*n*bitLength (bitLength n) := by
   obtain ⟨hl,hu,hb,hs⟩ := schedule_range hn hk hk' rfl
-  have hr := Prefix.bound D hk rfl hl hu
+  have hd := hk.trans (speed_ge (by omega : 1 ≤ k))
+  have ha : Available (2^(2*k)) (speed k) := fun _ hn hn' => design hk rfl hn hn'
+  have hr := Prefix.bound D hd (speed_le k) ha hl hu
   have h₁ : (sizeCost (2^n)+2)*speed k ≤ (128*Prefix.price ℓ C+4)*n := by
     rw [add_mul]
     have := Nat.mul_le_mul_left 2 hs

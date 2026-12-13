@@ -26,7 +26,7 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.clock_length`](../../ShortGCD/Packed/Assemble.lean#L17) private
 - [`ShortGCD.Packed.choose_ticks`](../../ShortGCD/Packed/Assemble.lean#L22)
 - [`ShortGCD.Packed.spare_room`](../../ShortGCD/Packed/Assemble.lean#L41)
-- [`ShortGCD.Packed.assemble`](../../ShortGCD/Packed/Assemble.lean#L58)
+- [`ShortGCD.Packed.assemble`](../../ShortGCD/Packed/Assemble.lean#L58) ✓
 
 ## ShortGCD.Packed.Bits
 
@@ -91,11 +91,12 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 - [`ShortGCD.Packed.sources_card`](../../ShortGCD/Packed/Contraction.lean#L34)
 - [`ShortGCD.Packed.row_card`](../../ShortGCD/Packed/Contraction.lean#L37)
-- [`ShortGCD.Packed.dist_dvd`](../../ShortGCD/Packed/Contraction.lean#L40)
+- [`ShortGCD.Packed.dist_dvd`](../../ShortGCD/Packed/Contraction.lean#L40) ✓
 - [`ShortGCD.Packed.pack_row`](../../ShortGCD/Packed/Contraction.lean#L45)
-- [`ShortGCD.Packed.Scheme.prepare`](../../ShortGCD/Packed/Contraction.lean#L57)
+- [`ShortGCD.Packed.Arithmetic.prepare`](../../ShortGCD/Packed/Contraction.lean#L53) ✓
 - [`ShortGCD.Packed.Scheme.shorten`](../../ShortGCD/Packed/Contraction.lean#L71) ✓
-- [`ShortGCD.Packed.advance`](../../ShortGCD/Packed/Contraction.lean#L111)
+- [`ShortGCD.Packed.Scheme.strategy`](../../ShortGCD/Packed/Contraction.lean#L124) ✓
+- [`ShortGCD.Packed.advance`](../../ShortGCD/Packed/Contraction.lean#L131) ✓
 
 ## ShortGCD.Packed.Copies
 
@@ -118,7 +119,7 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.speed_ge`](../../ShortGCD/Packed/Design.lean#L24)
 - [`ShortGCD.Packed.bit_room`](../../ShortGCD/Packed/Design.lean#L27)
 - [`ShortGCD.Packed.prices`](../../ShortGCD/Packed/Design.lean#L37)
-- [`ShortGCD.Packed.design`](../../ShortGCD/Packed/Design.lean#L53)
+- [`ShortGCD.Packed.design`](../../ShortGCD/Packed/Design.lean#L53) ✓
 
 ## ShortGCD.Packed.Disjoint
 
@@ -355,8 +356,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.Constants.card`](../../ShortGCD/Packed/Menu.lean#L20) ✓
 - [`ShortGCD.Packed.items_card`](../../ShortGCD/Packed/Menu.lean#L23)
 - [`ShortGCD.Packed.blueprint`](../../ShortGCD/Packed/Menu.lean#L28)
-- [`ShortGCD.Packed.menu_size`](../../ShortGCD/Packed/Menu.lean#L62)
-- [`ShortGCD.Packed.Constants.Valid.enlarge`](../../ShortGCD/Packed/Menu.lean#L73)
+- [`ShortGCD.Packed.menu_size`](../../ShortGCD/Packed/Menu.lean#L63)
+- [`ShortGCD.Packed.Constants.Valid.enlarge`](../../ShortGCD/Packed/Menu.lean#L74)
 
 ## ShortGCD.Packed.Mixture
 
@@ -494,8 +495,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 ## ShortGCD.Packed.Progress
 
-- [`ShortGCD.Packed.Prefix.Range.pos`](../../ShortGCD/Packed/Progress.lean#L28)
-- [`ShortGCD.Packed.Prefix.Range.fit`](../../ShortGCD/Packed/Progress.lean#L31)
+- [`ShortGCD.Packed.Prefix.Range.pos`](../../ShortGCD/Packed/Progress.lean#L29)
+- [`ShortGCD.Packed.Prefix.Range.fit`](../../ShortGCD/Packed/Progress.lean#L32)
 - [`ShortGCD.Packed.Prefix.Range.size`](../../ShortGCD/Packed/Progress.lean#L41)
 - [`ShortGCD.Packed.Prefix.threshold`](../../ShortGCD/Packed/Progress.lean#L46)
 - [`ShortGCD.Packed.Prefix.paid`](../../ShortGCD/Packed/Progress.lean#L55) private
@@ -506,10 +507,10 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.schedule_range`](../../ShortGCD/Packed/Rate.lean#L20) ✓
 - [`ShortGCD.Packed.square_speed`](../../ShortGCD/Packed/Rate.lean#L40) ✓
 - [`ShortGCD.Packed.configured`](../../ShortGCD/Packed/Rate.lean#L52)
-- [`ShortGCD.Packed.size_bound`](../../ShortGCD/Packed/Rate.lean#L77) ✓
-- [`ShortGCD.Packed.by_left`](../../ShortGCD/Packed/Rate.lean#L94)
-- [`ShortGCD.Packed.by_smaller`](../../ShortGCD/Packed/Rate.lean#L105)
-- [`ShortGCD.Packed.generation`](../../ShortGCD/Packed/Rate.lean#L119) ✓
+- [`ShortGCD.Packed.size_bound`](../../ShortGCD/Packed/Rate.lean#L79) ✓
+- [`ShortGCD.Packed.by_left`](../../ShortGCD/Packed/Rate.lean#L96)
+- [`ShortGCD.Packed.by_smaller`](../../ShortGCD/Packed/Rate.lean#L107)
+- [`ShortGCD.Packed.generation`](../../ShortGCD/Packed/Rate.lean#L121) ✓
 
 ## ShortGCD.Packed.RealList
 
@@ -541,8 +542,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 ## ShortGCD.Packed.Reduction
 
-- [`ShortGCD.Packed.Scheme.descend`](../../ShortGCD/Packed/Reduction.lean#L30)
-- [`ShortGCD.Packed.Scheme.reduction`](../../ShortGCD/Packed/Reduction.lean#L58)
+- [`ShortGCD.Packed.Strategy.descend`](../../ShortGCD/Packed/Reduction.lean#L30) ✓
+- [`ShortGCD.Packed.Strategy.reduction`](../../ShortGCD/Packed/Reduction.lean#L58) ✓
 
 ## ShortGCD.Packed.Refill
 
@@ -616,14 +617,14 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 ## ShortGCD.Packed.Schedule
 
-- [`ShortGCD.Packed.Setup.atScale`](../../ShortGCD/Packed/Schedule.lean#L59)
-- [`ShortGCD.Packed.Setup.word`](../../ShortGCD/Packed/Schedule.lean#L73)
-- [`ShortGCD.Packed.Setup.bound`](../../ShortGCD/Packed/Schedule.lean#L75)
-- [`ShortGCD.Packed.Setup.height`](../../ShortGCD/Packed/Schedule.lean#L77)
-- [`ShortGCD.Packed.Setup.width`](../../ShortGCD/Packed/Schedule.lean#L79)
-- [`ShortGCD.Packed.Setup.capacity`](../../ShortGCD/Packed/Schedule.lean#L81)
-- [`ShortGCD.Packed.Setup.room`](../../ShortGCD/Packed/Schedule.lean#L91)
-- [`ShortGCD.Packed.Setup.renew`](../../ShortGCD/Packed/Schedule.lean#L102)
+- [`ShortGCD.Packed.Setup.atScale`](../../ShortGCD/Packed/Schedule.lean#L58)
+- [`ShortGCD.Packed.Setup.word`](../../ShortGCD/Packed/Schedule.lean#L71)
+- [`ShortGCD.Packed.Setup.bound`](../../ShortGCD/Packed/Schedule.lean#L73)
+- [`ShortGCD.Packed.Setup.height`](../../ShortGCD/Packed/Schedule.lean#L75)
+- [`ShortGCD.Packed.Setup.width`](../../ShortGCD/Packed/Schedule.lean#L77)
+- [`ShortGCD.Packed.Setup.capacity`](../../ShortGCD/Packed/Schedule.lean#L79)
+- [`ShortGCD.Packed.Setup.room`](../../ShortGCD/Packed/Schedule.lean#L89)
+- [`ShortGCD.Packed.Setup.renew`](../../ShortGCD/Packed/Schedule.lean#L100)
 
 ## ShortGCD.Packed.Selection
 
@@ -642,8 +643,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 - [`ShortGCD.Packed.Setup.start`](../../ShortGCD/Packed/Startup.lean#L24)
 - [`ShortGCD.Packed.preparation_bound`](../../ShortGCD/Packed/Startup.lean#L41)
-- [`ShortGCD.Packed.combine_cost`](../../ShortGCD/Packed/Startup.lean#L60) private
-- [`ShortGCD.Packed.fixed_packet`](../../ShortGCD/Packed/Startup.lean#L70) ✓
+- [`ShortGCD.Packed.combine_cost`](../../ShortGCD/Packed/Startup.lean#L66) private
+- [`ShortGCD.Packed.fixed_packet`](../../ShortGCD/Packed/Startup.lean#L76) ✓
 
 ## ShortGCD.Packed.Storage
 

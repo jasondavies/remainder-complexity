@@ -29,7 +29,7 @@ theorem blueprint (h : GoodList T H H (goodResidues T (2^d)) l)
     (hb : B = 2^(s^2)) (hu : U = 2^R) (hr : s^2 = 16*R) (hu' : 256 ≤ U) (hs : 0 < s)
     (ht : 0 < T) (hfit : T*2^H ≤ U) (hshort : 16*T ≤ 2^J)
     (hcost : J*d ≤ H) (hd : 0 < d) (hl : d ≤ H)
-    (hq : q.Valid T (2^H) U) : Blueprint B U T H J d (items s T q l) := by
+    (hq : q.Valid T (2^H) U) : Blueprint B U T H d (items s T q l) := by
   have hB : B = U^16 := by rw [hb,hr,hu,←pow_mul,mul_comm R]
   have hU : U ≤ B := by
     rw [hB]; simpa using Nat.pow_le_pow_right (show 0 < U by omega) (show 1 ≤ 16 by decide)
@@ -51,6 +51,7 @@ theorem blueprint (h : GoodList T H H (goodResidues T (2^d)) l)
     refine ⟨he.trans hB,hu',hbasic (by simp [basic]),hbasic (by simp [basic]),
       hbasic (by simp [basic]),s,R,hs,hu,he.trans hb,by omega,?_⟩
     exact subset_union_left.trans (subset_union_left.trans (subset_insert ..))
+  apply Scheme.strategy (J:=J)
   refine ⟨hA,hbasic (by simp [basic]),ht,mem_insert_self ..,hfit,hshort,hcost,hd,hl,
     ⟨q,hq,subset_union_right.trans (subset_union_left.trans (subset_insert ..))⟩,?_⟩
   intro v w hv

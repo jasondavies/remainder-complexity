@@ -52,10 +52,16 @@ theorem preparation_bound (hp : 0 < P) (hw : p.W = P^64) (hL : #L.items ≤ 4*P^
       _ = _ := by ring
   exact (Nat.mul_le_mul h₁ h₂).trans_eq (by unfold openingFactor; ring)
 
+/-- A fixed rate that can be used throughout the recursion on smaller inputs. -/
+def Available (P d : ℕ) : Prop :=
+  ∀ N : ℕ, 0 < N → N ≤ 2^(P^4) →
+    ∃ (M : Device) (L : Menu) (p : Schedule), Setup M blank L p ∧
+      p.N = N ∧ p.W = P^64 ∧ p.d = d ∧ #L.items ≤ 4*P^32
+
 def FromPacket (ℓ C : ℕ) :=
-  ∀ k P N : ℕ, 2^40 ≤ k → P = 2^(2*k) → 0 < N → N ≤ 2^(P^4) →
+  ∀ d P N : ℕ, 2^40 ≤ d → d ≤ P → Available P d → 0 < N → N ≤ 2^(P^4) →
     ∀ (q : Pair) (r : ℕ), q.x ≤ 2^N → q.x ≤ 2^r*q.gcd →
-      ∃ t, t*speed k ≤ C*(P^97+r) ∧ Route (Printing.packet ℓ q) t {↑q.gcd}
+      ∃ t, t*d ≤ C*(P^97+r) ∧ Route (Printing.packet ℓ q) t {↑q.gcd}
 
 private lemma combine_cost {x y c W : ℕ}
     (hp : 0 < P) (h : x ≤ c*P^96) (hd : d ≤ P) (hw : W = P^64) :
@@ -69,12 +75,12 @@ private lemma combine_cost {x y c W : ℕ}
 
 theorem fixed_packet : ∃ ℓ C, 65 ≤ ℓ ∧ FromPacket ℓ C := by
   obtain ⟨ℓ,C,hℓ,G⟩ := Printing.ready
-  refine ⟨ℓ,openingFactor C+blockFactor,hℓ,fun k P N hk hp hn hn' q r hx hr => ?_⟩
-  obtain ⟨M,L,p,h,he,hw,hd,hL⟩ := design hk hp hn hn'
+  refine ⟨ℓ,openingFactor C+blockFactor,hℓ,fun d P N hd₀ hd' ha hn hn' q r hx hr => ?_⟩
+  obtain ⟨M,L,p,h,he,hw,hd,hL⟩ := ha N hn hn'
   obtain ⟨t,ht,hu⟩ := h.start G q (by rwa [he]) hr
-  have hp₀ : 0 < P := by rw [hp]; positivity
+  have hp₀ : 0 < P := by omega
   rw [hd] at ht
   exact ⟨t,ht.trans (combine_cost hp₀ (preparation_bound hp₀ hw hL)
-    ((speed_le k).trans_eq hp.symm) hw),hu⟩
+    hd' hw),hu⟩
 
 end ShortGCD.Packed

@@ -46,9 +46,14 @@ def local_dependencies(project, sources, builds):
         src = sources / name
         dst = root / name
         require(git(src, "rev-parse", "HEAD") == revision, f"Wrong cached revision for {name}")
-        command(project, "git", "clone", "--quiet", "--no-local", "--no-checkout", src, dst)
-        command(dst, "git", "remote", "set-url", "origin", url)
+        # Partial dependency mirrors can omit old trees or tags. Each pin
+        # is enough to reconstruct a complete, independent source tree.
+        dst.mkdir()
+        command(dst, "git", "init", "--quiet")
+        command(dst, "git", "fetch", "--quiet", "--no-tags", "--depth=1", src, revision)
         command(dst, "git", "checkout", "--quiet", "--detach", revision)
+        command(dst, "git", "fsck", "--full", "--no-dangling")
+        command(dst, "git", "remote", "add", "origin", url)
         require(not (dst / ".git/objects/info/alternates").exists(), f"Shared store for {name}")
         cached = builds / name / "build" if builds else src / ".lake/build"
         if cached.is_dir():

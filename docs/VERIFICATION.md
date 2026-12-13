@@ -156,9 +156,9 @@ commits, use
 python3 -B scripts/clean.py --packages "$PWD/.lake/packages" --exact-pdf --replay --jobs 5
 ```
 
-This mode clones just the public dependencies and copies their build
-caches, without sharing the local project's objects or copying its
-`.lake/build`. An optional `--package-builds DIR` reads the public
+This mode fetches each exact public dependency commit locally at depth
+one, checks its Git objects and copies its external build cache. It
+neither shares the local project's objects nor copies its `.lake/build`. An optional `--package-builds DIR` reads the public
 package caches from `DIR/NAME/build`. The pinned Lean toolchain, Python
 packages and TeX installation must already be available for offline use.
 

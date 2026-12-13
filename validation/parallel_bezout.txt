@@ -1,0 +1,5 @@
+At n = 2^64 the pool has 512 primes, product length 5852, gain 16
+Disjoint scalar windows 90328, interior points 90576
+Primitive modular tests 6044, three exact table failure bounds
+Reports 3171, detected failures 1392, most strict decreases 3
+Worked example (77, 110, 154, 70) gives 1 with coefficients (-7, 3, 0, 3)

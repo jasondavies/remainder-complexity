@@ -110,6 +110,16 @@ model is faithfully represented by a Lean type.
   circuit width bound for all inputs of a length. Bit-time accounting
   and conversion from ordinary circuit conventions to rows are
   written deductions. The simulations allow nonuniform constants.
+* **[Parallel Bézout coefficients](../paper/parallel-bezout.pdf).**
+  All numbered results have Lean proofs. A [single table](../ShortGCD/Bezout/Tables.lean)
+  covers all relevant moduli and linear forms simultaneously. The
+  [signed output](../ShortGCD/Bezout/Report.lean) includes a success
+  bit for every setting of the random bits. The proof treats zero
+  and empty inputs and checks [both binary layouts](../ShortGCD/Bezout/Layout.lean).
+  The [width and depth estimates](../ShortGCD/Bezout/Main.lean) apply
+  to nonuniform circuits, with the table either hardwired or supplied
+  as variable bits. Probability here is counting on finite sets.
+  The claims do not include a deterministic table generation time.
 * **[Multiplier steps](../paper/multiplier-steps.pdf).** The [Pivot
   library](../ShortGCD/Pivot/) proves the finite bounds for an adaptive
   path and a prescribed sequence, the two lists giving short paths,

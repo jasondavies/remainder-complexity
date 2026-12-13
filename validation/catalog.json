@@ -112,6 +112,40 @@
       "Packed.prime_family"
     ]
   },
+  "parallel-bezout": {
+    "title": "Parallel Bézout coefficients for many integers",
+    "source": "paper/parallel-bezout.tex",
+    "modules": [
+      "Bezout.Main"
+    ],
+    "checks": [
+      "parallel_bezout"
+    ],
+    "highlights": [
+      "Bezout.parallel_gcd",
+      "Bezout.randomized",
+      "Bezout.straight_line",
+      "Bezout.parallel_bezout",
+      "Bezout.sound",
+      "Bezout.hit_density",
+      "Bezout.advance_visible"
+    ],
+    "also": [
+      "Packed.prime_family",
+      "Packed.dense_residues",
+      "Pivot.reduced",
+      "Parallel.arithmetic",
+      "TC.batch",
+      "TC.Word.mul",
+      "TC.Word.sum",
+      "TC.Word.div",
+      "TC.Word.mod",
+      "TC.Word.le",
+      "TC.Word.product",
+      "TC.Word.sub",
+      "TC.Word.residue"
+    ]
+  },
   "fixed-register-gcd": {
     "title": "Sublogarithmic gcd with a fixed number of registers",
     "source": "paper/fixed-register-gcd.tex",

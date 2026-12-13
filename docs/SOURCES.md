@@ -78,7 +78,25 @@ availability of a URL.
 * Jonathan P. Sorenson, [A Randomized Sublinear Time Parallel GCD Algorithm for the EREW PRAM](https://arxiv.org/pdf/0907.0718),
   Sections 2–4. The packed-divisors and multiplier-steps papers compare his
   sampling of multiples and removal of small prime factors. The PRAM
-  time estimate concerns its own computation model.
+  time estimate concerns its own computation model. In particular,
+  Section 3.2.1 already gives an iteration bound of order
+  $n\log\log n/(\log n)^2$ at polynomial smoothness. The
+  [many-input paper](../paper/parallel-bezout.pdf) distinguishes this
+  from its threshold depth bound.
+* Gene Cooperman, Sandra Feisel, Joachim von zur Gathen and George Havas,
+  [GCD of Many Integers](https://www.ccs.neu.edu/home/gene/papers/cocoon99.pdf),
+  COCOON 1999, LNCS 1627, 310–317. The extended abstract reduces many
+  inputs to pairs using random linear combinations.
+* Joachim von zur Gathen and Igor E. Shparlinski,
+  [GCD of Random Linear Combinations](https://cosec.bit.uni-bonn.de/fileadmin/user_upload/publications/pubs/gatshp06.pdf),
+  *Algorithmica* 46(1), 137–148 (2006). The authors analyze the
+  probability that two random linear forms have the desired gcd.
+  The argument here samples a single form at a changing modulus.
+* S. M. Sedjelmaci,
+  [Two fast parallel GCD algorithms of many integers](https://doi.org/10.1145/3087604.3087610),
+  ISSAC 2017. The [author copy](https://lipn.univ-paris13.fr/~sedjelmaci/Sed17.pdf)
+  gives a CRCW PRAM bound for a range of arities and discusses
+  extended gcd in Section 6.1.
 * H. W. Lenstra Jr. and Carl Pomerance,
   [Primality testing with Gaussian periods](https://math.dartmouth.edu/~carlp/aks040111.pdf#page=35),
   version of 1 April 2011. Section 11 states the prime number theorem
@@ -146,6 +164,10 @@ and the replacement shortening rule. Both the simulation by integer
 operations and the transfer to remainders use the arithmetic identity
 in its Lemma 3.1. Only the latter needs the clock and the startup
 argument. Section 5 gives the converse for integer operations.
+The [parallel Bézout paper](../paper/parallel-bezout.pdf) reuses
+the prime density argument and the two-factor cancellation rule.
+Its explicit circuit bounds apply Lemmas 5.2–5.5 of the circuit
+paper. The integer program corollary uses Theorem 1.3 of that paper.
 The [search paper](../paper/remainder-search.pdf) proves the
 finite cost formula without using the leading constants in the
 [tree paper](../paper/shared-subtrees.pdf).

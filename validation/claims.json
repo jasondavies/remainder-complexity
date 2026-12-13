@@ -1515,5 +1515,166 @@
         "Parallel.transfer"
       ]
     ]
+  },
+  "parallel-bezout": {
+    "thm:gcd": [
+      "Lean",
+      "Every arity, including zero. The encoded output gives a gcd, a successful flag and signed coefficients under an explicit width and depth bound.",
+      [
+        "Bezout.Report.Sound",
+        "Bezout.Solves",
+        "Bezout.deterministic",
+        "Bezout.polynomial",
+        "Bezout.depth",
+        "Bezout.parallel_gcd",
+        "Bezout.read_field"
+      ]
+    ],
+    "thm:random": [
+      "Lean",
+      "The same circuit accepts the entire table as a second input. Finite counting bounds the set of tables failing on some input. All reports are checked even for failing tables.",
+      [
+        "Bezout.configure",
+        "Bezout.table_size",
+        "Bezout.Full",
+        "Bezout.sound",
+        "Bezout.randomized",
+        "Bezout.polynomial",
+        "Bezout.depth"
+      ]
+    ],
+    "cor:program": [
+      "Lean",
+      "One fixed program on the packed input, including the number of constants, the integer bit bound, the number of instructions and the encoding of the result.",
+      [
+        "Parallel.arithmetic",
+        "Bezout.straight_line"
+      ]
+    ],
+    "lem:cut": [
+      "Lean",
+      "Cancellation at a positive divisor, invariance under reduction and scaling by a common factor.",
+      [
+        "Pivot.reduced",
+        "Bezout.closed_form",
+        "Bezout.cyclic",
+        "Bezout.scaling"
+      ]
+    ],
+    "lem:certificate": [
+      "Lean",
+      "The state invariant, signed representation and size at any round. The verification bit is correct for an arbitrary table.",
+      [
+        "Bezout.State.Valid",
+        "Bezout.State.begin_run",
+        "Bezout.State.update",
+        "Bezout.valid",
+        "Bezout.State.accepts_iff",
+        "Bezout.State.identity",
+        "Bezout.combination",
+        "Bezout.weight_bound"
+      ]
+    ],
+    "lem:param": [
+      "Lean",
+      "Prime pool, density and round count for every positive precision, with a separate choice for small lengths.",
+      [
+        "Packed.prime_family",
+        "Packed.dense_residues",
+        "Bezout.Setting",
+        "Bezout.small",
+        "Bezout.large",
+        "Bezout.Fast",
+        "Bezout.configure"
+      ]
+    ],
+    "lem:targets": [
+      "Lean",
+      "Disjoint intervals for the large modulus range and the direct half-interval test for small moduli.",
+      [
+        "Bezout.interior",
+        "Bezout.targets_large",
+        "Bezout.targets_small",
+        "Bezout.Setting.prizes_card"
+      ]
+    ],
+    "lem:shift": [
+      "Lean",
+      "Injective translation of a smaller box together with each desired residue. Includes the boundary estimate.",
+      [
+        "Bezout.boundary",
+        "Bezout.shift_mod",
+        "Bezout.shifted_count",
+        "Bezout.hit_density"
+      ]
+    ],
+    "prop:table": [
+      "Lean",
+      "A finite union bound on all primitive linear forms and moduli. The table entries are chosen with replacement.",
+      [
+        "Bezout.card_tests",
+        "Bezout.sampling",
+        "Bezout.Setting.abundance",
+        "Bezout.Setting.universal",
+        "Bezout.Setting.failure",
+        "Bezout.Setting.exists_table"
+      ]
+    ],
+    "prop:finish": [
+      "Lean",
+      "One table for both ranges of the ratio. All positive pivots are allowed and the zero input is treated separately.",
+      [
+        "Bezout.primitive",
+        "Bezout.reduces",
+        "Bezout.finish",
+        "Bezout.completed",
+        "Bezout.works",
+        "Bezout.on_zero",
+        "Bezout.parallel_bezout"
+      ]
+    ],
+    "lem:retrieve": [
+      "Lean",
+      "All coordinates use the same winning index, including ties. The stage count is relative to arbitrary starting depth.",
+      [
+        "TC.Word.le",
+        "TC.Word.sum",
+        "Bezout.first_iff",
+        "Bezout.winning",
+        "Bezout.retrieve"
+      ]
+    ],
+    "lem:round": [
+      "Lean",
+      "The shared prime-factor identity gives the cancellation factor. Products, quotients, residues, scoring and selection fit in 915 stages.",
+      [
+        "Packed.Pool.gcd_prod",
+        "TC.Word.product",
+        "TC.Word.residue",
+        "TC.Word.div",
+        "TC.Word.mod",
+        "Bezout.extract",
+        "Bezout.coefficient",
+        "Bezout.trial",
+        "Bezout.advance_visible"
+      ]
+    ],
+    "prop:circuit": [
+      "Lean",
+      "Actual binary rows, both table layouts and ordered output, with a fixed number of levels per iteration. A separate bound rules out truncation of any output word.",
+      [
+        "TC.batch",
+        "Bezout.available_base",
+        "Bezout.available_report",
+        "Bezout.store",
+        "Bezout.steps",
+        "Bezout.produce",
+        "Bezout.field_bound",
+        "Bezout.unpack",
+        "Bezout.arrange",
+        "Bezout.variable_table",
+        "Bezout.fixed_table"
+      ]
+    ]
   }
 }

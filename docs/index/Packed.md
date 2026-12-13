@@ -335,7 +335,7 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 - [`ShortGCD.Packed.Pool.squarefree`](../../ShortGCD/Packed/Logarithm.lean#L23)
 - [`ShortGCD.Packed.Pool.dvd`](../../ShortGCD/Packed/Logarithm.lean#L30)
-- [`ShortGCD.Packed.Pool.gcd_prod`](../../ShortGCD/Packed/Logarithm.lean#L33)
+- [`ShortGCD.Packed.Pool.gcd_prod`](../../ShortGCD/Packed/Logarithm.lean#L33) ✓
 - [`ShortGCD.Packed.Pool.log_gcd`](../../ShortGCD/Packed/Logarithm.lean#L46)
 - [`ShortGCD.Packed.Pool.log_bound`](../../ShortGCD/Packed/Logarithm.lean#L51)
 - [`ShortGCD.Packed.Pool.code_mod`](../../ShortGCD/Packed/Logarithm.lean#L68)

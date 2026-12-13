@@ -4,7 +4,7 @@
 
 [Main Conjecture paper](paper/seeded-gcd.pdf) · [Packed divisors](paper/packed-divisors.pdf) · [Circuit transfer](paper/parallel-arithmetic.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
 
-This repository contains 17 research manuscripts, a shared Lean 4 library
+This repository contains 18 research manuscripts, a shared Lean 4 library
 and reproducible computations. The papers are drafts for independent review.
 [Coverage](docs/COVERAGE.md) distinguishes results proved in Lean,
 arguments completed in the text and results that have a written proof only.
@@ -119,6 +119,17 @@ in $k$, the input length and the bit bound. Thus constant-length
 integer programs with polynomial bit bounds characterize
 [nonuniform $\mathrm{TC}^0$](ShortGCD/TC/Families.lean).
 
+**Many integers and signed certificates.** The
+[parallel Bézout paper](paper/parallel-bezout.pdf) gives a
+nonuniform threshold circuit for any number $m$ of $n$-bit integers.
+It computes their gcd and Bézout coefficients of magnitude at most
+$1+m2^n$, with polynomial size and depth $O(n\log\log n/(\log n)^2)$
+independent of $m$. A [random table](ShortGCD/Bezout/Circuit.lean)
+works on all inputs of these dimensions at once with probability at
+least $1-2^{-s}$, using polynomially many random bits in $n,m,s$.
+Every failure is detected. The proof includes the
+[fixed circuit and integer program](ShortGCD/Bezout/Main.lean).
+
 **A matching bound for multiplier steps.** In a related model the state
 is just two numbers. A step chooses a positive multiplier $A$ from a
 fixed list and replaces $(x,y)$ by
@@ -146,6 +157,7 @@ to check a single development.
 | [Shorter remainder derivations by extracting small prime factors](paper/packed-divisors.pdf) · [TeX](paper/packed-divisors.tex) | The shorter unrestricted upper bound, large hit sets and arbitrary input weights. |
 | [Euclidean steps with multipliers and cancellation](paper/multiplier-steps.pdf) · [TeX](paper/multiplier-steps.tex) | Matching step and hit bounds when the state is a pair and the multiplier comes from a fixed list. |
 | [Threshold circuits, integer division and short remainder derivations](paper/parallel-arithmetic.pdf) · [TeX](paper/parallel-arithmetic.tex) | A two-way simulation with integer programs and a conditional circuit depth lower bound. |
+| [Parallel Bézout coefficients for many integers](paper/parallel-bezout.pdf) · [TeX](paper/parallel-bezout.tex) | A reusable table, signed certificates and threshold depth independent of arity. |
 | [Sublogarithmic gcd with a fixed number of registers](paper/fixed-register-gcd.pdf) · [TeX](paper/fixed-register-gcd.tex) | One nondeterministic program under minimum convergent cost, including an all-branches-terminate variant. |
 | [The exact cost of certifying a greatest common divisor](paper/remainder-certificates.pdf) · [TeX](paper/remainder-certificates.tex) | Pointwise classification, equality with decision costs and exact register effects. |
 | [A deterministic remainder algorithm for Fibonacci and Lucas pairs](paper/lucas-gcd.pdf) · [TeX](paper/lucas-gcd.tex) | Logarithmic time in the index and sharp generation thresholds on Fibonacci pairs. |

@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **6,185** explicit theorem and lemma declarations across **618** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **6,321** explicit theorem and lemma declarations across **641** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1186 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1323 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -57,6 +57,18 @@ Verify 82 selected statements with `./scripts/check.sh multiplier-steps --only l
 - [`ShortGCD.TC.Word.product`](../ShortGCD/TC/Iterated.lean#L93)
 
 Verify 265 selected statements with `./scripts/check.sh parallel-arithmetic --only lean`.
+
+### [Parallel Bézout coefficients for many integers](../paper/parallel-bezout.tex)
+
+- [`ShortGCD.Bezout.parallel_gcd`](../ShortGCD/Bezout/Main.lean#L55)
+- [`ShortGCD.Bezout.randomized`](../ShortGCD/Bezout/Circuit.lean#L79)
+- [`ShortGCD.Bezout.straight_line`](../ShortGCD/Bezout/Main.lean#L63)
+- [`ShortGCD.Bezout.parallel_bezout`](../ShortGCD/Bezout/Evidence.lean#L80)
+- [`ShortGCD.Bezout.sound`](../ShortGCD/Bezout/Report.lean#L74)
+- [`ShortGCD.Bezout.hit_density`](../ShortGCD/Bezout/Translations.lean#L106)
+- [`ShortGCD.Bezout.advance_visible`](../ShortGCD/Bezout/Offers.lean#L43)
+
+Verify 150 selected statements with `./scripts/check.sh parallel-bezout --only lean`.
 
 ### [Sublogarithmic gcd with a fixed number of registers](../paper/fixed-register-gcd.tex)
 
@@ -217,6 +229,7 @@ Verify 83 selected statements with `./scripts/check.sh foundations --only lean`.
 Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDENCIES.md) for the direct imports of each module.
 
 - [Acceleration](index/Acceleration.md) contains 799 entries.
+- [Bezout](index/Bezout.md) contains 136 entries.
 - [Choice](index/Choice.md) contains 101 entries.
 - [Core](index/Core.md) contains 1,233 entries.
 - [Counting](index/Counting.md) contains 196 entries.

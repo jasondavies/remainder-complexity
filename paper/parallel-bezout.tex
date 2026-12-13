@@ -1,0 +1,696 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Parallel Bézout coefficients for many integers},
+  pdfsubject={A parallel algorithm using one table of random linear combinations}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Parallel Bézout coefficients}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\bits}{\ell}
+\newcommand{\tbits}{\lambda}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\cut}{\operatorname{cut}}
+\newcommand{\g}{\operatorname{gcd}}
+\newcommand{\form}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}{\mathbf 1}
+\emergencystretch=2em
+\title{\bfseries Parallel Bézout coefficients for many integers}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given any number $m$ of nonnegative $n$-bit integers, we compute
+their gcd and signed Bézout coefficients by nonuniform threshold
+circuits of polynomial size in $n,m$ and depth
+$O(n\log\log n/(\log n)^2)$. The depth bound is independent of $m$.
+The coefficients have magnitude at most $1+m2^n$.
+
+We give a version with random bits as additional inputs. A single
+table of random linear combinations is reused in every round.
+Except with probability at most $2^{-s}$ it works simultaneously on all
+inputs of the given dimensions. Every failure is detected. A fixed
+choice of the table also gives a straight-line program of the same
+asymptotic length on a packed integer input, using polynomially many
+bits per word. The proofs in Lean include the probability estimate,
+the signed identity, the binary circuits and the program bound.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:check} gives the audit and verification commands.
+
+\section{Results}\label{sec:results}
+
+Let $n\ge1$, $m\ge0$, and $x=(x_1,\ldots,x_m)$ with $0\le x_i<2^n$.
+We allow leading zeros. Write $g=\g(x_1,\ldots,x_m)$, with value
+zero for an empty or all-zero list. We seek $g$ and integers $c_i$
+such that
+\begin{equation}\label{eq:answer}
+          \sum_{i=1}^m x_i c_i=g,\qquad \abs{c_i}\le 1+m2^n.
+\end{equation}
+All logarithms are binary. Set $\bits(0)=1$ and
+$\bits(u)=1+\fl{\log u}$ for $u\ge1$. We use the depth scale
+\[
+              F(n)=\frac{n\bits(\bits(n))}{\bits(n)^2}.
+\]
+
+\begin{theorem}[Parallel extended gcd]\label{thm:gcd}
+For every $n,m$ there is an unweighted threshold circuit of
+polynomial size in $n+m$ and depth at most $60\,743\,680 F(n)$ that
+computes~\eqref{eq:answer} on all inputs. It takes the $mn$ input
+bits in order and returns the gcd and both the positive and the
+negative part of each coefficient.
+\end{theorem}
+
+One level replaces a row of bits by another of the same width.
+Each gate tests whether a quota of its votes are true. Votes
+are bits from the preceding row or their complements. They may
+repeat. The width bounds the number of votes per gate, and constants
+are allowed. The input row has zeros in the unused high positions.
+All circuits in this paper are nonuniform. We give explicit, large
+polynomials for width in Section~\ref{sec:network}. Our purpose is
+to separate the dependence of depth on precision and arity.
+
+The central device is a table with $m$ columns whose entries have
+\begin{equation}\label{eq:precision}
+            b=n+\bits(m)+1\quad\text{bits,}\qquad L=2^b .
+\end{equation}
+The table is read repeatedly and never modified.
+
+\begin{theorem}[Simultaneous success]\label{thm:random}
+For $s\ge1$ there is a circuit of the same depth bound and polynomial
+size in $n+m+s$, taking an additional $Kmb$ independent fair bits
+where
+\[
+                         K\le16n\bigl(n(m+1)+s\bigr).
+\]
+For every setting of the bits and every input it returns an integer
+$0\le w<2^n$, coefficients of the size in~\eqref{eq:answer} with
+$\sum_i x_ic_i=w$, and a bit that equals one precisely if $w=g$.
+With probability at least $1-2^{-s}$ over the bits, this bit is one
+for \emph{every} input. The bits specify the table, which has $K$ rows.
+\end{theorem}
+
+The probability statement allows the input to be chosen after
+the table is seen. In particular, fixing one successful table
+with $s=1$ suffices for Theorem~\ref{thm:gcd}. The existence proof
+does not bound the time to find such a table deterministically.
+
+\begin{corollary}[Straight-line programs]\label{cor:program}
+There is a nonuniform straight-line program computing the answers
+of Theorem~\ref{thm:gcd} in at most $547\,799\,040 F(n)$ integer
+operations. The four operations are addition, nonnegative subtraction,
+multiplication and floor division by a positive integer. All
+constants and intermediate values have polynomial bit length in
+$n+m$. Input and output are each a single integer in the binary
+layout of Section~\ref{sec:network}.
+\end{corollary}
+
+\paragraph{Related work.}
+Cooperman, Feisel, von zur Gathen and Havas~\cite{cfgh} reduce
+many inputs to a pair by random linear combinations.
+Von zur Gathen and Shparlinski~\cite{gs} analyze the probability of
+preserving the gcd using small coefficients. Sedjelmaci~\cite{sed}
+gives CRCW PRAM algorithms for many integers, with a time bound
+independent of the arity over a specified range, and discusses
+extended gcd in Section~6.1. We use random combinations directly
+at every value of a changing modulus. We will not need the gcd
+of two random combinations to equal the answer.
+
+Sorenson~\cite[Sections 2--4]{sorenson} uses smooth factors of random
+residues for two integers. His Section~3.2.1 already gives the
+iteration count $O(n\log\log n/(\log n)^2)$ with high probability for
+a suitable polynomial choice of the smoothness bound. The running time
+in his EREW PRAM model includes the cost of the iterations. Here one
+iteration has constant threshold depth. We give no PRAM time bound.
+
+Our arithmetic uses the squarefree product from
+\cite{packed} and the cancellation operation of~\cite{mult}.
+We prove the needed estimates below. The new argument lifts a set
+of favorable residues to a large set of coefficient vectors for
+every primitive linear form, even when no coordinate is a unit.
+We maintain a bounded representation modulo one fixed input
+throughout. No coprimality test is needed in a round. For the gate
+count and Corollary~\ref{cor:program} we use the finite simulation
+lemmas of~\cite{circuit}.
+
+\section{One round and its certificate}\label{sec:round}
+
+Use the first positive input $a=x_i$ as the pivot. When there
+is none, return zero for the value and all coefficients, with
+success bit one. Until we discuss implementation, suppose $a>0$.
+Write $\form{x}{u}=\sum_jx_ju_j$. A state $(w,u)$ satisfies
+\begin{equation}\label{eq:invariant}
+   0<w\le a,\quad g\mid w,\quad 0\le u_j<a,\qquad
+                      \form{x}{u}\equiv w\pmod a .
+\end{equation}
+Start at $(a,0)$. Fix a positive squarefree product $T$ whose
+prime factors are known. A row $r$ of the table gives two
+candidates, one for $C=1$ and one for $C=T$. Compute
+\begin{align}
+   U&=\form{x}{r},&
+   h&=\fl{CU/w},&
+   f&=\g(C,h),&
+   q&=C/f, \label{eq:prepare}\\
+   J&=\fl{qU/w},&
+   z&=qU\rem w,&
+   v_j&=(qr_j-Ju_j)\rem a.&&\label{eq:change}
+\end{align}
+The last remainder is the representative in $[0,a)$. It can
+be computed with natural operands as
+$(qr_j+a-(Ju_j\rem a))\rem a$.
+
+Keep the smallest positive value among $w$ and all the $z$,
+together with its coefficient vector. To break ties, put the
+unchanged state first, followed by the rows in table order with
+$C=1$ before $C=T$ in each row. The procedure uses the same two
+multipliers and the same table at every round.
+
+\begin{lemma}[Cancellation]\label{lem:cut}
+Write $\cut(C,w,U)=z$ as in~\eqref{eq:prepare}--\eqref{eq:change}.
+For $C,w>0$,
+\[
+       fz=CU\rem w,\qquad
+       \cut(C,w,U)=\cut(C,w,U\rem w).
+\]
+For $G>0$, $\cut(C,Gw,GU)=G\cut(C,w,U)$.
+\end{lemma}
+\begin{proof}
+In $CU=hw+R$, the factor $f$ divides the first two terms, hence
+also $R$. Divide by $f$ and use $0\le R/f<w$. Subtracting a
+multiple of $w$ from $U$ changes $h$ by a multiple of $C$, leaving
+$f$ and $z$ unchanged. Scaling both $w$ and $U$ leaves $h$ and $q$
+unchanged and scales the remainder.
+\end{proof}
+
+\begin{lemma}[Certificate]\label{lem:certificate}
+Every retained state satisfies~\eqref{eq:invariant}. At any time
+we can output coefficients of the size in~\eqref{eq:answer}
+representing $w$. Testing $x_j\rem w=0$ for every $j$ certifies
+$w=g$ exactly.
+\end{lemma}
+\begin{proof}
+For an update, $z=qU-Jw$ is divisible by $g$ and is below $w$.
+The new vector gives $\form{x}{v}\equiv qU-Jw\pmod a$.
+Only positive updates are accepted. Define
+\begin{equation}\label{eq:correction}
+      e=\frac{a+\form{x}{u}-w}{a},\qquad
+      c_j=u_j+\ind_{j=i}(1-e).
+\end{equation}
+The invariant makes $e$ a nonnegative integer. Expanding
+$\sum_jx_jc_j$ gives $w$. Also $e\le1+m2^n$ since $u_j<a$.
+At the pivot $-e\le c_i\le a$, and elsewhere $c_j=u_j$.
+Finally the test gives $w\mid g$, so together with $g\mid w$
+it is equivalent to equality.
+\end{proof}
+
+\paragraph{Example.}
+For $x=(77,110,154,70)$ no pair is coprime. Take $T=30$ and
+$r=(0,1,0,1)$. At the initial state $w=77$ we have $U=180$.
+The ordinary candidate is 26. For the second candidate
+$30U=70\cdot77+10$, so $f=10$, $q=3$, $J=7$ and $z=1$.
+Formula~\eqref{eq:correction} now gives
+\[
+                    -7\cdot77+3\cdot110+3\cdot70=1 .
+\]
+
+\section{Choosing one modulus}\label{sec:param}
+
+For $T,d\ge1$ define
+\[
+                  E(T,d)=\{0\le i<T:\g(T,i)\ge 2^d\}.
+\]
+The count below trades the size of the factor we remove against
+the number of table entries required to find it.
+
+\begin{lemma}[Parameters]\label{lem:param}
+For each $n\ge1$ there is a product $T\le2^n$ of at most $2n$
+distinct primes at most $2n$, and there are positive integers
+$d,D,H$ with
+\begin{equation}\label{eq:pool}
+   d\le n,\qquad D\le2n,\qquad 2T\le 2^H,\qquad
+                     T\le D\abs{E(T,d)} .
+\end{equation}
+With $R=\fl{n/d}+1+H$, they satisfy $R+1\le20\,480 F(n)$.
+\end{lemma}
+\begin{proof}
+Set $k=\fl{(\log n)/8}$. For $k<8$ use $T=D=H=2$, $d=1$.
+Then $E=\{0\}$, $\bits(n)\le64$ and $R+1=n+4\le5n$.
+
+Otherwise put
+\[
+ P=2^{2k},\quad M=\fl{P/(16k)},\quad
+ j=\bits(k),\quad r=\fl{k/j},\quad
+ d=kr,\quad D=P^4,\quad H=P^2+1.
+\]
+Here $P^4\le n$, $16k\le2^k$ and $2^k\le M$. We give the
+details of the prime selection and density estimate of~\cite{packed}.
+There are at least $P/(4k)$ primes up to $P$. Indeed
+$2^P/(P+1)\le\binom P{P/2}\le P^{\pi(P)}$, where $\pi(P)$
+counts the primes. For the upper bound each $p$-power at most $P$
+contributes at most one to the valuation by counting multiples
+in the factorials. Take logarithms and use $\log(P+1)\le P/2$.
+This gives at least $4M$ primes. Take any $M$ of them at least
+$2M$, and write $T$ for their product. We have
+$T\le P^M\le 2^{P^2}$, and $d\le k^2\le P$.
+
+For each choice of $r$ of these primes, let $A$ be their product.
+There are exactly $\varphi(T/A)$ indices in $[0,T)$ with gcd
+equal to $A$, all in $E(T,d)$ since $A\ge2^{kr}$. Among the
+residues modulo $T/A$ at most half are excluded from the units,
+by summing $1/p$ over the remaining primes. Thus each choice
+contributes at least $T/(2P^r)$ indices, disjointly.
+Now $2r\le M$ and $P\le32kM$, so
+\[
+ \frac{2P^r}{\binom Mr}
+     \le 2\left(\frac{2Pr}{M}\right)^r
+     \le 2(64kr)^r
+     \le 2^{1+(6+2j)r}\le P^4 .
+\]
+The first inequality uses $r!\le r^r$. The last uses $jr\le k$
+and $j\ge2$. This proves the density assertion.
+
+Finally
+$(R+1)d\le n+(P^2+3)d\le6n$. Since $k\ge j$, we have
+$r\ge k/(2j)$ and hence $k^2\le2dj$. Thus
+$\bits(n)^2\le (16k)^2\le512d\bits(\bits(n))$. These inequalities
+give the stated bound on $R$.
+\end{proof}
+
+\section{A table for all inputs and all rounds}\label{sec:table}
+
+To analyze the progress of the algorithm, remove $g$ from the
+input vector and the retained value. Write $y=x/g$ and $B=w/g$
+when $g>0$. Lemma~\ref{lem:cut} reduces the analysis of one
+candidate to $\cut(C,B,\form{y}{r}\rem B)$. The algorithm itself
+never uses $y$ or $B$.
+
+\begin{lemma}[Favorable residues]\label{lem:targets}
+For $B\ge2$ choose $(C,e)=(T,d)$ if $B\ge2T$, and $(1,1)$
+otherwise. The set
+\[
+ S_B=\{0\le v<B:0<\cut(C,B,v),\quad 2^e\cut(C,B,v)\le B\}
+\]
+has size at least $B/(4D)$.
+\end{lemma}
+\begin{proof}
+For $B<2T$ the integers from 1 to $\fl{B/2}$ suffice.
+For $B\ge2T$, each $i\in E(T,d)$ supplies the interval of integers
+\[
+        \fl{Bi/T}<v\le \fl{Bi/T}+\fl{B/(2T)} .
+\]
+It lies in $[0,B)$ and $Bi<Tv\le Bi+B/2$. Thus the quotient
+is $i$ and the remainder positive. Cancellation removes a factor
+at least $2^d$ by Lemma~\ref{lem:cut}. The intervals are disjoint
+since their quotients differ. Each supplies at least $B/(4T)$
+points, so~\eqref{eq:pool} suffices.
+\end{proof}
+
+If each coefficient of $r$ were uniform modulo $B$, the linear
+form for a primitive vector would be uniform as well. Here the
+random bits must be drawn without knowing $B$. The next bound
+works for any target set, with one binary box for all $B$.
+
+\begin{lemma}[Translation]\label{lem:shift}
+Let $B>0$, $S\subseteq\{0,\ldots,B-1\}$ and $y\in\N^m$.
+Suppose $\form{y}{u}\equiv1\pmod B$ for some $u\in\N^m$.
+For $L\ge2mB$, $L>0$, a uniformly random $r$ in
+$\{0,\ldots,L-1\}^m$ satisfies
+\[
+          \Pr\{\form{y}{r}\rem B\in S\}\ \ge\ \frac{\abs S}{2B}.
+\]
+\end{lemma}
+\begin{proof}
+The case $m=0$ requires $B=1$ and is immediate. Take each row
+$r$ of the inner box $\{0,\ldots,L-B-1\}^m$ and each $v\in S$.
+Map the pair to $(r',h)$ by
+\[
+  h=(v-\form{y}{r})\rem B,\qquad r'_j=r_j+(hu_j\rem B).
+\]
+Then $r'$ belongs to the full box and
+$\form{y}{r'}\equiv v\pmod B$. Given $(r',h)$ we recover $v$
+by this congruence and $r$ by subtracting the shifts. Thus at
+least $(L-B)^m\abs S/B$ rows succeed. Use
+$(1-B/L)^m\ge1-mB/L\ge1/2$.
+\end{proof}
+
+\begin{proposition}[A reusable sample]\label{prop:table}
+Fix the parameters of Lemma~\ref{lem:param}, $L$ as
+in~\eqref{eq:precision}, and set
+\begin{equation}\label{eq:K}
+                       K=8D\bigl(n(m+1)+s\bigr).
+\end{equation}
+Choose $K$ independent uniform rows from the full box. With
+probability at least $1-2^{-s}$ the table has the following
+property for every $2\le B<2^n$ and every $y\in\{0,\ldots,2^n-1\}^m$
+representing one modulo $B$ as in Lemma~\ref{lem:shift}. Some
+row $r$ has $\form{y}{r}\rem B\in S_B$.
+\end{proposition}
+\begin{proof}
+For one such $(B,y)$ we have $2mB\le L$. Each row succeeds with
+probability at least $1/(8D)$ by Lemmas~\ref{lem:targets}
+and~\ref{lem:shift}. A block of $8D$ independent trials misses
+with probability at most $1/2$. Indeed, for $a=8D$ use
+$(1-1/a)^a\le(1+1/a)^{-a}\le1/2$.
+There are at most $2^{n(m+1)}$ pairs to cover, and each is missed
+with probability at most $2^{-n(m+1)-s}$. Sum these bounds.
+\end{proof}
+
+\begin{proposition}[Completion]\label{prop:finish}
+For every table having the property in Proposition~\ref{prop:table},
+the algorithm returns $w=g$ after $R$ rounds for every input
+and every choice of a positive pivot when there is one.
+\end{proposition}
+\begin{proof}
+Suppose $g>0$. Since $y=x/g$ has gcd one, Bézout's identity
+gives a representation of one modulo any $B$ by reducing the
+coefficients. This use is existential. For a direct argument,
+the least positive integer congruent to a nonnegative combination
+exists since $B$ is eligible. It divides each $y_j$, since the
+remainder upon division by that integer is also representable
+after reducing coefficients modulo $B$. It must therefore be one.
+
+If $B\ge2$, the table supplies a positive candidate with next
+ratio at most $B/2^e$ by scaling and reduction modulo $B$.
+Choosing the least positive candidate preserves this bound.
+The ratio never increases and cannot drop below one. While
+$B>2^H$ we have $e=d$. Starting below $2^n$, within
+$\fl{n/d}+1$ rounds the ratio is at most $2^H$.
+Thereafter at most $H$ halvings suffice, since $e\ge1$.
+Lemma~\ref{lem:certificate} finishes the argument. The all-zero
+case has already been handled.
+\end{proof}
+
+The proof uses no independence between rounds. A table that
+succeeds on every pair $(B,y)$ also succeeds on those generated
+by its own earlier decisions.
+
+\section{From rounds to binary circuits}\label{sec:network}
+
+We detail the depth calculation to account for the row selection,
+the coefficient vectors and the output convention. There is no gcd
+gate. A gcd in~\eqref{eq:prepare} has one operand $1$ or the
+known squarefree product $T$.
+
+\subsection{Stage bounds}
+
+We use the following finite rules from
+\cite[Lemmas 5.2--5.5]{circuit}. For a size parameter $A$ put
+\[
+   M_j=(A+32)^{2^j},\qquad W(A,j)=(M_j+1)^{3j+2}.
+\]
+At stage zero a scalar is a constant or a unary function of one
+input bit. An additional stage allows a sum of at most $M_j$
+unary functions of stage-$j$ scalars, each contribution between
+0 and $M_j$, with arbitrary unary decoding of the sum. All these
+functions are fixed on the whole input domain. We may retain
+earlier scalars. A word at stage $j$ is below $2^{M_j}$ and each
+bit is a scalar at that stage. Unary lookups on scalars cost no
+stages. A word need not itself be a scalar.
+
+For $d\ge1$, up to $A$ output words of up to $A$ bits each at
+stage $d$ can be read in a single new row using $3d+1$ levels
+of width $W(A,d)$. Each output bit is placed at a fixed position.
+Indeed a test of a decoded sum is an OR over acceptable sums.
+An exact sum is tested by two adjacent thresholds, counting a
+contribution $t$ by the votes $[t>l]$ for $0\le l<M_j$.
+This accounts for three levels per stage and one for the input
+tests. Expansion backwards from the requested bits of a single
+block fits the displayed width.
+
+Starting with words at stage $j$, the additional stage counts are
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Operation & Stages\\
+\midrule
+Residue modulo a fixed prime $p\le M_j$, as a scalar & 1\\
+Mask a word by a bit & 2\\
+Sum of at most $M_j$ words & 10\\
+Select between two words given a bit & 12\\
+Product of two words & 13\\
+Product of at most $M_j$ words & 25\\
+Comparison & 30\\
+Truncated subtraction & 42\\
+Floor quotient & 116\\
+Remainder & 171\\
+\bottomrule
+\end{tabular}
+\end{center}
+For the first rule, sum bit contributions reduced modulo $p$ and
+reduce the sum. The two-input lookup used for a mask combines
+$u,v<M_j$ as $u+M_jv$ in two stages. Selection sums two masked
+words. For the other arithmetic see the carry, residue and
+reciprocal constructions in~\cite[Section 5]{circuit}. Quotient
+and remainder are totalized at divisor zero to zero and the
+dividend respectively.
+
+\begin{lemma}[Retrieval]\label{lem:retrieve}
+Suppose a nonempty ordered list of at most $M_j$ candidates
+comes with scores and data words at stage $j$. The data of the
+first candidate of minimum score are available at stage $j+43$.
+\end{lemma}
+\begin{proof}
+Compare every pair at cost 30. For each candidate, count the
+competitors with lower score or equal score and earlier index.
+For an earlier competitor test weak inequality, and for a later
+one complement the reverse weak inequality. One sum and a unary
+zero test give the indicator of being selected. Exactly one
+indicator is set. Mask each data word by the corresponding bit
+and sum over candidates, costing 12 more stages. The same
+indicator works for every coordinate.
+\end{proof}
+
+\begin{lemma}[One round]\label{lem:round}
+With $m$, $2K+1$ and $2n$ at most $M_j$, a full round on
+stage-$j$ words for $a,x,w,u$ and the table takes at most
+915 additional stages. The same bound holds for a fixed table.
+\end{lemma}
+\begin{proof}
+The form $U$ costs $13+10=23$. Starting with $U$ and $w$,
+forming $h$ takes another $13+116=129$ stages. If $C=T$,
+\[
+                  f=\prod_{p\mid T,\ p\ {\rm prime}}
+                         \begin{cases}
+                           p & \text{if } h\rem p=0,\\
+                           1 & \text{otherwise}.
+                         \end{cases}
+\]
+This costs one stage for the residues followed by 25 for the
+product. The constant $T\le2^n$ fits, and the list of primes
+and each prime are bounded by $2n$. Division to get $q$ takes 116.
+Thus, relative to the start, $q$ is ready at stage 294, $qU$
+at 307, $z$ at 478 and $J$ at 423. The $C=1$ case fits trivially.
+
+The terms $Ju_j$ are ready at 436, their remainders at 607,
+and $a-(Ju_j\rem a)$ at 649. Add $qr_j$ by stage 659 and take
+the final remainder by stage 830. For each candidate use its
+value as its score if positive and $a+1$ otherwise. The latter
+value is larger than the score of the unchanged state for $a>0$.
+Comparison with one and selection cost 42. Lemma~\ref{lem:retrieve}
+adds 43, giving the stated total.
+\end{proof}
+
+\subsection{Iteration with bounded width}
+
+Set
+\begin{align}
+  A&=b+2n+(2K+1)+2(m+1)+Km, \label{eq:budget}\\
+  W_*&=W(A,988),\qquad h_*=2965(R+1)+1. \label{eq:circuit}
+\end{align}
+Use little-endian order both between consecutive words and inside
+each word. With a variable table the input consists of the $m$
+numbers, followed by the table in row order, all words padded to
+$b$ bits. Thus the data include $m(b-n)$ fixed zeros. With a
+fixed table use $n$ bits per input number. The output in both
+versions is
+\begin{equation}\label{eq:layout}
+              w,\ c_1^+,\ldots,c_m^+,\ \text{success bit},\
+                 c_1^-,\ldots,c_m^- ,
+\end{equation}
+each in $b$ bits, with $c^+=\max(c,0)$ and $c^-=\max(-c,0)$.
+The coefficient bound fits since $1+m2^n<2^b$.
+
+\begin{proposition}[Finite circuit]\label{prop:circuit}
+For any table length $K$ there is a single circuit of
+width $W_*$ and depth $h_*$ implementing $R$ rounds with
+the table as input and producing~\eqref{eq:layout}. For any
+fixed table there is such a circuit on the data alone.
+\end{proposition}
+\begin{proof}
+Include a dummy zero coordinate before the inputs. Give each
+coordinate a score of zero if positive, one otherwise. Comparison
+and retrieval supply the first positive value $a$ in 73 stages.
+If all are zero, the selected index is the dummy. In this case
+put $a=w=0$ and $u=0$. The totalized operations make every
+candidate value zero, so the unchanged state wins and the
+zero vector is preserved. No real coordinate receives the
+correction, and the test $x_j\rem0=0$ succeeds at all coordinates.
+
+At the start of a block the input and table are available, as
+is the retained state from any preceding block. Constants may
+supply any fixed table. Choose the pivot anew as above.
+In the first block the starting state uses this pivot and the
+zero vector. Lemma~\ref{lem:round} produces the next state within
+$73+915=988$ stages. At most $m+Km+1+m\le A$ words cross a
+boundary, consisting of $x$, the table, $w$ and $u$. Each fits
+in $b\le A$ bits. The block rule therefore uses
+$3\cdot988+1=2965$ levels. Repeating it costs $2965R$ levels,
+with the same width bound at every boundary.
+
+In the last block, form the pivot and its selection indicators
+within 73 stages. The linear form in~\eqref{eq:correction} costs
+23 from the start. The correction $e$ then fits by
+$73+10+42+116=241$. For coordinate $j$ let $\eta_j$ be its
+selection indicator. The words $u_j+\eta_j$ and $\eta_je$ are
+ready by stage 254. Their truncated differences in both orders
+give the two halves of $c_j$ by stage 296. In parallel the tests
+$x_j\rem w=0$ and their conjunction cost at most $171+30+1=202$
+stages. Thus one more block suffices. One routing level places
+the fields in output order and zeros all higher bits.
+Both layouts fit since $W_*\ge A^2$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:gcd} and~\ref{thm:random}]
+Use the parameters of Lemma~\ref{lem:param} and~\eqref{eq:K}.
+The number of random bits has the stated bound and all tables
+are equally likely. Lemma~\ref{lem:certificate} gives the
+unconditional guarantee. Propositions~\ref{prop:table}
+and~\ref{prop:finish} give simultaneous success.
+Proposition~\ref{prop:circuit} applies in both versions, taking
+$s=1$ and a successful table for the fixed version.
+Since $\bits(m)\le m+1$, the displayed width is polynomial in
+$n+m+s$ with fixed degree. Each gate has at most that many
+votes. Finally $h_*\le2966(R+1)\le60\,743\,680 F(n)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:program}]
+Apply the straight-line simulation~\cite[Theorem 1.3]{circuit}
+to the circuit for a fixed successful table. With the inputs
+packed as above, high padding zeros do not change their integer
+value. The program uses $9(h_*+6)$ operations and at most
+$4(h_*+6)$ constants. Every intermediate integer and constant
+is bounded by $2^{(W_*+3)^{640}}$. The claimed length follows
+from $9(h_*+6)\le26\,748(R+1)$.
+\end{proof}
+
+The arithmetic program in the corollary has nonuniform constants.
+The statement specifies both the operations and the binary
+packing. Neither theorem counts steps in a derivation that
+starts with the individual inputs and only appends remainders.
+
+\section{Verification}\label{sec:check}
+
+The proofs are in \texttt{ShortGCD/Bezout/}. The following names
+are relative to \texttt{ShortGCD.Bezout}.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Declaration\\
+\midrule
+Table parameters and density & \texttt{configure}, \texttt{targets\_large}\\
+Translation and sampling & \texttt{hit\_density}, \texttt{Setting.failure}\\
+Completion from any valid state & \texttt{completed}\\
+All inputs and positive pivots & \texttt{parallel\_bezout}\\
+Report and verification bit & \texttt{sound}, \texttt{success}\\
+Stage counts & \texttt{advance\_visible}, \texttt{available\_report}\\
+Wiring and output layout & \texttt{produce}, \texttt{read\_field}\\
+Circuits with table inputs & \texttt{variable\_table}, \texttt{randomized}\\
+Nonuniform circuits & \texttt{deterministic}, \texttt{parallel\_gcd}\\
+Integer programs & \texttt{straight\_line}\\
+\bottomrule
+\end{tabular}
+\end{center}
+The formal proof counts tables in finite sets. In particular
+\texttt{randomized} bounds the number failing at \emph{some}
+input, multiplied by $2^s$, by the total number of tables.
+The uniform distribution comes from splitting the bit string
+into independent words. The finite circuit construction uses
+the shared \texttt{ShortGCD.TC} and \texttt{ShortGCD.Parallel}
+libraries. The displayed asymptotic estimates follow from the
+finite bounds. They do not address uniform circuit generation.
+
+From the repository root run
+\begin{verbatim}
+./scripts/check.sh parallel-bezout
+./scripts/replay.sh parallel-bezout
+\end{verbatim}
+The first command also runs \texttt{scripts/check\_parallel\_bezout.py}.
+It checks the first large parameter choice symbolically,
+enumerates scalar windows, and computes exact finite distributions
+of the linear forms by convolution. For three small instances it
+checks the sum of all individual failure probabilities. Further
+tests compare the signed outputs and status bit with direct gcd
+calculations, including the example of Section~\ref{sec:round},
+empty inputs and tables deliberately chosen to be unhelpful.
+The script exercises the arithmetic and bit layout on small
+instances. It does not build the very large gate arrays.
+
+\begin{thebibliography}{9}
+
+\bibitem{cfgh}
+G. Cooperman, S. Feisel, J. von zur Gathen and G. Havas.
+\emph{GCD of many integers} (extended abstract).
+COCOON 1999, Lecture Notes in Computer Science \textbf{1627},
+310--317.
+\href{https://www.ccs.neu.edu/home/gene/papers/cocoon99.pdf}{Author copy}.
+
+\bibitem{gs}
+J. von zur Gathen and I.~E. Shparlinski.
+\emph{GCD of random linear combinations}.
+Algorithmica \textbf{46} (2006), 137--148.
+\href{https://cosec.bit.uni-bonn.de/fileadmin/user_upload/publications/pubs/gatshp06.pdf}{Author copy}.
+
+\bibitem{sed}
+S.~M. Sedjelmaci.
+\emph{Two fast parallel GCD algorithms of many integers}.
+ISSAC 2017.
+\href{https://doi.org/10.1145/3087604.3087610}{Published article}.
+\href{https://lipn.univ-paris13.fr/~sedjelmaci/Sed17.pdf}{Author copy}.
+
+\bibitem{sorenson}
+J.~P. Sorenson.
+\emph{A randomized sublinear time parallel GCD algorithm for the
+EREW PRAM}. \href{https://arxiv.org/pdf/0907.0718}{arXiv:0907.0718}.
+
+\bibitem{packed}
+The \texttt{remainder-complexity} project.
+\emph{Shorter remainder derivations by extracting small prime factors}.
+Companion research draft, \texttt{paper/packed-divisors.tex}.
+
+\bibitem{mult}
+The \texttt{remainder-complexity} project.
+\emph{Euclidean steps with multipliers and cancellation}.
+Companion research draft, \texttt{paper/multiplier-steps.tex}.
+
+\bibitem{circuit}
+The \texttt{remainder-complexity} project.
+\emph{Threshold circuits, integer division and short remainder derivations}.
+Companion research draft, \texttt{paper/parallel-arithmetic.tex}.
+
+\end{thebibliography}
+\end{document}

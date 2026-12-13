@@ -89,11 +89,16 @@ model is faithfully represented by a Lean type.
   the proposed unrestricted per-graph power saving. The last-operation
   claim for shifted primes is formal. The size estimate for that family
   is a separate written use of [prime distribution results](SOURCES.md#arithmetic-and-storage).
-* **[Relative slopes](../paper/lower-bounds.pdf).** The finite exceptional
-  count and the uniform per-denominator consequence are formal. The
-  three-recent-values result and the width argument with cumulative
-  losses are written. A restriction to recent values is stronger than
-  a restriction on the number of live registers.
+* **[Relative slopes](../paper/lower-bounds.pdf).** The formal proofs
+  include the finite exceptional count and uniform per-denominator
+  consequence, the adaptive moment estimate, backward substitution and
+  the width bound with cumulative losses. The last two theorems in
+  [the recent-values development](../ShortGCD/Recent) use integer
+  remainders and give logarithmic cost for descent to the gcd outside
+  a power-saving exceptional set. This requires strict descent and the
+  three most recent values. Three unrestricted registers can retain
+  older values. The Lean parameter `w` counts slots other than the
+  divisor. Its logarithms in this development are natural.
 * **[Six moves](../paper/six-moves.pdf).** The interval restriction,
   move costs, strict positivity, arbitrary target sets of the indicated
   size and conditioning on coprimality are part of the statements.

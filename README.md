@@ -108,7 +108,7 @@ to check a single development.
 | [Recursion is stronger than iteration over remainders](paper/recursion-over-remainders.pdf) · [TeX](paper/recursion-over-remainders.tex) | Separation already for binary input, with an exact space bound for the example. |
 | [Searching for a mark with one register](paper/marked-trees.pdf) · [TeX](paper/marked-trees.tex) | One-register nondeterminism and the precise languages of deterministically searchable addresses. |
 | [An exact register hierarchy for generating a gcd](paper/register-hierarchy.pdf) · [TeX](paper/register-hierarchy.tex) | Simultaneous exact minima on either side of each register threshold. |
-| [Counting short remainder derivations by relative slopes](paper/lower-bounds.pdf) · [TeX](paper/lower-bounds.tex) | An unrestricted almost-all lower bound for each large first input and a stronger recency result. |
+| [Counting short remainder derivations by relative slopes](paper/lower-bounds.pdf) · [TeX](paper/lower-bounds.tex) | A lower bound on each large grid, an adaptive moment estimate and a logarithmic bound for descent using the three latest values. |
 | [Double-logarithmic depth for gcd and finite tables](paper/closure-and-lookup.pdf) · [TeX](paper/closure-and-lookup.tex) | Matching orders of growth for parallel closure and the arithmetic depth of one gcd table. |
 | [A square-root logarithmic lower bound for six remainder moves](paper/six-moves.pdf) · [TeX](paper/six-moves.tex) | A lower bound for two fixed inputs and one changing modulus. |
 | [Counting remainder programs by histories and divisor ranks](paper/quotient-chains.pdf) · [TeX](paper/quotient-chains.tex) | A joint count at arbitrary cuts and graphs on which every short description is expensive. |

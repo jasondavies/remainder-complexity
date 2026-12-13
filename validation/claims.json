@@ -249,9 +249,13 @@
       ]
     ],
     "thm:recent": [
-      "Written",
-      "Decreasing sequences using two of the three most recent values.",
-      []
+      "Lean",
+      "Strict descent by integer remainders of the three latest values, including a power saving for the exceptional gcd inputs.",
+      [
+        "Recent.Triple.simulate",
+        "Recent.recent",
+        "Recent.recent_gcd"
+      ]
     ],
     "lem:grid": [
       "Lean",
@@ -281,19 +285,32 @@
       ]
     ],
     "thm:slots": [
-      "Written",
-      "Simultaneous bound at fixed width with cumulative losses.",
-      []
+      "Lean",
+      "All widths and all excess bounds on a common good set at fixed width and exponent. Natural logarithms in Lean.",
+      [
+        "Recent.sparse_count",
+        "Recent.Forward.bound",
+        "Recent.Tuning.absorb",
+        "Recent.slots"
+      ]
     ],
     "lem:moment": [
-      "Written",
-      "Weighted count on a fixed sequence of operands.",
-      []
+      "Lean",
+      "Adaptive signed affine calls, arbitrary early stops and the cutoff call, with an explicit constant.",
+      [
+        "Recent.quotient_card",
+        "Recent.moment",
+        "Recent.Machine.adaptive"
+      ]
     ],
     "lem:backward": [
-      "Written",
-      "Backward substitution before the crossing.",
-      []
+      "Lean",
+      "Substitution and a length-bounded augmented computation before crossing, followed by the simultaneous bound.",
+      [
+        "Recent.Decomp.extend",
+        "Recent.Trace.back",
+        "Recent.Trace.backward"
+      ]
     ]
   },
   "packed-divisors": {

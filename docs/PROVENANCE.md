@@ -51,7 +51,7 @@ uses [Lake and proof exports](VERIFICATION.md).
 
 | Paper or supplement | Source of the development |
 | --- | --- |
-| [Relative slopes](../paper/lower-bounds.pdf) | The grid and relative-slope Lean files, plus the written arguments on recency and cumulative losses. |
+| [Relative slopes](../paper/lower-bounds.pdf) | The grid and relative-slope files, extended with an adaptive moment estimate and a formalization of backward substitution, cumulative losses and recency in [Recent](../ShortGCD/Recent). |
 | [Closure and lookup](../paper/closure-and-lookup.pdf) | Earlier radix construction extended by a faster recurrence and a Pell lower bound in [Depth](../ShortGCD/Depth/). |
 | [Register hierarchy](../paper/register-hierarchy.pdf) | The partial forest and size development completed with a numerical realization and exact cost transfer in [Hierarchy](../ShortGCD/Hierarchy/). |
 | [Six moves](../paper/six-moves.pdf) | The exploratory quotient transfer, six-move capacity and grid arguments reorganized in [Modulus](../ShortGCD/Modulus/), including composite first inputs. |

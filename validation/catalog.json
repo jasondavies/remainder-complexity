@@ -197,7 +197,8 @@
     "title": "Counting short remainder derivations by relative slopes",
     "source": "paper/lower-bounds.tex",
     "modules": [
-      "SlopeAsymptotic"
+      "SlopeAsymptotic",
+      "Recent.Descent"
     ],
     "checks": [
       "relative_slopes",
@@ -205,7 +206,10 @@
     ],
     "highlights": [
       "Slope.card_short",
-      "Slope.eventually_card_short"
+      "Slope.eventually_card_short",
+      "Recent.moment",
+      "Recent.slots",
+      "Recent.recent_gcd"
     ]
   },
   "closure-and-lookup": {

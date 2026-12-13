@@ -56,3 +56,5 @@ public import ShortGCD.TwoSlots.Gap
 public import ShortGCD.TwoSlots.Bounded
 public import ShortGCD.Supplement.Local
 public import ShortGCD.Supplement.Obstruction
+
+public import ShortGCD.Recent.Descent

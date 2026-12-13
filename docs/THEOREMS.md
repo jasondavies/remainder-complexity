@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,357** explicit theorem and lemma declarations across **484** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,514** explicit theorem and lemma declarations across **503** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 675 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 697 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -106,8 +106,11 @@ Verify 32 selected statements with `./scripts/check.sh register-hierarchy --only
 
 - [`ShortGCD.Slope.card_short`](../ShortGCD/SlopeGrid.lean#L189)
 - [`ShortGCD.Slope.eventually_card_short`](../ShortGCD/SlopeAsymptotic.lean#L199)
+- [`ShortGCD.Recent.moment`](../ShortGCD/Recent/Adaptive.lean#L141)
+- [`ShortGCD.Recent.slots`](../ShortGCD/Recent/Slots.lean#L129)
+- [`ShortGCD.Recent.recent_gcd`](../ShortGCD/Recent/Descent.lean#L59)
 
-Verify 16 selected statements with `./scripts/check.sh lower-bounds --only lean`.
+Verify 38 selected statements with `./scripts/check.sh lower-bounds --only lean`.
 
 ### [Double-logarithmic depth for gcd and finite tables](../paper/closure-and-lookup.tex)
 
@@ -190,6 +193,7 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Lucas](index/Lucas.md) contains 168 entries.
 - [Modulus](index/Modulus.md) contains 180 entries.
 - [Packed](index/Packed.md) contains 456 entries.
+- [Recent](index/Recent.md) contains 157 entries.
 - [Residues](index/Residues.md) contains 110 entries.
 - [Search](index/Search.md) contains 208 entries.
 - [Space](index/Space.md) contains 144 entries.

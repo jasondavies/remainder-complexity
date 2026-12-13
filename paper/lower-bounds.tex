@@ -39,12 +39,13 @@ choice of any two previously obtained values at each call.
 For every large enough $a$, outside a fraction tending to zero
 faster than any fixed inverse power of $\log a$, the cost exceeds
 $(5/\log_2(5/2)-\varepsilon)\log_2\log_2 a$. We prove an
-explicit counting bound in Lean. The argument tracks affine
+explicit counting bound. The argument tracks affine
 functions of $b/a$ and controls the smallest positive output
-available one call ahead. A second, written argument combines
-a forward count with backward substitution. It gives a sharp
-order $\log a$ bound when the values decrease and each call
-uses two of the last three.
+available one call ahead. A second argument combines a moment
+estimate for adaptive quotient histories with backward
+substitution. It gives a sharp order $\log a$ bound when the
+values decrease and each call uses two of the last three.
+Both arguments are formalized in Lean.
 \end{abstract}
 
 \noindent\textbf{Status.} AI-assisted research draft for independent review.
@@ -393,13 +394,21 @@ any original call we may insert at most one extra row
 $z=X-qy$, using its divisor $y$ and a fixed integral
 combination $X$ of the other live rows. We require
 $0<z<y$, so $q$ is uniquely determined, possibly
-nonpositive. The extra row enters the historical peak
+nonpositive. The extra row, called a probe, enters the historical peak
 defined below and leaves the original slots unchanged.
 
-For any fixed sequence of $n$ original and inserted steps
-write $P_i$ for the peak relative slope seen through the
-first $i$ steps, including discarded rows, with $P_0=1/t$.
-Stop at the first $P_i\ge a$, or at the end. Define
+We allow a more general process for the moment estimate.
+A history records the preceding quotients. At a history
+choose two integral affine forms $X,y$, common to all
+continuing points with that history. A call forms
+$z=X-qy$ with $q\in\Z$, $0<z<y$ and
+$D_y\le P_{i-1}y$. A point may stop early. The peak
+$P_i$ is the maximum of $P_0=1/t$ and the relative slopes
+of all outputs through call $i$, including probes and
+discarded rows. Every point must stop by its first
+$P_i\ge a$ and after at most $n$ calls. In particular
+every fixed sequence of original and inserted steps is
+allowed. Put
 \[
  Q_i=\min(P_i,a),\qquad R_i=\max(P_{i-1},D_{z_i}/y_i),
  \qquad e_i=\lp(Q_i/R_i),
@@ -407,64 +416,70 @@ Stop at the first $P_i\ge a$, or at the end. Define
 where $\lp x=\max(0,\log_2 x)$.
 
 \begin{lemma}\label{lem:moment}
-For $0<\sigma<1$ there is a constant $C_\sigma$ such that
+For any such process and $0\le\sigma<1$,
 \[
  \frac1a\sum_b 2^{\sigma(\log Q_0+\sum_i e_i)}
-          \le C_\sigma^{n+1}.
+          \le C_\sigma^{n+1},
+ \qquad C_\sigma=\frac{64}{1-2^{\sigma-1}} .
 \]
-The outer sum is on valid inputs and the inner sum
-includes the stopping call. The bound is independent of
-the coefficients used in insertions.
+The sum over $b$ may use any subset of valid inputs.
+The sum over $i$ includes the stopping call. The bound
+is independent of the coefficients of the chosen forms.
 \end{lemma}
 \begin{proof}
-At each level group points by their history of quotients,
-a dyadic bin $H\le Q_i<2H$, and a half-open interval of
-the regular mesh $1/(4H)$. Keep children of distinct
-parents separate. The weight $1/H$ bounds the grid mass
-up to a constant since $H\le a$. Multiply this weight by
-upper bounds for the accumulated factors in the summand,
-inheriting the earlier bounds from the parent. Initially
-$t\le1/H$, so at most five intervals occur per bin and
-the total weight is at most
-$5\sum_H (2H)^\sigma/H$. Stopping and continuing points
-may be separated at a cost of a factor two.
+Write $S_\sigma=(1-2^{\sigma-1})^{-1}$. At a common
+history consider any set of grid points of diameter at
+most $1/H$ in $t$, with $H\le Q_i<2H$. For $r$ remaining
+calls we show that the sum of the future factors
+$2^{\sigma\sum_{j>i}e_j}$ over the set is at most
+$2 C_\sigma^r a/H$. Indeed, a nonempty set has $H\le a$
+and hence at most $1+a/H\le 2a/H$ points. This covers
+$r=0$ and also bounds the contribution of points stopping
+at the present history.
 
-At a continuing parent $P=Q_i$ and the two operand forms
-$X,y$ are fixed. The divisor varies by at most a factor
-of two, since $D_y\le2Hy$. The determinant
-$\Delta=d_Xy-d_yX$ is constant. For $z=X-qy$,
+Suppose $r>0$ and some points continue. On these points
+write $P=P_i=Q_i$, $R=R_{i+1}$ and $Q'=Q_{i+1}$.
+Take a reference point $s$ minimizing $R$ and put
+$M=R(s)\ge H$. If $M\ge a$, all continuing points stop
+after this call with $e_{i+1}=0$, so the same grid count
+suffices. Otherwise put $p=q(s)$ and $w=X-py$.
+For any continuing point $t$,
 \[
- \left|\frac{d_X-qd_y}{y}-\frac{\Delta}{y^2}\right|
-       =\frac{z}{y}\frac{D_y}{y}\le P .
+ y(s)\le y(t)+D_y/H\le3y(t),\qquad
+ D_w\le M y(s).
 \]
-Thus $R=R_{i+1}$ and $\max(P,|\Delta|/y^2)$ differ by
-at most a factor two. With $R_*$ the least $R$ on this
-parent we have $H\le R_*\le R\le16R_*$. If $R_*>a$,
-all points stop with zero new $e$, so use the parent
-mass bound directly.
-
-Otherwise divide the parent interval into at most
-$9R_*/H$ pieces of length at most $1/(32R_*)$.
-The quotient comparison of Lemma~\ref{lem:grid} gives
-at most five choices per piece, since $D_y,D_z\le16R_*y$.
-The proof uses no sign condition on $q$. Fix a piece and
-a quotient. In a child bin $J\le Q_{i+1}<2J$ at most
-six intervals of the mesh $1/(4J)$ occur. For $J\le32R_*$
-this follows from the piece length. Otherwise
-$D_z/z\ge J$ since $P<2H$ and $Q_{i+1}\ge J$. The
-condition $0<z\le D_z/J$ then confines $t$ to an interval
-of length $1/J$.
-
-As $P_{i+1}\ge R$ and $R_*\le a$, we have $J\ge R_*/2$.
-Before the inherited factors, the sum of child weights
-per piece and quotient is at most
+Since $z(t)=X(t)-q(t)y(t)$ and $0<w(s)<y(s)$, we have
 \[
- 6\sum_{J\ge R_*/2,\ J\ {\rm dyadic}}
-       \frac1J\max(1,(2J/R_*)^\sigma)=O_\sigma(1/R_*).
+\begin{aligned}
+ |p-q(t)|y(t)
+   &\le |z(t)-w(s)|+|w(s)-w(t)|\\
+   &\le 3y(t)+3(M/H)y(t)\le7(M/H)y(t).
+\end{aligned}
 \]
-Multiplying by the number of pieces and quotients gives
-$O_\sigma(1/H)$. This proves the lemma by induction,
-retaining stopped groups without further subdivision.
+There are at most $15M/H$ possible integer quotients.
+
+Fix a quotient. Then $z$ is one affine form. Take
+$K=2^j H$, $j\ge0$, with $K\le M<2K$. Since
+$Q'\ge\min(a,R)\ge M$, partition the points by
+$J\le Q'<2J$ for $J=2^lK$, $l\ge0$. Each part has
+diameter at most $1/J$. For $J=H$ this is inherited.
+Otherwise $J\ge2H>P$, so $D_z/z\ge J$ and
+$0<z\le D_z/J$ restricts $t$ to an interval of length
+$1/J$.
+
+Set $U=2 C_\sigma^{r-1}$. On this part
+$2^{e_{i+1}}\le2J/K$. Induction bounds the contribution
+for the fixed quotient, summed over all parts, by
+\[
+ \sum_{l\ge0}(2\cdot2^l)^\sigma\frac{Ua}{2^l K}
+    \le \frac{4Ua}{M}S_\sigma .
+\]
+After multiplying by $15M/H$ and adding at most $2a/H$
+for points that stopped, we obtain the induction bound.
+Initially take dyadic bins $H=2^j$, $j\ge0$, for $Q_0$.
+The diameter condition holds since $t\le1/H$. Including
+$Q_0^\sigma$ and dividing by $a$ gives at most
+$2^{1+\sigma} C_\sigma^n S_\sigma\le C_\sigma^{n+1}$.
 \end{proof}
 
 Take $d>W-1$ and let $N(c)=\max(1,\sum_v|c_v|)$ for
@@ -612,9 +627,30 @@ The finite bound before choosing $A$ is
 \texttt{card\_short}. The more general range of exponents
 in the final argument is \texttt{eventually\_card\_nat}.
 
-Theorems~\ref{thm:recent} and~\ref{thm:slots} have written
-proofs. The computational checks exercise the estimates
-in this paper and the accompanying notes. They include
+The proofs of Theorems~\ref{thm:recent} and~\ref{thm:slots}
+are in \texttt{ShortGCD.Recent}. The library uses natural
+logarithms throughout. Multiplying the binary log quantities
+$B,E,L,\ell$ by $\ln 2$ converts them to these units, with
+an absolute change to the final constant. The parameter $w$
+in \texttt{slots} is $W-1$. Each slot contains a row.
+Unused slots can hold copies of $t$ initially and of $z_i$
+after a call. Such copies can be ignored in subsequent
+layouts. The condition \texttt{Fits} allows any $A_i\ge1$
+for which at most one retained old slot exceeds $A_i y_i$.
+The inductive trace accepts any common upper bound $E$ on
+the prefix excesses. Taking $A_i$ and $E=E_k$ as in
+Section~\ref{sec:general} gives Theorem~\ref{thm:slots}.
+
+The statements \texttt{moment}, \texttt{Machine.simultaneous}
+and \texttt{Trace.backward} give the estimates for adaptive
+histories, the simultaneous bound and backward substitution,
+respectively. The final statements \texttt{recent} and
+\texttt{recent\_gcd} use actual integer remainders. The
+initial triple $(a,a,b)$ implements the first two available
+values, and every subsequent call drops the oldest entry.
+
+The computational checks exercise the estimates in this
+paper and the accompanying notes. They include
 $131\,071$ recurrence states, $194\,052$ trace prefixes and
 $18\,828$ backward substitutions. No theorem depends on
 these computations. From the repository root run

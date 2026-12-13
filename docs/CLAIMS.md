@@ -4,9 +4,9 @@
 
 The 15 papers contain **129 numbered results**. The first link goes to the start of the result in the PDF. The TeX link opens the statement. The last column identifies the relevant declarations in the `ShortGCD` namespace. All cited Lean theorems and lemmas appear in the respective paper's proof export. Definitions are linked for context.
 
-- **Lean** (102) means the cited declarations give the result, allowing changes of notation, elementary rearrangements or packaging.
+- **Lean** (106) means the cited declarations give the result, allowing changes of notation, elementary rearrangements or packaging.
 - **Mixed** (14) means formal results cover part of the argument. The manuscript supplies additional deductions or a model translation.
-- **Written** (13) means the claim relies on a paper proof. A finite check alone earns no formal coverage.
+- **Written** (9) means the claim relies on a paper proof. A finite check alone earns no formal coverage.
 
 These classifications are an editorial audit. The scripts check labels, page numbers, declaration names and import reachability. They cannot determine whether a mathematical statement matches its formal specification. See [coverage notes](COVERAGE.md) for assumptions and unnumbered claims, [theorem index](THEOREMS.md) for the complete inventory and [verification guide](VERIFICATION.md) for replay instructions.
 
@@ -176,14 +176,14 @@ Verify with `./scripts/check.sh lower-bounds`.
 
 | Result | Proof | Scope and Lean entry points |
 | --- | --- | --- |
-| [Theorem 1.1](../paper/lower-bounds.pdf#page=1) [TeX](../paper/lower-bounds.tex#L67) | Lean | Explicit finite and asymptotic exceptional counts. [`Slope.card_power`](../ShortGCD/SlopeAsymptotic.lean#L64), [`Slope.eventually_card_short`](../ShortGCD/SlopeAsymptotic.lean#L199) |
-| [Theorem 1.2](../paper/lower-bounds.pdf#page=2) [TeX](../paper/lower-bounds.tex#L99) | Written | Decreasing sequences using two of the three most recent values. |
-| [Lemma 2.1](../paper/lower-bounds.pdf#page=2) [TeX](../paper/lower-bounds.tex#L136) | Lean | Dyadic exclusions for small linear forms and outputs. [`Slope.outputs_card`](../ShortGCD/SlopeCover.lean#L124), [`Slope.layer_card`](../ShortGCD/SlopeGrid.lean#L111), [`Slope.regular_off`](../ShortGCD/SlopeGrid.lean#L140), [`Slope.controlled_off`](../ShortGCD/SlopeGrid.lean#L160) |
-| [Lemma 3.1](../paper/lower-bounds.pdf#page=3) [TeX](../paper/lower-bounds.tex#L220) | Lean | The two updates are proved inside the growth induction. [`Slope.Good.growth`](../ShortGCD/SlopeGrowth.lean#L157), [`Slope.Good.keepAhead`](../ShortGCD/SlopeGrowth.lean#L127) |
-| [Lemma 3.2](../paper/lower-bounds.pdf#page=4) [TeX](../paper/lower-bounds.tex#L256) | Lean | Invariants for the fast and slow updates. [`Slope.initial`](../ShortGCD/SlopeEnvelope.lean#L96), [`Slope.Envelope.fast`](../ShortGCD/SlopeEnvelope.lean#L105), [`Slope.Envelope.slow`](../ShortGCD/SlopeEnvelope.lean#L118) |
-| [Theorem 4.1](../paper/lower-bounds.pdf#page=5) [TeX](../paper/lower-bounds.tex#L348) | Written | Simultaneous bound at fixed width with cumulative losses. |
-| [Lemma 5.1](../paper/lower-bounds.pdf#page=5) [TeX](../paper/lower-bounds.tex#L409) | Written | Weighted count on a fixed sequence of operands. |
-| [Lemma 6.1](../paper/lower-bounds.pdf#page=6) [TeX](../paper/lower-bounds.tex#L503) | Written | Backward substitution before the crossing. |
+| [Theorem 1.1](../paper/lower-bounds.pdf#page=1) [TeX](../paper/lower-bounds.tex#L68) | Lean | Explicit finite and asymptotic exceptional counts. [`Slope.card_power`](../ShortGCD/SlopeAsymptotic.lean#L64), [`Slope.eventually_card_short`](../ShortGCD/SlopeAsymptotic.lean#L199) |
+| [Theorem 1.2](../paper/lower-bounds.pdf#page=2) [TeX](../paper/lower-bounds.tex#L100) | Lean | Strict descent by integer remainders of the three latest values, including a power saving for the exceptional gcd inputs. [`Recent.Triple.simulate`](../ShortGCD/Recent/Triple.lean#L90), [`Recent.recent`](../ShortGCD/Recent/Triple.lean#L149), [`Recent.recent_gcd`](../ShortGCD/Recent/Descent.lean#L59) |
+| [Lemma 2.1](../paper/lower-bounds.pdf#page=2) [TeX](../paper/lower-bounds.tex#L137) | Lean | Dyadic exclusions for small linear forms and outputs. [`Slope.outputs_card`](../ShortGCD/SlopeCover.lean#L124), [`Slope.layer_card`](../ShortGCD/SlopeGrid.lean#L111), [`Slope.regular_off`](../ShortGCD/SlopeGrid.lean#L140), [`Slope.controlled_off`](../ShortGCD/SlopeGrid.lean#L160) |
+| [Lemma 3.1](../paper/lower-bounds.pdf#page=3) [TeX](../paper/lower-bounds.tex#L221) | Lean | The two updates are proved inside the growth induction. [`Slope.Good.growth`](../ShortGCD/SlopeGrowth.lean#L157), [`Slope.Good.keepAhead`](../ShortGCD/SlopeGrowth.lean#L127) |
+| [Lemma 3.2](../paper/lower-bounds.pdf#page=4) [TeX](../paper/lower-bounds.tex#L257) | Lean | Invariants for the fast and slow updates. [`Slope.initial`](../ShortGCD/SlopeEnvelope.lean#L96), [`Slope.Envelope.fast`](../ShortGCD/SlopeEnvelope.lean#L105), [`Slope.Envelope.slow`](../ShortGCD/SlopeEnvelope.lean#L118) |
+| [Theorem 4.1](../paper/lower-bounds.pdf#page=5) [TeX](../paper/lower-bounds.tex#L349) | Lean | All widths and all excess bounds on a common good set at fixed width and exponent. Natural logarithms in Lean. [`Recent.sparse_count`](../ShortGCD/Recent/Regular.lean#L63), [`Recent.Forward.bound`](../ShortGCD/Recent/Forward.lean#L102), [`Recent.Tuning.absorb`](../ShortGCD/Recent/Absorb.lean#L104), [`Recent.slots`](../ShortGCD/Recent/Slots.lean#L129) |
+| [Lemma 5.1](../paper/lower-bounds.pdf#page=5) [TeX](../paper/lower-bounds.tex#L418) | Lean | Adaptive signed affine calls, arbitrary early stops and the cutoff call, with an explicit constant. [`Recent.quotient_card`](../ShortGCD/Recent/Geometry.lean#L134), [`Recent.moment`](../ShortGCD/Recent/Adaptive.lean#L141), [`Recent.Machine.adaptive`](../ShortGCD/Recent/Process.lean#L63) |
+| [Lemma 6.1](../paper/lower-bounds.pdf#page=7) [TeX](../paper/lower-bounds.tex#L518) | Lean | Substitution and a length-bounded augmented computation before crossing, followed by the simultaneous bound. [`Recent.Decomp.extend`](../ShortGCD/Recent/Eliminate.lean#L129), [`Recent.Trace.back`](../ShortGCD/Recent/Backward.lean#L89), [`Recent.Trace.backward`](../ShortGCD/Recent/Forward.lean#L92) |
 
 ## Double-logarithmic depth for gcd and finite tables
 

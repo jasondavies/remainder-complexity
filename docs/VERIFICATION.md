@@ -117,7 +117,7 @@ command for a smaller selection. The last two rows are supporting notes.
 | 32 | `./scripts/check.sh recursion-over-remainders` | `./scripts/replay.sh recursion-over-remainders` | — |
 | 21 | `./scripts/check.sh marked-trees` | `./scripts/replay.sh marked-trees` | — |
 | 32 | `./scripts/check.sh register-hierarchy` | `./scripts/replay.sh register-hierarchy` | [`hierarchy`](../scripts/check_hierarchy.py) |
-| 16 | `./scripts/check.sh lower-bounds` | `./scripts/replay.sh lower-bounds` | [`relative_slopes`](../scripts/check_relative_slopes.py), [`recent_values`](../scripts/check_recent_values.py) |
+| 38 | `./scripts/check.sh lower-bounds` | `./scripts/replay.sh lower-bounds` | [`relative_slopes`](../scripts/check_relative_slopes.py), [`recent_values`](../scripts/check_recent_values.py) |
 | 48 | `./scripts/check.sh closure-and-lookup` | `./scripts/replay.sh closure-and-lookup` | [`closure`](../scripts/check_closure.py) |
 | 45 | `./scripts/check.sh six-moves` | `./scripts/replay.sh six-moves` | [`six_moves`](../scripts/check_six_moves.py) |
 | 46 | `./scripts/check.sh quotient-chains` | `./scripts/replay.sh quotient-chains` | [`quotient_chains`](../scripts/check_quotient_chains.py) |

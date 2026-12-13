@@ -75,11 +75,11 @@
   },
   "lower-bounds": {
     "pages": 8,
-    "pdf_sha256": "46369cdda3c590c84c401f6d672e3c4967de8fb76681a2ae42fa4212c9190fa8",
+    "pdf_sha256": "c709de2526e7467579854c7060aa829be5e07e7cbd378087d59f2c5a1aeda75e",
     "results": {
       "lem:backward": [
         "6.1",
-        6
+        7
       ],
       "lem:envelope": [
         "3.2",
@@ -110,7 +110,7 @@
         5
       ]
     },
-    "tex_sha256": "0bb4dbdcec64102043408eda46cd633a3d4ebf7431b8e95189ba2ecc2819b77c"
+    "tex_sha256": "e188a6fd36285b67cbbd5310818619848143cc05e5a32d80cac7f8f1ba5ad08e"
   },
   "lucas-gcd": {
     "pages": 10,

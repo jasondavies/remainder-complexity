@@ -638,12 +638,12 @@
     "tex_sha256": "43f4c025c46d357f3dabd8a927852ce39fc3e3eecd11b4e11bad538d4a6eeafe"
   },
   "seeded-gcd": {
-    "pages": 38,
-    "pdf_sha256": "420aad1f504b6e7a3df26a7f89f5498ab46c5d6b230db85a1fd283cd97c96513",
+    "pages": 36,
+    "pdf_sha256": "eed626ac42b3cca7cdd52bcd8cb82adbdb1476d543ad87fad3a0235f81482171",
     "results": {
       "cor:copies": [
         "2.4",
-        9
+        8
       ],
       "lem:bisect": [
         "2.3",
@@ -687,7 +687,7 @@
       ],
       "prop:engine": [
         "2.1",
-        4
+        3
       ],
       "prop:sample": [
         "2.2",
@@ -695,7 +695,7 @@
       ],
       "thm:det": [
         "A.1",
-        34
+        33
       ],
       "thm:last": [
         "9.2",
@@ -711,14 +711,14 @@
       ],
       "thm:random": [
         "A.2",
-        37
+        35
       ],
       "thm:worst": [
         "1.1",
         2
       ]
     },
-    "tex_sha256": "4ce3d5592267149ec1efb71a6e4c81652c6a52a0533964afe7b9160228ec5c6a"
+    "tex_sha256": "3c0defacc5818883ee6810bd463f7752588a63feb3e2143afdf6e5da26873117"
   },
   "shared-subtrees": {
     "pages": 10,

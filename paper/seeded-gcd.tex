@@ -25,6 +25,7 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{localsearch}{Local search lemma}
 \theoremstyle{remark}
 \newtheorem*{remark}{Remark}
 \newcommand{\rem}{\mathbin{\mathrm{rem}}}
@@ -78,158 +79,134 @@ Section~\ref{sec:checks} describes the provenance and scope of verification.
 
 \section{Results}
 
-The Euclidean algorithm uses two primitives on natural numbers.
-It tests for zero and, for a positive divisor, takes a remainder.
-Van den Dries and Moschovakis \cite[p.~390]{peers} asked whether
-one can improve its worst-case order of growth while keeping
-these primitives. Moschovakis's Main Conjecture \cite[pp.~2, 4, 188]{mosch} asks
-whether every algorithm computing the gcd from these primitives
-must make more than $r\log_2 a$ remainder calls for infinitely many
-$a>b\ge1$, for some $r>0$ depending on the algorithm. We give a
-counterexample in both the deterministic register and recursive
-models of \cite[Chapter~2]{mosch}.
+Can one improve the worst-case order of Euclid's algorithm using
+only its two primitives, remainder and the zero test? Van den Dries
+and Moschovakis \cite[p.~390]{peers} posed this question.
+Moschovakis's Main Conjecture \cite[pp.~2, 4, 188]{mosch} asserts
+that for every such gcd algorithm there is an $r>0$ for which
+infinitely many inputs $a>b\ge1$ require more than $r\log_2 a$
+remainder calls. We give a counterexample in both the deterministic
+register and recursive models of \cite[Chapter~2]{mosch}.
 
-Our register programs have finitely many lines and registers.
-An assignment copies a register or takes the remainder of two
-registers and jumps to a specified line. A branch on zero chooses
-between two lines. A halt returns a register or a remainder.
-There are no numerical literals. A zero divisor is undefined.
-Every instruction, including the halt, costs one unit regardless
-of operand size. The bound holds for arbitrary initial contents
-of the registers beyond the first two. In particular the input
-map in \cite[(2F-1)]{mosch} can use just projections.
-All logarithms are binary. Put $\bitlen(u)=1+\fl{\log u}$ for $u\ge1$.
+A program has finitely many lines and registers holding natural
+numbers. An assignment copies a register or takes a remainder and
+jumps to a specified line. A branch on zero chooses between two
+lines. A halt returns a register or a remainder. There are no
+numerical literals. A zero divisor is undefined. Each instruction
+costs one unit, including the halt, regardless of operand size.
+All logarithms are binary. Write $\bitlen(u)=1+\fl{\log u}$ for $u\ge1$.
 
 \begin{theorem}[Deterministic worst case]\label{thm:worst}
 One fixed deterministic register program computes $g=\gcd(a,b)$
 on all natural inputs in either order. Let $t(a,b)$ be its worst
-instruction count over initial contents of the remaining registers.
-There are absolute positive integers $C,B,K$ such that
-\begin{align}
- 2^{p\max(0,t(a,b)-2^{C(p+1)})}
-    &\le \min(a,b)/g && (p\in\N,\ a,b>0), \label{eq:allrates}\\
- \bitlen(L)\,t(a,b)&\le BL &&(L=\bitlen(u),\ u\ge\min(a,b)/g,\ a,b>0), \label{eq:bits}\\
- t(a,b)&\le K(1+\ell) &&(a,b\ge0), \label{eq:euclid}
-\end{align}
-where $u$ is any integer majorant and $\ell$ counts Euclidean
-divisions, larger argument first, including the last exact division.
-The program also gives a deterministic tail-recursive program with
-both stacks bounded independently of the inputs. For a register count
-of $k$ it uses at most $t(a,b)$ remainder calls and at most
-$(k+7)t(a,b)$ transitions of the recursive machine.
+instruction count over arbitrary initial contents of the remaining
+registers. For $a,b>0$ put $u_0=\min(a,b)/g$ and $L=\bitlen(u_0)$.
+For some absolute positive integer $C$, the \emph{same program}
+satisfies
+\[
+  t(a,b)\le 2^{C(p+1)}+\frac{\log u_0}{p}
+  \quad\text{for every integer }p\ge1,
+  \qquad
+  t(a,b)=O\!\left(\frac{L}{\log(2+L)}\right).
+\]
+It also takes $O(1+\ell)$ instructions on all inputs, where $\ell$
+counts Euclidean divisions, larger argument first, including the last
+exact division. With $k$ registers the program translates to a
+deterministic tail-recursive program with both stacks bounded
+independently of the inputs, at most $t(a,b)$ remainder calls and
+at most $(k+7)t(a,b)$ recursive machine transitions.
 \end{theorem}
 
-In particular the worst-case time is $O(L/\log L)$ as $L$ grows.
-Taking $u=a$ gives $t(a,b)=o(\log a)$ uniformly in $b>0$.
-For each $r>0$ only finitely many $a>b\ge1$ can reach even
-$r\log a$ instructions. This disproves the conjecture. Taking
-$u=\min(a,b)/g$ gives a bound independent of both the common factor
-and the first Euclidean quotient.
+The program never receives $p$. For large $L$, taking
+$p=\fl{(\log L)/(2C)}$ makes the first term $O(\sqrt L)$ and the
+second $O(L/\log L)$. Since $u_0\le a$, we get $t(a,b)=o(\log a)$
+uniformly in $b>0$, disproving the conjecture. The bound in $u_0$
+is independent of the common factor and the first quotient.
+
+We prove the following integer estimates, as in Lean, for absolute
+positive integers $B_0,K_0$. In \eqref{eq:bits} we may use any
+integer upper bound $u$ on $u_0$, a convenience for streams.
+\begin{align}
+ 2^{p\max(0,t(a,b)-2^{C(p+1)})}
+    &\le u_0 && (p\in\N,\ a,b>0), \label{eq:allrates}\\
+ \bitlen(L)\,t(a,b)&\le B_0L &&(L=\bitlen(u),\ u\ge u_0,\ a,b>0), \label{eq:bits}\\
+ t(a,b)&\le K_0(1+\ell) &&(a,b\ge0). \label{eq:euclid}
+\end{align}
 
 \paragraph{Comparison with earlier bounds.}
-The conjecture of \cite[p.~390]{peers} takes $a>b>1$ and a positive
-rational coefficient. Our bound includes these inputs and every
-positive real coefficient. Every executed division has a positive
-divisor, so the convention $a\rem 0=a$ of \cite[p.~391]{peers}
-leaves the program unchanged. The zero conditional of
-\cite[p.~394]{peers} suffices for every branch.
+The formulation in \cite[pp.~390--394]{peers} takes $a>b>1$ and a
+positive rational coefficient. Our result covers every positive real
+coefficient. Every divisor is positive, so the convention $a\rem0=a$
+is immaterial. The zero conditional suffices for all branches, and
+the input map in \cite[(2F-1)]{mosch} can use just projections.
 
-The earlier paper~\cite{earlier} left the Main Conjecture for
-algorithms open. It obtained the same order of growth as
-\eqref{eq:bits} for derivations whose operand choices may depend
-on the input. For each $\varepsilon>0$ it also gave a nondeterministic
-finite-register program that, on every input $a\ge b\ge1$, has a
-successful computation using at most $\varepsilon\log a+O_\varepsilon(1)$
-remainder calls. Here one fixed deterministic program works for every
-$\varepsilon>0$. Its entire execution, including operand search,
-failed trials and the halt, takes fewer than $\varepsilon\log a$
-instructions for all sufficiently large $a$, uniformly in $b\ge1$.
+The earlier paper~\cite{earlier} obtained the order in \eqref{eq:bits}
+for derivations with input-dependent operand choices. For each
+$\varepsilon>0$ it also gave a nondeterministic finite-register
+program with a successful computation using at most
+$\varepsilon\log a+O_\varepsilon(1)$ remainder calls on every
+$a\ge b\ge1$. The Main Conjecture for algorithms remained open.
+Here one deterministic program beats every such coefficient for
+large $a$, counting all search, failed trials and the halt.
 
-A companion paper~\cite{packed} improves that unrestricted
-generation bound to $O(L\log\log L/(\log L)^2)$. A fixed
-program must also find the operands, keep the necessary values in
-finitely many registers and recognize the answer. The constants
-here are enormous. A matching lower bound in $L$ remains open.
+For unrestricted generation a companion paper~\cite{packed} achieves
+$O(L\log\log L/(\log L)^2)$. The optimal deterministic bound remains
+open. Bshouty~\cite[Theorem~i, p.~3]{bshouty} obtained
+$O(\log N/\log\log N)$ time for inputs at most $N$ on a random
+access machine with shifts and indirect addressing. We build and read our
+table with Euclid's primitives and a fixed number of registers.
 
-For inputs bounded by $N$, Bshouty~\cite[Theorem~i, p.~3]{bshouty} obtained
-$O(\log N/\log\log N)$ time on a random access machine with
-shifts and indirect addressing.
-Here the program must build and access its table with a fixed
-number of registers using only the two Euclidean primitives.
+\paragraph{How can remainders speed up arithmetic?}
+A remainder never exceeds its dividend. The key is to shrink the
+unit in which a register represents a number. Starting with a short
+list of multiples of $x$ and their translates by $y$, the program
+spends $2^{O(d)}$ instructions building a table and a clock for speed
+$d$. Each successful restart then removes $\Omega(d)$ bits per
+instruction on average over the preceding block. Sections~\ref{sec:arithmetic}--\ref{sec:improve} develop this
+construction from ideas of \cite{fixed}.
 
-On some familiar inputs one can do much better. A companion
-paper \cite{lucas} combines the general bounds with a deterministic
-$O(\log N)$ algorithm on consecutive Fibonacci numbers of index
-$N$ and their positive multiples. It also determines the exact
-number of remainders needed to generate their gcd.
+\paragraph{Where does the list come from?}
+Consider an interval of the Euclidean path on which the average
+logarithmic decrease is small. Sections~\ref{sec:progression}
+and~\ref{sec:mass} show that a bounded number of entries suffice
+to construct the list in a bounded number of remainders. The bounds
+are independent of the speed. Recomputing entries as needed, we can
+enumerate all possibilities in time polynomial in the interval length.
 
-\paragraph{Where the speedup comes from.}
-At speed $d$ the program can remove $d$ bits per unit of work on
-average once it has a suitable set of registers. This part uses
-ideas of \cite{fixed}. Two costs could erase the saving. The first
-is finding a suitable pair from the original inputs. The second is
-preparing a table and a clock whose entries need exponentially many
-bits in $d$. We show how to pay for both with $2^{O(d)}$ instructions
-on an appropriate Euclidean interval. All slower or unsuccessful
-attempts fit the same asymptotic budget. No input length or target
-speed is supplied to the program.
+\paragraph{How can the program find such an interval?}
+It scans successive remainders and uses one zero test to choose
+between two shorter intervals. Under a condition we call safety,
+the selected interval accounts for at most half the logarithmic
+decrease plus one bit. The program never tests for safety. It doubles
+the length explored until one of its searches succeeds, without
+knowing the input length or the speed needed.
 
-\paragraph{How one program finds the operands.}
-Proposition~\ref{prop:engine} starts the fast calculation from
-a short list of multiples of $x$ and their translates by $y$.
-Proposition~\ref{prop:sample} supplies such a list from an interval
-of the Euclidean path on which the average decrease in bit length
-is small enough. Its key guarantee is that the number of entries
-needed stays bounded even as the interval grows. Thus the program
-can enumerate the possibilities in time polynomial in the interval
-length, recomputing entries as needed.
-
-Why should this search pay for itself? The program doubles the
-length of the path it explores. Within each stage it repeatedly
-uses one zero test to choose between two shorter intervals.
-Scanning costs less at each successive level, and the time allowed
-for trying lists doubles. Both sums are bounded by a constant
-times the initial length. The program saves only the most promising
-calculation and gives it a deadline. It can certify a positive
-answer simply by checking that it divides both inputs, since
-every value it has generated is a multiple of their gcd.
-
-The program never tests the hypothesis on the average decrease.
-Section~\ref{sec:deterministic} shows that by the required time
-some path of choices makes the retained calculation reliable and
-gives it enough time to finish. Even the counters used to enforce
-the deadlines can be represented by pairs of positions on Euclid's
-path. Sections~\ref{sec:arithmetic}--\ref{sec:improve} prove
-Proposition~\ref{prop:engine}. Sections~\ref{sec:progression}
-and~\ref{sec:mass} prove Proposition~\ref{prop:sample}.
-Section~\ref{sec:optimal} proves a complementary lower bound in
-terms of the actual number of Euclidean divisions. Section~\ref{sec:stream}
-separates one pass from two for a stream of inputs. The appendix
-studies what happens if we omit the interval selection.
+Section~\ref{sec:deterministic} proves the theorem assuming the two
+constructions. Section~\ref{sec:optimal} shows when Euclid is exactly
+optimal. Section~\ref{sec:stream} compares one pass with two on a stream
+of inputs. Appendix~\ref{sec:search} studies search without bisection.
 
 \section{Finding a start deterministically}\label{sec:deterministic}
 
-Write $\Phi(z)=(1+z)/\log(2+z)$, increasing for $z\ge0$.
-For a Euclidean path starting at $v_0=a>v_1=b>0$ write
-\[
-   v_j=a_jv_{j+1}+v_{j+2},\quad 0\le v_{j+2}<v_{j+1},
-   \qquad d_j=1+\fl{\log a_j}
-\]
-through the last division. Let $g=\gcd(a,b)$.
-The interval $[i,k]$ has length $k-i$, with digits at $i,\ldots,k-1$.
-For $v_k>0$ put $D(i,k)=\log(v_i/v_k)$. Then
-\begin{equation}\label{eq:telescope}
-       \sum_{j=i}^{k-1}d_j \le k-i+D(i,k).
-\end{equation}
+Start the Euclidean path at $v_0=a>v_1=b>0$, with $g=\gcd(a,b)$.
+Write $v_j=a_jv_{j+1}+v_{j+2}$, $0\le v_{j+2}<v_{j+1}$, through
+the last division. For $v_k>0$ the interval $[i,k]$ has length
+$k-i$ and logarithmic decrease $D(i,k)=\log(v_i/v_k)$.
 
-For an integer $H_0\ge2$, an opening list for $x>y>0$ consists of
+For an integer $H_0\ge2$, an \emph{opening list} for $x>y>0$ consists of
 \begin{equation}\label{eq:openlist}
   x,2x,\ldots,H_0x,\qquad y,x+y,\ldots,H_0x+y .
 \end{equation}
-We use two results. The first turns this list into a fast computation.
-The second bounds the cost of finding the list.
+For example, take $H_0=2$ and the path $131,92,39,14,11,3,2,1,0$.
+The list $4,8,\ 2,6,10$ for $x=4,y=2$ uses the entry $2$ and
+\[
+  92\rem11=4,\quad 92\rem14=8,\quad 39\rem11=6,\quad 131\rem11=10 .
+\]
+Here $m=\gcd(x,y)=2$ exceeds $g=1$. Every value generated by
+remainders is a multiple of $g$, so $g\mid m$ and
+$\gcd(b,\gcd(a,m))=g$. The cost of this cleanup matters too.
 
-\begin{proposition}[Initialization and descent]\label{prop:engine}
+\begin{proposition}[Initialisation and descent]\label{prop:engine}
 There are absolute integers $H_0,C_0\ge2$ and a fixed register program
 with the following specification. Given \eqref{eq:openlist} and a
 unary integer $d\ge 2^{60}$, it uses at most $2^{C_0(d+1)}$
@@ -242,11 +219,9 @@ instructions. The constants in the estimate are absolute. All the
 data used in the further calculation are supplied by the preparation.
 \end{proposition}
 
-The unary convention just allows counters with increment, decrement,
-copy and zero test. Below we implement these by remainders and zero
-tests, with the option of returning the original gcd if a counter
-runs out of space. A fixed constant factor in the cost of a
-calculation will always be included in its instruction budget.
+Unary counters allow increment, decrement, copy and zero test.
+We implement them below, returning the original gcd if a counter
+runs out of space. Budgets include constant simulation overheads.
 
 \begin{proposition}[Bounded number of operands]\label{prop:sample}
 For each fixed $H_0\ge2$ there are integers $C,E\ge1$ with the
@@ -262,15 +237,22 @@ at least $v_{t+n}$. The rows for $x,y$ as integer combinations
 of $v_t,v_{t+1}$ have nonzero determinant.
 \end{proposition}
 
-The choices can depend on the input. Sections~\ref{sec:progression}
-and \ref{sec:mass} prove the proposition. The restriction on the
-number of operands makes exhaustive enumeration feasible, even
-though the number of Euclidean steps to \emph{reach} an operand
-is unbounded.
+Three observations connect these propositions.
+\begin{enumerate}
+\item \emph{Acceptance is always sound.} Every generated value is a
+multiple of $g$. A positive candidate dividing both inputs must equal $g$.
+\item \emph{Local success is conditional.} Under \eqref{eq:localbound}
+at a sufficiently high level, exhaustive search finds a list or the
+answer. The determinant bounds the cost of cleanup.
+\item \emph{The schedule guarantees time to finish.} Bisection
+preserves the required decrease bound on a safe interval. Geometric
+budgets let us reach such an interval and complete a reliable trial
+even after unsuccessful attempts.
+\end{enumerate}
 
 \subsection{One zero test compares two stretches}
 
-The following rule controls the average bit length in a subinterval
+The following rule controls the logarithmic decrease on a subinterval
 without measuring any quotient. For even $m\ge 0$ consider $[i,k]$
 of length $2m+8$, with $v_{k+1}>0$. Set $j=i+m+2$. Form
 \begin{equation}\label{eq:scan}
@@ -298,22 +280,22 @@ On a safe interval, if $[t,t+m]$ is the choice above, then
 
 \begin{proof}
 By the backward Euclidean recurrence,
-$v_i=Bv_{j-1}+A v_j$ with integers $0\le A\le B$ and $B>0$.
+$v_i=\beta v_{j-1}+\alpha v_j$ with integers $0\le\alpha\le \beta$ and $\beta>0$.
 Indeed the coefficients start at $(1,0)$ at $i$, and moving the
 basis one place to the right replaces $(U,V)$ by $(a_s U+V,U)$.
 Thus
 \begin{equation}\label{eq:coef}
- B v_{j-1}\le v_i\le 2Bv_{j-1},\qquad
-                  v_i\rem v_j=(Bv_{j+1})\rem v_j .
+ \beta v_{j-1}\le v_i\le 2\beta v_{j-1},\qquad
+                  v_i\rem v_j=(\beta v_{j+1})\rem v_j .
 \end{equation}
 
 At each even offset $l-j$ of the scan, the running remainder has
-the form $(b_l v_{l+1})\rem v_l$ for an integer $0\le b_l\le B$
+the form $(b_l v_{l+1})\rem v_l$ for an integer $0\le b_l\le \beta$
 satisfying
 \begin{equation}\label{eq:contract}
-               |b_l-B v_l/v_j|<2 .
+               |b_l-\beta v_l/v_j|<2 .
 \end{equation}
-To see this, take $b_j=B$. At an even offset write
+To see this, take $b_j=\beta$. At an even offset write
 $x=v_l,\ y=v_{l+1},\ z=v_{l+2}=x\rem y,\ b=b_l$.
 Let $r=(by)\rem x,\ u=\fl{by/x},\ s=r\rem y$.
 Then $by=ux+r$ implies $uz+s\equiv0\bmod y$. Put
@@ -329,18 +311,18 @@ with $b_{l+2}=b'$.
 The last offset $k-j=m+6$ is even. If $R=0$, then
 $v_k/g$ divides $b_k$ since $\gcd(v_k,v_{k+1})=g$.
 By \eqref{eq:safe} and \eqref{eq:coef},
-$B\le v_i/v_{j-1}\le v_i/v_k<v_k/g$. Thus $b_k=0$ and
-$Bv_k<2v_j$. It follows that
+$\beta\le v_i/v_{j-1}\le v_i/v_k<v_k/g$. Thus $b_k=0$ and
+$\beta v_k<2v_j$. It follows that
 \[
            v_i v_k \le 4v_{j-1} v_j\le 4 v_{i+m}^2,
 \]
 as required for the left choice.
 
-If $Bv_{k-6}\le v_j$, then \eqref{eq:contract} gives
+If $\beta v_{k-6}\le v_j$, then \eqref{eq:contract} gives
 $b_{k-6}<3$. One pair of reductions takes a coefficient at most two
 to one at most one. With $b=1$ the running remainder is just $y$,
 so the very next reduction gives zero. Thus $R\ne0$ implies
-$Bv_{j+m}>v_j$. In that case
+$\beta v_{j+m}>v_j$. In that case
 \[
            v_j^2\le v_j v_{j-1}\le v_i v_{j+m},
 \]
@@ -356,10 +338,9 @@ $v_0=15640999$ only the first Euclidean quotient changes, from
 1 to 11. The scan now ends at $4181$, picking the right interval.
 Both examples satisfy \eqref{eq:safe}.
 
-A zero without safety can be misleading. If $B$ is a multiple of
+A zero without safety can be misleading. If $\beta$ is a multiple of
 $v_j/g$, the very first remainder in \eqref{eq:scan} is zero, even
-if the left interval accounts for nearly all the decrease. The next
-part of the argument accommodates such inputs explicitly.
+if the left interval accounts for nearly all the decrease. The schedule below allows for such choices.
 \end{remark}
 
 \subsection{Checking the opening list}\label{sec:cert}
@@ -417,9 +398,9 @@ Then $y/m$ divides both $w$ and $s$, impossible. So
 \eqref{eq:clean} holds and we can check the rest of the list.
 
 To test $U=X+Y$ for $X>Y>0$, use
-\begin{equation}\label{eq:checkplus}
+\[
       U>X,\qquad U\rem X=Y,\qquad U\rem Y=X\rem Y .
-\end{equation}
+\]
 When $U\le RX$ and $Y>R\gcd(X,Y)$ the test is exact. Indeed
 $U=qX+Y$ with $1\le q\le R$, and $Y/\gcd(X,Y)$ divides $q-1$.
 Apply this first to $x+y$ and then to each successive claimed
@@ -443,9 +424,9 @@ encoding, recomputing a leaf, and running the Euclidean checks
 all take polynomial time in $2^r$ even with unary counters.
 
 Fix an integer $F\ge C+1+C_0(2^{60}+1)$ and put
-\begin{equation}\label{eq:score}
+\[
            q_r=\fl{r/F},\qquad d_r=2^{60}q_r .
-\end{equation}
+\]
 At positive score $q_r$ the preparation of
 Proposition~\ref{prop:engine} at speed $d_r$ costs at most $2^r$,
 since $C_0(d_r+1)\le Fq_r$. If the search selected a list, carry
@@ -455,27 +436,29 @@ an \emph{offer}, consists of its score and either an answer or
 the prepared registers together with $A,B$ for eventual cleanup.
 At score zero we need no useful result.
 
-At any level satisfying \eqref{eq:localbound} with $q_r\ge p$,
-the output is reliable. It gives $g$ immediately or, on payment
-of the further cost of Proposition~\ref{prop:engine}, yields $m$
-satisfying \eqref{eq:clean}. We impose a deadline on preparation,
-even for arbitrary data, and use zero guards on all unverified
-divisors. Thus on every window the entire local routine takes at
-most $2^{C_1(r+1)}$ instructions for some absolute integer $C_1$.
-The program has no obligation to recognize an unreliable offer.
+\begin{localsearch}
+On every window the local routine costs at most $2^{C_1(r+1)}$
+instructions for an absolute positive integer $C_1$.
+If $v_{t+n+1}>0$, \eqref{eq:localbound} holds and $q_r\ge p\ge1$,
+it produces a \emph{reliable offer} of score $q_r$. This gives $g$
+immediately or yields $m$ satisfying \eqref{eq:clean} within the
+further cost of Proposition~\ref{prop:engine}.
+\end{localsearch}
+Indeed $q_r\ge p$ implies $r\ge Fp\ge Cp$, so the preceding checks apply. On arbitrary data we enforce the preparation deadline and
+guard all unverified divisors against zero. The program need never
+recognise reliability.
 
 \subsection{Search schedule}
 
-At stage $H=0,1,\ldots$ put $T=2^{H+1}$. First advance an ordinary
-Euclidean copy by $2T$ steps, returning the gcd if it ends.
-Thus for a continuing stage $v_{2T+1}>0$. For $h=H,H-1,\ldots,5$
-use the successive outer intervals
+At stage $H=0,1,\ldots$ put $T=2^{H+1}$. Advance a fresh Euclidean
+copy by $2T$ steps, returning the gcd if it ends. Otherwise $v_{2T+1}>0$.
+For $h=H,H-1,\ldots,5$ take in turn
 \begin{equation}\label{eq:paths}
    I_h=[i_h,i_h+n_h],\qquad
       i_h=T-2^{h+1},\qquad n_h=2^h-8 .
 \end{equation}
-The first begins at zero. The starts move to the right by $2^h$
-at a time and the lengths approximately halve.
+The first interval starts at zero. From $I_h$ to $I_{h-1}$ the start moves
+$2^h$ places to the right and the length roughly halves.
 
 For each $I_h$ follow one path of subintervals from level $h$
 down to level 5. At level $r$ the current interval has length
@@ -506,34 +489,25 @@ in the stage together cost $O(T)$. An independent copy of Euclid
 may run at one division per simulated instruction to ensure the
 bound $O(1+\ell)$.
 
-Positions and budgets can be
-implemented with a fixed number of counters. A counter is represented
-by a pair of heads on the ordinary Euclidean sequence, with the value
-equal to the difference of their indices. Each head stores two
-successive values. Advancing one head increments or decrements the
-counter. If a head reaches the end the program can return the gcd.
-The first entries of the heads are strictly decreasing along the
-sequence, so equal positions can be tested by comparison. Section~\ref{sec:arithmetic}
-gives the comparison rule. Resetting and copying a counter take a
-bounded number of instructions. All these counters use the original
-pair for their initial heads. Trial computations have separate storage.
+\paragraph{Implementing the deadlines.}
+Represent a counter by two heads on the original Euclidean path.
+Each head holds two successive values. The difference of the head
+indices is the counter value, initially zero. Advance one head to
+increment, the other to decrement. If either reaches the end,
+return the gcd. Since the first entries strictly decrease, comparing
+them tests equality of positions (Section~\ref{sec:arithmetic}).
+Reset and copy take constant time.
 
-More explicitly, keep a head at each current outer start, advancing by
-$2^h$ for the next start, and preserve it while handling its path.
-Keep only the current interval start and a bounded number of copies
-for a bisection. The successive powers of two giving the outer sizes
-and inner sizes are obtained by unary halving, stopping at 32.
-Start the trial budget at one and double it down a path.
-A loop needing a number of steps given by a counter takes a copy
-and decrements it. Halving or doubling thus takes linear time in
-the value being changed and the geometric sums above still apply.
-The tests involving the levels and the preparation of counters
-for the level numbers cost a polynomial in $h$ per path,
-which is absorbed by $O(2^h)$. Simulate one trial instruction at a
-time with constant overhead, keeping a separate budget. In
-particular a timeout in a unary control calculation is enforced
-one instruction at a time. There are only a fixed number of nested
-loops and simultaneous counters.
+Keep a head at the outer start and advance it by $2^h$ between paths.
+A bisection needs only the current start and a fixed number of copies.
+Obtain both outer and inner sizes by halving successive powers of two
+down to 32. Double the trial budget from one down each path.
+To repeat an operation, decrement a copy of its count. Thus unary
+halving and doubling cost linear time in the value being changed,
+covered by the same geometric sums. Level arithmetic costs a polynomial
+in $h$ per path, absorbed by $O(2^h)$. Simulate each trial instruction,
+including unary control, with constant overhead and decrement a separate
+budget. The nesting depth, number of counters and trial storage are fixed.
 
 \subsection{Proof of the worst-case bound}\label{sec:worst}
 
@@ -551,9 +525,9 @@ already finished, then
 \]
 since $v_{s+2}<v_s/2$ and $v_{2T}\ge g$.
 There is a first safe interval $I_h$ in \eqref{eq:paths} with
-\begin{equation}\label{eq:controlled}
+\[
             h\ge H-p,\qquad \log(v_{i_h}/g)\le p2^h .
-\end{equation}
+\]
 Indeed this last logarithmic bound holds at $H$. If an interval
 is unsafe then
 $\log(v_{i_h+n_h}/g)\le\tfrac12\log(v_{i_h}/g)$.
@@ -567,12 +541,12 @@ $5\le r\le h$ of its path with selected left endpoint $t$
                 D(t,t+n_r)\le p2^r+2 .
 \end{equation}
 The additive constant follows by summing a geometric series.
-Put $k=Fp+5$. If
+Put $r_*=Fp+5$. If
 \[
-            H\ge p+2k+C_1(k+1),
+            H\ge p+2r_*+C_1(r_*+1),
 \]
-the search at level $k$ is eligible and fits its budget $2^{h-k}$.
-Consequently the retained offer has score at least $p$. Whatever
+the search at level $r_*$ is eligible and fits its budget $2^{h-r_*}$.
+By the local search lemma the retained offer has score at least $p$. Whatever
 its level $r$, it is reliable by \eqref{eq:short}, and $2r\le h$.
 
 For an offer needing a final calculation we have
@@ -600,7 +574,7 @@ $P=j+1$. Then
   \bitlen(L)\le(C+1)P,\qquad
   P\,2^{C(P+1)}\le 2^{j+C(j+2)}\le 2^{2C}L .
 \]
-Since $\lambda\le L$, we may take $B=(C+1)(2^{2C}+1)$.
+Since $\lambda\le L$, we may take $B_0=(C+1)(2^{2C}+1)$.
 The separate race with Euclid gives \eqref{eq:euclid} and also
 handles all zero arguments.
 
@@ -629,7 +603,7 @@ for the return, with the same extra charge for a remainder. Since
 $c+s\le N$ and the halt is never a zero test, the inequality follows.
 This proves Theorem~\ref{thm:worst}.
 
-\begin{corollary}[Three instructions suffice]\label{cor:copies}
+\begin{corollary}[Three instruction types suffice]\label{cor:copies}
 With the same $k$ registers and at most $t(a,b)+1$ instructions,
 a fixed table can compute the gcd using just a remainder assignment
 with a jump, a branch on zero and a halt returning a register.
@@ -650,19 +624,27 @@ further halt. Starting with $n$ lines gives at most $nk^k+1$ lines.
 
 \section{Control of the arithmetic}\label{sec:arithmetic}
 
-We now prove Proposition~\ref{prop:engine}. First we describe the
-arithmetic available at a fixed speed. We give the clock and table
-constructions of \cite{fixed} explicitly, including the deterministic
-rule for selecting a quotient. A comparison costs a bounded number
-of calls. For $x,y>0$,
+We prove Proposition~\ref{prop:engine} in three steps. This section
+builds arithmetic at a fixed speed. Section~\ref{sec:block} uses it to
+reduce a pair while preserving its gcd, and Section~\ref{sec:improve}
+supplies the initial registers and restarts the calculation.
+
+A signed quantity is a displacement from a large positive centre.
+For example, if the quotient is one, taking the remainder of $U+x$
+by $V-y$ adds the displacements and moves the centre to $U-V$.
+Pairs of consecutive Fibonacci numbers provide a clock of decreasing
+centres. A table encoded by the Chinese remainder theorem supplies
+short integer combinations and estimates of quotient digits.
+We give the constructions of \cite{fixed} explicitly, including
+the deterministic choice of a quotient.
+
+We can compare displacements at a common centre and positive unit
+by comparing their encodings. For $x,y>0$,
 \[
-        x<y\quad\Longleftrightarrow\quad
-        r=x\rem y>0\quad\text{and}\quad r\rem x=0 .
+ x<y\quad\Longleftrightarrow\quad r=x\rem y>0\quad\text{and}\quad r\rem x=0 .
 \]
-Indeed $r\le x$, so a positive multiple of $x$ here must equal $x$.
-Check zeros separately. In particular we can compare displacements
-whenever the two encodings have the same center and use the same
-positive unit.
+Indeed a positive multiple of $x$ no larger than $x$ must equal $x$.
+Check zeros separately.
 
 \subsection{Representations and layers}
 For positive integers $d,n$ put
@@ -670,7 +652,9 @@ For positive integers $d,n$ put
  D=2^d,\quad A=D^n,\quad B=A^8,\quad K=A^4 B^{127},
  \quad J=B^{128}.
 \]
-We will use $d\ge2^{60}$ and $n\ge8$ chosen below, with
+Here $D$ is the radix for division, $B$ bounds the table encoding,
+and $K,J$ set the scales of the two stages.
+We use $d\ge2^{60}$ and $n\ge8$ chosen below, with
 $n=2^{O(d)}$. One block consists
 of a main stage at scale $Z=Kx$ and possibly a reader at scale
 $Z=Jw$. Its input is prepared for integers $x>y>0$. Its output will be
@@ -709,8 +693,8 @@ the initial data for the first block.
  & Stored values and bounds & Preparation and update \\
 \midrule
 Raw & $H+z$ with $|z|\le Z$.
- & Start with the input pair at the opening center. Each layer
- encodes its raw outputs at the next center. \\[3pt]
+ & Start with the input pair at the opening centre. Each layer
+ encodes its raw outputs at the next centre. \\[3pt]
 Word & $H+u\omega(W)$ for both $W=V,V_-$, with $|u|\le B^2$.
  Both registers are integral even for fractional $u$.
  & Setup supplies constants. The opening conversion gives $1,y/x$.
@@ -726,7 +710,7 @@ Main stage & Raw $u,v$ and words $\lambda u,\lambda v$ with
 Reader & The main stage supplies multiples of $w$ and combinations
  of $c,w$ for $0<B^{64}w<x$. The scale is $Jw$.
  & Recover $c\rem w$ without storing the full quotient. Return $w$
- or complete the next main pair at its new center. \\[3pt]
+ or complete the next main pair at its new centre. \\[3pt]
 Renewal & Scaled copies of the list $\pi(x,y)$ of
  Section~\ref{sec:improve}, all with the same $x>y\ge0$.
  & Start with the opening list. Apply the same choices to every
@@ -761,8 +745,12 @@ retaining a fixed list of constants. The cost per layer can depend
 on these counts. It is independent of $d,n$ and the table size.
 \end{lemma}
 
-We prove the lemma through the end of the clock construction. We use finite sets
-of positive multiples of $V$ as part of the clock. Include
+\paragraph{Shifting, adding and subtracting.}
+We first form all results at the temporary centre $32V$. The next
+two subsections give multiplication, floors and table access. We
+finish the proof by moving every output to the next clock index.
+
+Include in the clock the positive multiples
 \begin{equation}\label{eq:masks}
      (ma+b)V,\quad 0\le a\le2^{26},\quad 1\le b\le2^{26},
 \end{equation}
@@ -771,13 +759,9 @@ for
   m\in\{0,B,B^8,B^{15},B^{15}+1,B^{16},B^{16}+1,
                  F_{63},F_{64},F_{65},R,R+1\}.
 \]
-Here $R$ is the table parameter. Include a matching copy with
-$V_-$ for $V$. An operation described using the values at the
-current index will first give displacements at center $32V$.
-We explain below how to move these to the next index and regenerate
-the clock itself.
+Here $R$ is the table parameter. Include the same multiples of $V_-$.
 
-For $|z|\le V$ we can translate from a large center $U_0$ to a
+For $|z|\le V$ we can translate from a large centre $U_0$ to a
 smaller one $U_1$ or reverse the sign by
 \[
  (U_0+z)\rem(U_0-U_1)=U_1+z,\qquad
@@ -787,7 +771,7 @@ It suffices that $U_1\ge2V$ and $U_0\ge2U_1+3V$. The necessary
 differences and sums here are among \eqref{eq:masks}.
 Thus two translated inputs give
 $(96V+x)\rem(64V\mp y)=32V+x\pm y$.
-A nonnegative raw value is available without a center as
+A nonnegative raw value is available without a centre as
 $(H+z)\rem H$. For $3\le b\le2^{20}$, $m$ from the displayed list
 and $|z|,|mz|\le V$, the quotient in
 \begin{equation}\label{eq:amp}
@@ -796,10 +780,14 @@ and $|z|,|mz|\le V$, the quotient in
 is exactly $m$. This supplies fixed multiplication, including
 $32V+Bz$ from the translated displacement $-z$.
 
-\subsection{Choosing a dividend from a measured remainder}
+\subsection{Multiplication and floors by a quotient probe}
 
-To extract an unknown multiplier we use positive $\Omega$,
-a known integer $l$ and a divisor $D_0=\Omega-\delta$ where
+Changing a divisor by $\delta'$ changes the remainder by $-q\delta'$
+if the quotient $q$ stays fixed. We choose a dividend that leaves
+room for this perturbation, then cancel a known part of $q$.
+
+For $u\ge0$ and $s=1$ or $B$, take a known positive integer $l$
+and a divisor $D_0=\Omega-\delta$ with
 \[
  \Omega\in\{65536V,4096V\},\qquad
  ls\delta=u\Omega,\qquad 16(u+2)^2\le ls .
@@ -831,6 +819,7 @@ If $u/s$ is integral the residual in this formula is already below
 $D_0$. Thus $m=q-l$ is $p$ or $p+1$, and equals $p$ at every exact
 integer.
 
+\paragraph{Extracting the product.}
 Use the \emph{same} offset $l$ for both dividends in the probe.
 For a displacement $\delta'$ with $|\delta'|,|q\delta'|\le V$ the
 formula is
@@ -850,8 +839,11 @@ Then $(3\Omega-\delta)\rem(2\Omega-\delta')=D_0+\delta'$.
 Take $\delta'$ to be either displacement of the word $1$ for
 a floor, or of the other factor for a product. A raw factor
 uses its single displacement. The bounds hold since
-$q\le 2B^{16}$ and $B^{20}|v\omega(W)|\le V$ for legal words $v$. For an integer multiplier or a table entry this gives
-the desired displacement directly. For a floor, use both word units as
+$q\le 2B^{16}$ and $B^{20}|v\omega(W)|\le V$ for legal words $v$. For an integer multiplier, including a table entry,
+this gives the required product directly.
+
+\paragraph{Correcting the floor.}
+Use both word units as
 $\delta'$ to obtain the word $m$. Form $ms$ and compare with $u$.
 Subtract one from $m$ just when $ms>u$. Since $B^2/s$ is integral,
 $m\le B^2/s$ even at the top of the range. Comparisons are made after
@@ -864,6 +856,9 @@ estimate is high, use offset $l+1$ instead of $l$ when probing the
 two word units. Both offsets are present in the clock.
 
 \subsection{Accessing the table}
+
+We encode the table in one integer. The address selects a modulus,
+and a remainder recovers the entry at a scale suitable for the probe.
 
 For a nonnegative integer table $f$ on $0\le j<N$ let $P=N!$. Take $R$
 a sufficiently large power of two and set
@@ -906,6 +901,7 @@ of the number of entries.
 
 \subsection{Advancing the clock}
 
+It remains to update the clock and recode the outputs of the layer.
 Include the two special registers also at $V_-$, and one more pair
 given by $2e_j-F_{j+448}Z$ at $j=i+1,i$. The first of these
 last two is $2V-H'$. Every pair is made from adjacent terms of a
@@ -961,9 +957,9 @@ than $1/D^8$, the error in \eqref{eq:rows} is at most
 $D/D^3+2D^3/D^8<1$. Take $s$ with $ps\equiv -1\bmod q$
 and $r=(ps+1)/q$. This includes the case $q=1$, with $s=0$, $r=1$.
 The other row always satisfies
-\begin{equation}\label{eq:second}
+\[
         q|sY-rX|\le s|qY-pX|+X,\qquad |sY-rX|<2X.
-\end{equation}
+\]
 
 For $1\le X\le D$ and $0\le Y\le D^2$ the fifth place gives
 $k=\fl{b/(a+1)}$. Indeed
@@ -1019,7 +1015,7 @@ retaining $x$ throughout. These multiplications fit in $Kx$.
 If the test succeeds take $w=z$ and keep $c$ for the reader.
 Otherwise multiply $V_z$ by $D$ until $S=D^h V_z\ge1$.
 Then $1\le S<D$ and $h\ge1$. We need the remainder of $c$ by $z$
-and its normalized version.
+and its normalised version.
 
 \paragraph{Division.}
 Starting with $V_c$ as dividend, use $h+1$ quotient digits with
@@ -1042,24 +1038,28 @@ If $c-M=0$, finish with $z$. Otherwise continue with
 $(z,c-M)$ and words $(S,R_0)$, preserving the gcd. This includes
 $c<z$ and $Q=0$.
 
-After completed rounds with total normalization count $e$ we have
+After completed rounds with total normalisation count $e$ we have
 $\lambda=D^e/x$. Every nonfinal round has $z\ge x/B^{64}$, hence
 $D^{512n-e}V_z\ge1$ and $e+h\le512n$. Thus there are at most
-$512n+1$ rounds and at most $512n$ normalizing multiplications.
+$512n+1$ rounds and at most $512n$ normalising multiplications.
 All the operations, including comparisons, are controlled by the
 actual registers. Neither the exponent $e$ nor $\lambda$ has to be
 computed separately.
 
 \subsection{Recovering a remainder without a quotient bound}
 Suppose $w=z>0$ passed the test $B^{64}w<x$. We need
-$y'=c\rem w$ on the next main center $H_*$, where
+$y'=c\rem w$ on the next main centre $H_*$, where
 $0<H_*\le Jw/64$. We may test the bare remainder immediately and
 return $w$ if it is zero. In general the quotient $c/w$ can be much
 larger than any word.
 
-The following calculation recovers exactly the displacement of
-the remainder, even in this case. Let $Z_R=Jw$, let $\nu$ be the opening Fibonacci coefficient
-defined below, and set $\widehat H=\nu Jw$, $L_0=1024\widehat H$.
+The difficulty is to add the new centre to the bare remainder.
+We first replace $c$ by a number congruent to it modulo $w$ whose
+quotient by $w$ has at most 128 base-$B$ digits. Recovering those
+digits will let us introduce $H_*$ in the last remainder operation.
+
+Put $Z_R=Jw$, $\widehat H=\nu Jw$ and $L_0=1024\widehat H$,
+where $\nu$ is the opening Fibonacci coefficient defined below.
 For $0\le j<128$ put
 \[
  t_j=\fr{B^jc/Z_R},\quad
@@ -1146,7 +1146,7 @@ bins take four, the address and lookup take five more, then the
 increment, trial product, final product and subtraction take four.
 All five entries can be obtained in parallel. Allow 256 layers per
 round for the rows, zero and threshold tests and final subtraction,
-and 64 per normalization or division digit, including loop control.
+and 64 per normalisation or division digit, including loop control.
 The two preparations at the beginning and end need at most 400 layers
 each. The main stage therefore uses at most
 \[
@@ -1182,7 +1182,7 @@ Every initial physical register of a clock or a word unit is a
 positive integer multiple of the scale unit ($x$ or $w$). Indeed
 $2^{24}U$ and $256B^{24}$ divide $K,J$. These cover the denominators
 in the formulas of Section~\ref{sec:arithmetic}. The largest coefficient
-is at most $B^{156}$. To check this, the center coefficient is at
+is at most $B^{156}$. To check this, the centre coefficient is at
 most $\nu J\le B^{129}$. The factors for the ordinary clock tracks
 in \eqref{eq:masks} are at most $2^{28}B^{16}$. For the special
 table tracks use $h=B^{24}P/U\le B^{24}$ and $T\le B$.
@@ -1192,7 +1192,7 @@ smaller terms with $V_-$.
 
 Take a fixed list of coefficients $\Gamma$ comprising the following.
 \begin{enumerate}
-\item Include the clock, center and word unit coefficients at
+\item Include the clock, centre and word unit coefficients at
 $(K,i_0),(K,i_1),(J,i_0)$.
 \item For every required additional bare quantity or physical input
 of the reader include both coefficients of $\alpha c+\beta w$.
@@ -1220,7 +1220,7 @@ nonnegativity. This gives the promised 400-layer opening conversion.
 It also gives the $\alpha c$ terms, since $c\le 2x$ and
 $2\alpha\le K/2$.
 
-The next main center is $H_*=\nu Kw\le Jw/64$ by
+The next main centre is $H_*=\nu Kw\le Jw/64$ by
 Section~\ref{sec:clock}. The reader can therefore supply the one
 missing register $H_*+y'$. For a zero $y'$ the calculation may
 simply return $w$.
@@ -1232,7 +1232,7 @@ rule directly. For a physical register of a word $e$ the target is
 \[
                   \alpha_* w+\beta_* (e w)
 \]
-with $\alpha_*,\beta_*$ the new center and word unit coefficients.
+with $\alpha_*,\beta_*$ the new centre and word unit coefficients.
 First obtain raw $ew$ by variable multiplication. Apply the digit
 rule to $w$ and $ew$ in parallel, then add. The same prescription
 works for the reader words. Each term is at most $B^{159}w\le Kx/2$,
@@ -1262,7 +1262,7 @@ zero, and branching on zero. Call this the auxiliary machine.
 It can compare by truncated subtraction. We will simulate it on
 the original model.
 
-\begin{lemma}\label{lem:constants}
+\begin{lemma}[Computing the initial coefficients]\label{lem:constants}
 Given $d\ge 2^{60}$ the auxiliary machine can compute in $2^{O(d)}$
 steps the coefficients of all initial registers of the block.
 All are of the form $ax$ except one of the form $Mx+y$ with
@@ -1314,11 +1314,9 @@ the lemma.
 
 \subsection{A renewable list}
 
-Here is the key to realizing the auxiliary computation. A remainder
-cannot exceed its dividend, but the unit in which we represent an
-integer can decrease. We decrease it by a unimodular reduction, so
-that we can still recover the desired gcd when the simulation ends.
-We first give a fixed finite circuit that supplies the next unit.
+A remainder cannot exceed its dividend, but the unit in which we
+represent an integer can decrease. We decrease the unit by a unimodular
+reduction so we can recover the gcd when the simulation ends.
 
 Fix an integer $l\ge65$. In this subsection use the constants
 \[
@@ -1375,7 +1373,7 @@ The quotients are $m,1,1$ by $V\ge16W$. The two pure multiples
 used are supplied since $(b+1)V_0\le J_0$. Reverse signs for the
 other output. This allows retention, addition and sign reversal.
 Comparisons give absolute values. To read a nonnegative displacement
-without its center, reduce its positive encoding by $V_t x$.
+without its centre, reduce its positive encoding by $V_t x$.
 
 A fixed coefficient $a<b^j$ costs at most $2j$ such steps when
 $au$ is small. Recursively form $\fl{a/b}u$ and retain $u$.
@@ -1465,10 +1463,10 @@ The induction applies at $3h,2h$ by the choice of weight, and
 $64(u+v)\le hc$ gives quotient one. Equal signs in the two operands
 give the difference. Compare $hc+u$ with $hc+v$, available by the
 induction at $h$, to truncate negative differences to zero.
-For selection compare the test value at center $hc$ with $hc$ and
+For selection compare the test value at centre $hc$ with $hc$ and
 keep the indicated child. This proves the claim.
 
-Choose a fixed $h$ at least all the weights in the initialization,
+Choose a fixed $h$ at least all the weights in the initialisation,
 transition and output circuits and take $l\ge\max(65,h^2)$.
 The next common integer is $c'=hc$, for which $64a_i'\le c'$.
 The claim supplies multipliers $c',c'+1,c'+a_i'$ on every coordinate
@@ -1478,7 +1476,7 @@ retained as well. There is no need for a register holding $c$.
 
 Start with one renewal to form the copies at $c=64$ with all
 auxiliary values zero. Increment one value $d$ times to supply
-the input, then initialize the auxiliary state, simulate the $t$
+the input, then initialise the auxiliary state, simulate the $t$
 steps and extract the outputs. The choice of $h$ includes the
 increment circuit. The number of physical registers and the cost
 per simulated step are fixed. Every renewal preserves the gcd
@@ -1515,12 +1513,18 @@ setup cost and $n$ proves the proposition.
 
 \section{Preparing the list from a few residues}\label{sec:progression}
 
-We prove Proposition~\ref{prop:sample} in the next two sections.
-Fix $H_0\ge2$ throughout. A bounded number of operands or commands
-means bounded in terms of $H_0$ alone. In the existence argument we
-can choose the operands and the order of operations with full
-knowledge of the segment. The program of Section~\ref{sec:cert}
-enumerates all such descriptions.
+We seek the opening list of Proposition~\ref{prop:sample}. Two
+configurations of residues will suffice. From many well-separated
+residues we build an arithmetic progression by repeated differences.
+From two very close residues we amplify the gap while keeping a common
+centre. Section~\ref{sec:mass} shows that a sufficiently long segment
+of small average logarithmic decrease forces one of these constructions.
+
+Fix $H_0\ge2$. All bounds on the number of operands and commands
+depend only on $H_0$. Here we can choose them with full knowledge
+of the segment. Section~\ref{sec:cert} enumerates the resulting
+descriptions. First we reserve enough of the path to ensure that
+a nonzero coefficient row cannot accidentally evaluate to zero.
 
 \subsection{Rows and a reserve of Euclidean divisions}
 
@@ -1577,7 +1581,7 @@ $v_0,\ldots,v_N$ has an extension through $v_{n'}$ satisfying the
 lemma for the depths in use. The available values have their own
 expression trees. We include their initial depths in $E_1$ and
 count only the new operations in a construction from those values.
-The additional depth depends only on $H_0$. Common normalization
+The additional depth depends only on $H_0$. Common normalisation
 divides all evaluated values by the same positive unit and leaves
 the integer rows unchanged. Thus nonzero rows in the following
 constructions never evaluate to zero. When we produce an arithmetic progression
@@ -1595,11 +1599,9 @@ unnecessary once the pure multiples are available.
 
 \subsection{A finite set in one interval}
 
-First consider the case in which the residues have no exceptionally
-small gaps. The following argument uses only a logarithmic number
-of points in the precision parameter.
+We need only logarithmically many points in the precision parameter.
 
-\begin{lemma}\label{lem:sparse}
+\begin{lemma}[Well-separated residues]\label{lem:sparse}
 Assume the reserve of Lemma~\ref{lem:reserve} as above.
 Suppose a finite set of available values in $[c,2c)$, with $c>0$,
 lies in $(0,1]$ and has gaps at least $2^{-P}$, $P\ge1$.
@@ -1654,14 +1656,14 @@ Write $U=d_n$, $V=d_{n-1}$ and $U=qV+R$. Among
 $d_1,\ldots,d_{n-2}$ each is at most $V/128$.
 At most one lies in $[R/4,4R]$. Thus at least $N_0$ are
 all below $R/4$ or all above $4R$. For each of these use
-\begin{equation}\label{eq:reflect}
+\[
                   (U-d_i)\rem(V-f),\qquad f=0,x .
-\end{equation}
+\]
 The dividend is available as the difference of two original
 points. In the low case the results are $R-d_i+qf$.
 In the high case they are $V+R-d_i+(q-1)f$.
 Indeed $(q+1)x\le d_i/L_0$, so both divisions stay on the
-indicated side of the same boundary. In the low case the centers
+indicated side of the same boundary. In the low case the centres
 are between $3R/4$ and $R$, and in the high case between
 $127V/128$ and $V$. They meet the requirements in
 \eqref{eq:pairs}, since consecutive selected distances differ by
@@ -1670,25 +1672,25 @@ high case.
 
 We now double the length of the shift interval $J_0$ times.
 Suppose $A_i+jX$ is available for $0\le j\le b$, starting
-with $b=1$, and the centers meet the size and spacing bounds
-of \eqref{eq:pairs}. Choose one extreme center as anchor so
-that at least half the centers are at distance at least half
+with $b=1$, and the centres meet the size and spacing bounds
+of \eqref{eq:pairs}. Choose one extreme centre as anchor so
+that at least half the centres are at distance at least half
 the diameter from it. Distances on this side are within a factor
 two. Retain at least a third of these within a factor $4/3$.
-For each retained center the differences from the shifted
+For each retained centre the differences from the shifted
 anchor give
 \[
                     D_i+jX\qquad(-b\le j\le b),
 \]
 where $D_i$ is the positive distance to the anchor. The quotients
 are one because all the former entries are within a factor two
-and the offsets are much smaller than the gaps. The new centers
+and the offsets are much smaller than the gaps. The new centres
 $D_i-bX$ have gaps at least $2L_0 X$, are at least $L_0 X$ and
 remain within a factor $3/2$, since $b\le 2(H_0+1)$.
 They still have the form $Z'\pm d_i$ with common sign.
 The new shift interval has length $2b$.
 
-There are enough centers for all steps. In the final family the
+There are enough centres for all steps. In the final family the
 unshifted distances $D_i$ are differences of two original points
 outside the closest pair. They are independent of $X$ by hypothesis.
 The preceding progression argument now gives the whole list, including
@@ -1701,7 +1703,7 @@ outputs have to be used. Their numbers are bounded in terms of $H_0$.
 
 Here is the complementary construction. Lay out a Euclidean segment
 on a line with edge lengths $\log(v_j/v_{j+1})$. Choose a vertex
-$h$ and normalize by $v_h$. Write
+$h$ and normalise by $v_h$. Write
 \[
       W_i=v_{h-i}/v_h,\quad l_i=\log W_i,\quad
       r_i=W_i\rem 1\quad(i\ge1),\qquad W_0=1 .
@@ -1718,7 +1720,7 @@ On either side the first vertex at or beyond distance $z$ and
 the next $b$ vertices then have distance at most
 $(k+z)(4\lambda)^{b+1}$, if the segment extends this far.
 
-\begin{lemma}\label{lem:tiny}
+\begin{lemma}[Amplifying a small gap]\label{lem:tiny}
 There is an integer $E_0\ge 4$, depending only on $H_0$, with the
 following property. Assume the reserve of Lemma~\ref{lem:reserve}
 as above. Take an integer $a\ge k$, put $P=a\lambda^{E_0}$ and
@@ -1738,7 +1740,7 @@ We will use bounds of the form $a\lambda^b$ for logarithmic sizes,
 where $b$ is fixed independently of $a,k$. Sums of finitely many
 such bounds and multiplication by fixed powers of $\lambda$ again
 give a bound of this form for large $k$. We first give the argument
-for a fixed number of moves, working only with the center $C$.
+for a fixed number of moves, working only with the centre $C$.
 This specifies a finite choice of exponents before $E_0$ is chosen.
 
 At a move, assume $-\log C$ and the logarithms of the positive
@@ -1791,22 +1793,22 @@ ensures
 \[
                     M_j>100(H_0+2)^2 M_{j-1}.
 \]
-Indeed $M_j\ge q\ge A-1$. Let $D$ be the final center.
+Indeed $M_j\ge q\ge A-1$. Let $D$ be the final centre.
 The bounds just proved control the logarithms of all multipliers,
-operands, reciprocal margins and reciprocal centers. They also
+operands, reciprocal margins and reciprocal centres. They also
 control the logarithms of the absolute coefficients in the expression
-for $D$ in terms of the initial center and the chosen $W_i$,
+for $D$ in terms of the initial centre and the chosen $W_i$,
 by $C'=(1+qt)C-tA$. Choose $E_0$ large enough that all those
 logarithms, and their sum with fixed multiplicities in these
 $J$ moves, are below $P/10$. This choice is independent of
 $a,k$. The bounds on distances used to obtain the estimates
 can be included in this choice, so all the required vertices exist.
 
-Retain the shifted values of the center in the moves. For $f=0,x$
+Retain the shifted values of the centre in the moves. For $f=0,x$
 and $d$ a subset sum of earlier $M_i x$, the identity
-\begin{equation}\label{eq:subset}
+\[
             (C+d)\rem(A\rem(C+f))=C'+d+Mf
-\end{equation}
+\]
 holds. Indeed $d+(M+q)f$ is below both margins in
 \eqref{eq:smargin} by $x\le2^{-P}$. This gives the inner
 remainder $S-qf$ and keeps the outer quotient equal to $t$.
@@ -1876,9 +1878,11 @@ have sum greater than one. For $k>0$ put
 \[
                     U(k)=\sum_{j<N,\ w_j\le k} w_j .
 \]
-We show that in the absence of a successful bounded construction,
-each passage from $k$ to slightly more than $k^2$ approximately
-doubles $U(k)$. The factor two in this statement is important.
+Suppose neither construction in Section~\ref{sec:progression} succeeds.
+Raising $k$ to just over $k^2$ roughly doubles $\log k$. We show
+that $U(k)$, corrected for the number of edges above the threshold,
+at least doubles too. Starting with order $N$ and limited by a total
+mass of $pN$, this growth will force $\log N=O(p)$.
 
 \begin{lemma}[One threshold]\label{lem:mass}
 Let $\lambda,k$ be integers with $2^\lambda\le k\le 2^{2\lambda}$.
@@ -1896,6 +1900,10 @@ for the segment.
 \end{lemma}
 
 \begin{proof}
+We first find a vertex at which very few well-separated positions
+can have substantial residues. We then use the Euclidean recurrence
+to charge the remaining small edges to large ones.
+
 With $E_0$ as in Lemma~\ref{lem:tiny}, set
 \[
  P_0=k\lambda^{E_0},\quad
@@ -1919,7 +1927,7 @@ holds for the entire part and suffices. The test gives
 \eqref{eq:pivot} throughout the part, since the interval joining
 a large edge to the chosen edge contains at most $k+d$ small mass.
 
-Use the normalized $W_i,l_i,r_i$ of the preceding subsection,
+Use the normalised $W_i,l_i,r_i$ of the preceding subsection,
 with $r_0=0$. Suppose neither construction there succeeds.
 For every $i$ we have
 \begin{equation}\label{eq:onegap}
@@ -1962,9 +1970,9 @@ $r_1=v_{h+1}/v_h\ge2^{-k}$ by the choice of the small edge.
 
 Assign to each mark $j$ the edges $j+1,\ldots,t$, where $t$ is
 the next mark or $b$ if there is none. If $t\ge j+2$, then
-\begin{equation}\label{eq:quietcost}
+\[
                   l_t-l_{j+2}\le\alpha_j+1 .
-\end{equation}
+\]
 Indeed $r_{j+2}\ge r_j$, and the recurrence gives
 $W_t=cW_{j+2}+dW_{j+1}$ and
 $r_t=c r_{j+2}+d r_{j+1}$ with the same integers $c\ge d\ge0$,
@@ -2059,7 +2067,7 @@ Enlarging the constant $C$ in the proposition ensures
 \]
 for $r\ge Cp$. The reserve lemma applies, and the mass bound forces
 one of the two constructions. Its chosen operands and outputs are
-on the original scale after undoing the common normalization.
+on the original scale after undoing the common normalisation.
 Every positive divisor and listed value is at least $v_{t+n}$,
 and the independent rows remain so on the original consecutive
 pair. This proves the proposition.
@@ -2158,7 +2166,7 @@ In \cite[\S\S4C--4F]{mosch} a certificate is a finite partial
 structure generated by the inputs. It records true remainder equations
 and tests. Every map preserving them must preserve the answer. For
 gcd the output must be generated and mapped to the gcd of the input
-images. The intrinsic cost minimizes the number of recorded
+images. The intrinsic cost minimises the number of recorded
 remainder equations. The same perturbation proof applies to any
 such certificate, since its values can be generated in order.
 Conversely the Euclidean equations with a zero test on the final
@@ -2196,7 +2204,7 @@ Every read costs one instruction. There are no numerical literals
 and the reader supplies neither a length nor an index. Registers
 other than the first can start undefined.
 
-\begin{theorem}\label{thm:passes}
+\begin{theorem}[Streaming gcd in one and two passes]\label{thm:passes}
 A single deterministic program with a fixed number of registers
 computes the gcd $g$ of any nonempty stream of $n$ natural numbers
 in one pass, within
@@ -2237,9 +2245,8 @@ Summing, using $r\le s$ and $ns\le L+n$, gives
 $r(1+\sum t_i)\le 2B'(L+n)$. This proves the first assertion.
 
 For two passes, find the least positive entry in the first pass,
-keeping zero until a positive entry arrives. For positive $x,y$,
-$x<y$ exactly when $z=x\rem y$ is positive and $z\rem x=0$.
-This uses three registers and at most seven instructions per update.
+keeping zero until a positive entry arrives. The comparison in Section~\ref{sec:arithmetic}
+uses three registers and at most seven instructions per update.
 Use the result as initial accumulator and read the entire stream
 again. Including one repeated entry leaves the gcd unchanged.
 For these $n$ updates we have $\sum x_i\le n+L$. Using the same
@@ -2303,7 +2310,7 @@ entry, it overwrites one register. Only $k-1<m$ values from the
 prefix can survive. We will show that no choice of these values
 and no amount of finite control suffices if the prefix cost is low.
 
-\begin{lemma}\label{lem:box}
+\begin{lemma}[Simultaneous linearity on a box]\label{lem:box}
 Let the terms of depth 0 be $0$ and the $m$ coordinates. At each
 round keep all terms and allow the remainder of any two of them.
 For this lemma put $x\rem 0=x$. For any $h\ge0$ set
@@ -2327,7 +2334,7 @@ At depth 0 take every $u_i=2$. Given $u$ at depth $h$, set
  p=B^4,\quad W=B^5,\quad R=Wp^m,\quad D=2WR,\qquad
  v_i=D u_i+Wp^i .
 \]
-The new center satisfies $2\le v_i\le D(B+1)\le B^{12+4m}$.
+The new centre satisfies $2\le v_i\le D(B+1)\le B^{12+4m}$.
 The box about $dv$ is inside the old box about $dDu$ since
 $R+1\le D$.
 
@@ -2409,162 +2416,68 @@ the build and replay commands. The development pins
 The \proofsource{docs/CLAIMS.md}{claim index} maps numbered results
 to Lean declarations and identifies the written proofs in the appendix.
 
-\paragraph{What the formal statements say.}
-The accompanying \texttt{remainder-complexity} library uses
-Lean 4 \cite{lean} and Mathlib \cite{mathlib}.
-All names below are in the \texttt{ShortGCD} namespace.
+\paragraph{Formal statements.}
+The library uses Lean~4 \cite{lean} and Mathlib \cite{mathlib}.
+The names below are relative to \texttt{ShortGCD}. The register
+count and finite program are fixed before quantifying over inputs,
+scratch registers and speed parameters. The time in
+\eqref{eq:allrates}--\eqref{eq:euclid} is the least uniform bound
+over scratch contents. Remainder calls are counted separately.
 
-The theorem \path{Acceleration.counterexample} in
-\proofsource{ShortGCD/Acceleration/Main.lean}{\texttt{Acceleration/Main.lean}} quantifies first over the register
-count and the program, then over all inputs and speed parameters. The program is deterministic.
-Every run from the two input registers, with arbitrary initial values
-elsewhere, returns the gcd within the instruction bound. The time
-used in \eqref{eq:allrates}--\eqref{eq:euclid} is the least such
-uniform bound. A separate relation counts remainder calls.
-The theorem gives a finite exceptional set for every positive
-coefficient of $\log a$, even with a non-strict inequality.
+The standalone statement
+\proofsource{ShortGCD/Primitive.lean}{\texttt{Primitive.FastGCD}}
+imports only Mathlib. The program cannot read the time budget.
+An uninitialised read or a zero divisor gives no result.
+Corollary~\ref{cor:copies} supplies the three instruction types.
+The recursive translation has one body per internal function and
+bounds the combined stack lengths by $2k+4$ on every prefix.
+The transition count \eqref{eq:ticks} includes the halt.
 
-The self-contained statement \texttt{Primitive.FastGCD} in
-\proofsource{ShortGCD/Primitive.lean}{\texttt{Primitive.lean}} imports only Mathlib. Reading an uninitialised
-register or using a zero divisor gives no result. The function
-\texttt{run} takes a time budget inaccessible to the program.
-The theorem \proofsource{ShortGCD/Acceleration/Primitive.lean}{\texttt{Acceleration.primitive\_counterexample}} proves
-this statement via Corollary~\ref{cor:copies}, formalised in
-\texttt{NoCopies.lean}.
-
-Returning to \texttt{Acceleration/Main.lean},
-\texttt{Acceleration.recursive\_counterexample}
-gives a single body per internal function, a tail-recursive head and
-bodies, and a bound of $2k+4$ on the combined stack lengths on
-\emph{every prefix}, for $k$ registers. The cost in this statement
-counts remainder calls. The theorem \texttt{Recursive.not\_main\_conjecture}
-negates the proposed lower bound for finite recursive programs
-with singleton bodies and a two-variable head. Its definition allows
-internal calls in arbitrary positions.
-The general timing formula \eqref{eq:ticks} is
-\texttt{Register.Run.timing} in \texttt{TransitionCount.lean}.
-The theorem \texttt{Acceleration.all\_transitions} applies it to
-the gcd program and bounds every prefix of every run.
-
-There is also a proof of \texttt{Deterministic.not\_main\_conjecture}
-in \texttt{Deterministic/Main.lean}. This proof uses a different
-search for the starting registers, with a weaker rate. It works
-without the results in \texttt{Acceleration}. The two proofs share
-the bisection, fixed-speed calculation and program compiler.
-
-\paragraph{How to trace the proof.}
-The file \texttt{GreedyProbe.lean} proves the bisection and the
-selection estimate \eqref{eq:short}. The directory
-\texttt{Deterministic} implements the clock, table, arithmetic,
-descent, deadline mechanism, scheduling and simulation by register
-instructions. In \texttt{Acceleration} the main steps are as follows.
-\begin{itemize}
-\item \texttt{Sampling.lean} proves \texttt{window\_seeds}. It uses
-differences of integer binary logarithms as lengths. It gives
-bounded-depth expressions for every requested value, with a direct
-bound on the gcd of the pair. This suffices for the early cleanup in
-Section~\ref{sec:cert}. Once the Euclidean cutoff is exceeded,
-independence follows for \emph{any} accepted pair.
-\item The namespace \texttt{Acceleration.Formal} also gives the
-independent-row statement of Proposition~\ref{prop:sample}.
-In \texttt{Operands.lean}, \texttt{bounded\_operands} charges each
-leaf occurrence separately and bounds all intermediate values below
-by the last entry. The proof tracks the actual quotients and the
-sign of the determinant under changes of consecutive pair.
-The reserve, finite-set and small-gap lemmas are in
-\texttt{Guard.lean}, \texttt{SparseList.lean} and
-\texttt{ClosePoints.lean}. For Lemma~\ref{lem:mass},
-\texttt{OneThreshold.lean} uses the integer estimate at
-$2\lambda$. The rounding errors in total length telescope to less
-than one bit. Each edge whose integer length exceeds $k$ has real
-length greater than $k$, so its individual rounding error is at most
-$1/k$ times its real length. This recovers the stated factor
-$1+3/\lambda$.
-\item The files in \texttt{Binary} bound the cost of computing the
-integer parameters. Those in \texttt{Packet} simulate the computation
-and supply the actual initial registers. The interface theorem is
-\texttt{Packet.prepare}.
-\item In the namespace \texttt{Acceleration.Formal} the following
-results formalise the setup.
-Theorem \texttt{one\_layer} in \texttt{OneLayer.lean} advances an
-arbitrary fixed finite family of operations and all clock tracks
-at once. The last index of the clock can be any positive integer.
-Theorem \texttt{parameters} in \texttt{LinearParameters.lean} includes
-a fixed family of linear combinations. Theorem \texttt{renewal}
-uses the same next pair for every positive multiplier, and
-\texttt{Machine.simulate} in \texttt{FiniteControl.lean} encodes
-the branch labels by flags.
-\item In \texttt{Initialization.lean}, \texttt{Seed.engine} proves
-Proposition~\ref{prop:engine}. The input contains only the opening
-list and $d$. The first routine generates its own fuel. The second
-reads only the output registers of the first. Its transition bound
-uses $1+\fl{\fl{\log(x/m)}/d}$, which is a proof parameter.
-\item The directory \texttt{Local} implements the enumeration,
-checks and preparation with the stated cost bound.
-\texttt{Rate.lean} connects this search to the scheduler and proves
-the two integer inequalities \eqref{eq:allrates} and \eqref{eq:bits}.
-\end{itemize}
-For Theorem~\ref{thm:paths} the theorem
-\texttt{Evaluation.exact\_optimality} in
-\texttt{RecursiveCertificate.lean} applies a general lower bound by
-intrinsic cost. The files \texttt{OptimalPaths.lean} and
-\texttt{Perturbation.lean} prove the parallel and certificate
-bounds. Both size inequalities are formalised as integer bounds
-on the same pair, together with the exact first round containing $g$.
-The proof guide in \path{paper/deterministic-proof.md} gives the
-module dependencies and the older construction in more detail.
-
-Section~\ref{sec:stream} uses
-\texttt{Acceleration.streaming\_gcd} and
-\texttt{Acceleration.two\_pass\_gcd}. The file
-\texttt{Streaming/Collision.lean} proves that the same prefix works
-for every choice of retained terms. In \texttt{Streaming/Prefix.lean},
-\texttt{Streaming.Lower.obstruction} gives identical states just
-before the last read for $n\ge k+2$. The proof of
-\texttt{Streaming.Lower.overwrite} uses the lost slot to cover
-$n=k+1$ as well. Theorem \texttt{Streaming.Lower.log\_log} gives
-the quantitative lower bound. The file \texttt{Streaming/Capacity.lean}
-contains both the upper bound \texttt{Streaming.in\_place} and
-the equivalence \texttt{Streaming.capacity}.
-
-The additional time bound in \cite{lucas} holds even for an unknown
-repeated Euclidean quotient. The combined program and the exact
-Fibonacci threshold are formalised in \texttt{Lucas/Main.lean}
-and \texttt{Lucas/Cover.lean}, respectively.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean entry point \\
+\midrule
+Register program & \proofsource{ShortGCD/Acceleration/Main.lean}{\texttt{Acceleration.counterexample}} \\
+Three instruction types & \proofsource{ShortGCD/Acceleration/Primitive.lean}{\texttt{Acceleration.primitive\_counterexample}} \\
+Recursive lower bound refuted & \proofsource{ShortGCD/Acceleration/Main.lean}{\texttt{Recursive.not\_main\_conjecture}} \\
+Initialisation and descent & \proofsource{ShortGCD/Acceleration/Initialization.lean}{\texttt{Acceleration.Formal.Seed.engine}} \\
+Bounded operands & \proofsource{ShortGCD/Acceleration/Operands.lean}{\texttt{Acceleration.Formal.bounded\_operands}} \\
+Bisection & \proofsource{ShortGCD/GreedyProbe.lean}{\texttt{GreedyProbe.bisect}} \\
+Exact optimality & \proofsource{ShortGCD/RecursiveCertificate.lean}{\texttt{Evaluation.exact\_optimality}} \\
+One and two passes & \proofsource{ShortGCD/Acceleration/Streaming.lean}{\texttt{Acceleration.streaming\_gcd}, \texttt{Acceleration.two\_pass\_gcd}} \\
+Register threshold & \proofsource{ShortGCD/Streaming/Capacity.lean}{\texttt{Streaming.capacity}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+The \proofsource{paper/deterministic-proof.md}{proof guide} traces the
+dependencies and an earlier construction. A companion paper~\cite{lucas}
+combines the general bounds with a faster algorithm for repeated
+quotients, including consecutive Fibonacci numbers. See
+\texttt{Lucas/Main.lean} and \texttt{Lucas/Cover.lean}.
 
 \paragraph{Verification.}
-Run \texttt{./scripts/check.sh seeded-gcd} from the project root.
-The axiom audit of these results lists only
-\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
-The command \texttt{./scripts/replay.sh seeded-gcd} exports selected
-proofs with their dependencies and replays them with Lean's kernel,
-NanoDa and \texttt{con-ron} in verified mode.
+Run \texttt{./scripts/check.sh seeded-gcd} at the project root.
+The axiom audit lists only \texttt{propext}, \texttt{Classical.choice}
+and \texttt{Quot.sound}. The finite checks illustrate the arithmetic
+and misleading zeroes in the scan.
+Run \texttt{./scripts/replay.sh seeded-gcd} to export the selected
+proofs and their dependencies for replay by Lean's kernel, NanoDa
+and \texttt{con-ron} in verified mode.
 
-Two finite checks in the \path{scripts} directory accompany the proofs.
-\path{check_greedy_probe.py} and \path{check_seeded_gcd.py} test
-misleading zeroes in the scan and arithmetic using physical remainders.
-The scan check counts intervals through levels five and four
-separately. In Lean the last offer is made at level five and the
-loop stops on entering level four. In the renewal example, two
-Fibonacci inputs generate 678 entries of the opening list.
-The test replays two successive reductions along selected branches,
-including operations on the multipliers.
-
-The size of the finite program established in Lean makes a practical
-implementation unlikely. The correspondence of the
-formal model with the stated conjecture and the exposition here
-both merit independent review. The appendix gives further written
-results outside the formal verification.
+The enormous constants make a practical implementation unlikely. The correspondence between
+the formal model and the conjecture merits independent review.
+The results in Appendix~\ref{sec:search} have written proofs only.
 
 \appendix
 \section{Searching without bisection}\label{sec:search}
 
-We give two applications of the local search alone. They separate
-the role of the scan in Lemma~\ref{lem:bisect} from that of
-initialization. Throughout the appendix $a>b>0$, $g=\gcd(a,b)$,
-$S=\log(a/g)$ and $\Phi(S)=(1+S)/\log(2+S)$. Start the Euclidean
-path at $a,b$. A preliminary division would give the analogous
-bounds with $S=\log(b/g)$ for the randomized algorithm.
+What does local search achieve without the scan of Lemma~\ref{lem:bisect}?
+Start at $a>b>0$ and put $g=\gcd(a,b)$, $S=\log(a/g)$ and
+$\Phi(z)=(1+z)/\log(2+z)$, increasing for $z\ge0$.
+For the randomised algorithm a preliminary division would allow
+$S=\log(b/g)$ instead.
 
 \begin{theorem}[Trying only the initial interval]\label{thm:det}
 A fixed deterministic program $\seed$ trying prefixes of the
@@ -2596,24 +2509,19 @@ satisfying
 
 \subsection{The trial used at a given scale}
 
-Fix an integer $J\ge\max(4,C_1+2)$, where $C_1$ bounds the local
-cost in Section~\ref{sec:cert}. At budget $T=2^j$ put
-\[
-              r=\fl{j/J},\qquad n=2^r-8,\qquad q=q_r .
-\]
-Omit a trial if $r<5$ or $q=0$. At a given position $i$, check
-first for Euclidean termination within $n+1$ divisions. Then run
-the local search at level $r$ on the initial interval of length $n$
-of that suffix. Try the resulting offer with its prescribed speed
-$d_r$. The deadline of $T$ instructions applies to this whole trial,
-including the calculation and cleanup. As before, guard divisors
-and test positive answers for divisibility into both inputs.
+Fix an integer $J\ge\max(4,C_1+2)$ using the local search lemma.
+At budget $T=2^j$ put $r=\fl{j/J}$, $n=2^r-8$, $q=q_r$.
+Skip trials with $r<5$ or $q=0$. Starting at position $i$, check
+for Euclidean termination within $n+1$ divisions. Otherwise run
+the level-$r$ search on $[i,i+n]$ and try its offer at speed $d_r$.
+The deadline $T$ covers the entire trial, including cleanup.
+Guard divisors and check positivity and divisibility as before.
 
 Let $X\ge S$. For some sufficiently large absolute $A$ and all
 sufficiently large $X$, at any scale
-\begin{equation}\label{eq:band}
+\[
                    A\Phi(X)\le T\le A' (1+X)
-\end{equation}
+\]
 with $A'$ fixed, a failed trial implies
 \begin{equation}\label{eq:badprefix}
            v_{i+n+1}>0,\qquad D(i,i+n)>q2^r+2 .
@@ -2630,12 +2538,10 @@ a constant independent of $A$. This proves \eqref{eq:badprefix}.
 
 \subsection{The deterministic program and the two counts}
 
-At scales $T=1,2,4,\ldots$ use this trial at $i=0$. At each scale
-also spend $O(T)$ instructions on the additional prefix trials
-described below for the third assertion. Race ordinary Euclid
-throughout. The work through scale $T$ is $O(T)$. All running
-times here include the unary counters and the cost of enforcing
-the deadlines, as in Section~\ref{sec:deterministic}.
+At scales $T=1,2,4,\ldots$ try $i=0$ and spend $O(T)$ instructions
+on the extra trials of the next subsection. Race ordinary Euclid
+throughout. As in Section~\ref{sec:deterministic}, the cost through
+scale $T$ is $O(T)$ including counters and deadlines.
 
 \paragraph{The integer grid.}
 Take $X=\log a$ and the first $T\ge A\Phi(X)$. For $C$ sufficiently
@@ -2677,14 +2583,10 @@ Enlarging the constant handles bounded $S$.
 
 \subsection{Stability under a fixed initial string of digits}
 
-A fixed favorable prefix need not give any control over longer
-prefixes of nearby rational inputs. The additional trials let the
-program retain the benefit of such a prefix, however long the
-remaining path.
-
-Given a correct opening list, one can use Proposition~\ref{prop:engine}
-with a sequence of speeds to obtain $m$ in $O(\Phi(Z))$ instructions
-for $Z=\log(x/m)$. Restart at speed $d=2^{60}+l$ for
+A favourable prefix need not control longer prefixes of nearby
+rationals. Instead, reuse its opening list at several speeds.
+For a correct list put $Z=\log(x/m)$. To obtain $m$ in $O(\Phi(Z))$
+instructions, restart Proposition~\ref{prop:engine} at $d=2^{60}+l$ for
 $l=0,1,\ldots$, with budget $D2^{K l}$, where $K>C_0+1$ is fixed.
 Take $D$ large enough that the first $l$ with
 $(l+1)2^{K l}\ge 1+Z$ certainly suffices. For large $Z$ this $l$
@@ -2692,34 +2594,29 @@ is of order $\log Z$, and minimality gives
 $2^{K l}<2^K(1+Z)/l$. Summing the budgets gives the claim.
 The program needs neither $m$ nor $Z$ to schedule the attempts.
 
-At scale $T=2^j$, for each $5\le s\le j$ with $q_s>0$, allow
-$2^{j-s}$ instructions for an auxiliary prefix trial. Use the
-enumeration and tests of Section~\ref{sec:cert} at level $s$.
-Accept a verified immediate answer or run the preceding sequence
-of speeds on the selected list, followed by the two cleanup runs.
-Keep the guards, deadline and final divisibility check even if the
-prefix is unfavorable. These trials take $O(T)$ in total, including
-the overhead of forming the geometrically decreasing budgets.
+At scale $T=2^j$ give each $5\le s\le j$ with $q_s>0$ a budget
+of $2^{j-s}$ instructions. Run the level-$s$ prefix search and
+checks of Section~\ref{sec:cert}. Try the immediate answer or run the
+sequence of speeds on the selected list followed by cleanup.
+Keep the guards, deadline and final divisibility check.
+The budgets and the cost of forming them sum to $O(T)$.
 
-For $n_s=2^s-8$, suppose $v_{n_s+1}>0$ and
-$D(0,n_s)\le q_s2^s+2$. Section~\ref{sec:cert} then guarantees
-that the auxiliary trial at this fixed $s$ succeeds with a budget
-of $O_s(\Phi(S))$, since $Z\le S$ and the costs of the search
-and cleanup are bounded in terms of $s$. The first scale affording
-this budget is still $O_s(\Phi(S))$.
+Fix such an $s$ and put $n_s=2^s-8$. If $v_{n_s+1}>0$ and
+$D(0,n_s)\le q_s2^s+2$, the trial succeeds within $O_s(\Phi(S))$
+instructions by Section~\ref{sec:cert}, since $Z\le S$ and search
+and cleanup cost $O_s(1)$. The first scale allowing this budget
+is still $O_s(\Phi(S))$.
 
-Let $G$ be the union, over $s\ge5$ with $q_s>0$, of the interiors
-of the continued fraction intervals with $n_s+2$ prescribed digits
-whose first $n_s$ digits have total bit length at most $q_s2^s$.
-Throughout any one such interval's interior the corresponding
-prefix is present, including for rational points. The logarithmic
-decrease is at most the total digit length. Thus one auxiliary
-trial gives the asserted estimate in a neighborhood of every
-$t\in G$. If an irrational satisfies \eqref{eq:regular}, take
-arbitrarily large $N$ along the indicated subsequence and choose
-$s$ maximal with $n_s+2\le N$. Then $2^s$ is of order $N$,
-$q_s$ is of order $\log N$ and the required bound on the digit
-length holds for some such $s$. In particular $t\in G$.
+For $s\ge5$ with $q_s>0$, consider continued fraction intervals
+with $n_s+2$ prescribed digits whose first $n_s$ digits have total
+bit length at most $q_s2^s$. Let $G$ be the union of their interiors.
+Even rational points in each interior have the prescribed prefix.
+Since the digit lengths bound the logarithmic decrease, one fixed
+trial suffices throughout a neighbourhood of each $t\in G$.
+For an irrational satisfying \eqref{eq:regular}, take $N$ along the
+indicated subsequence and $s$ maximal with $n_s+2\le N$. Then
+$2^s\asymp N$ and $q_s\asymp\log N$, so eventually the first $n_s$
+digits meet the bound and $t\in G$.
 
 \paragraph{Dimension.}
 The set $E=[0,1]\setminus G$ is closed. Each irrational $t\in E$
@@ -2742,35 +2639,28 @@ $\sigma$-dimensional measure, and the rational points are countable.
 
 This finishes the proof of Theorem~\ref{thm:det}.
 
-\subsection{One random starting position per scale}\label{sec:coins}
+\subsection{Reusing random bits}\label{sec:coins}
 
-\begin{theorem}\label{thm:random}
-There is a randomized register program trying just one initial
-interval per scale that computes the gcd in expected time
-$O(\Phi(S))$. Every run is correct, takes $O(1+\ell)$ instructions
-and uses at most
-\[
-             (1-1/J)\log(1+S)+O(1)
-\]
+\begin{theorem}[One random trial per scale]\label{thm:random}
+A randomised register program trying one interval per scale computes
+the gcd in expected time $O(\Phi(S))$. Every run is correct, takes
+$O(1+\ell)$ instructions and uses at most $(1-1/J)\log(1+S)+O(1)$
 independent fair bits.
 \end{theorem}
 
 \begin{proof}
-For $T=2^j$ divide the positions $[T,2T)$ into $2^{j-r}$ blocks
-of length $2^r$. Use the first $j-r$ bits of a common random string
-to choose a block uniformly. Try only its left endpoint, using the
-trial with budget $T$ above. Run the scales in increasing order,
-advancing ordinary Euclid at least to position $T$ at scale $T$.
-Whenever an advance would pass the end, return the gcd.
-Skip the trial at the finitely many initial scales of insufficient
-level or score.
+At scale $T=2^j$ divide $[T,2T)$ into $2^{j-r}$ blocks of length
+$2^r$. The first $j-r$ bits of a common random string select a
+uniform block. Try its left endpoint with budget $T$, skipping
+the finitely many initial trials of insufficient level or score.
+Advance ordinary Euclid at least to position $T$, returning the
+gcd whenever an advance would pass the end.
 
-The number $j-r$ never decreases and grows by at most one per
-scale. Update the chosen block number by doubling and appending a
-bit when needed. To locate its start, multiply this number by $2^r$
-by repeated doubling, then add $T$. The geometric sum of the unary
-costs is $O(T)$. Each scale costs $O(T)$, and the last scale reached
-is $O(1+\ell)=O(1+S)$. This gives the bounds for each run.
+The bit count $j-r$ stays fixed or increases by one per scale.
+Append a bit to the block number when needed. To locate the start,
+multiply by $2^r$ by repeated doubling and add $T$. The unary
+costs sum to $O(T)$ through this scale. The last scale reached is
+$O(1+\ell)=O(1+S)$, giving both bounds for individual runs.
 
 Through the first $T\ge A\Phi(S)$ the cost is $O(\Phi(S))$.
 At this and each later possible scale let $D_T$ be the sum of the

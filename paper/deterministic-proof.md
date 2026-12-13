@@ -617,7 +617,7 @@ $B=T(C)+1$. All choices in this section are for the proof alone.
 
 ## Streams of arbitrary length
 
-[Section 9](seeded-gcd.pdf#page=28) uses the [three-instruction
+[Section 9](seeded-gcd.pdf#page=29) uses the [three-instruction
 theorem](#three-instructions-suffice). A [stream](../ShortGCD/Streaming.lean)
 begins with an entry in slot 0. A read stores the next entry in a
 specified slot, or returns a designated slot at end of input. Every

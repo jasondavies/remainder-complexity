@@ -57,10 +57,12 @@ independent simulation theorem. A threshold circuit of width $n$
 and depth $t$ can be evaluated by a fixed sequence of $9(t+6)$
 integer operations with polynomial bit bounds. The available
 operations are addition, ordered subtraction, multiplication and
-floor division. In the gcd application we account for constructing
-the constants and implementing the arithmetic by remainders.
-The finite transfers and the lower-bound implications are
-formalized in Lean.
+floor division. Conversely, a polynomial-length integer program
+with polynomial bit bounds gives a polynomial-size threshold circuit
+with depth linear in the program length. In the gcd application we
+account for constructing the constants and implementing the
+arithmetic by remainders. The finite simulations, their nonuniform
+family versions and the depth implications are formalized in Lean.
 \end{abstract}
 
 \noindent\textbf{Status.} AI-assisted research draft for independent
@@ -190,8 +192,10 @@ $2^{(n+3)^{640}}$.
 
 Section~\ref{sec:sum} proves the arithmetic identity used in both
 theorems. Section~\ref{sec:binary} supplies the input bits and gives
-the proof of Theorem~\ref{thm:program}. Theorem~\ref{thm:threshold}
-requires the additional argument in Section~\ref{sec:machine}.
+the proof of Theorem~\ref{thm:program}. Section~\ref{sec:reverse}
+gives a converse. A $k$-step program on $n$-bit inputs with bit bound
+$\ell$ translates to a circuit of depth $349(k+1)+1$ and width
+polynomial in $n+\ell+k$. Theorem~\ref{thm:threshold} requires the additional argument in Section~\ref{sec:machine}.
 In particular, its proof cannot simply insert the constants from
 Theorem~\ref{thm:program} into a remainder derivation.
 
@@ -543,30 +547,241 @@ in $[0,L]$. Apply Lemma~\ref{lem:registers} to the network and
 single final readout of Lemma~\ref{lem:compile}.
 \end{proof}
 
-\begin{corollary}\label{cor:tc}
-A language is in nonuniform $\TC$ if and only if, at each input
-length, its characteristic bit can be computed by a constant number
-of straight-line integer operations with polynomial bit bounds on
-all constants and wire values. The input string is supplied as a
-single integer with the length fixed externally.
-\end{corollary}
+\section{From integer programs to threshold gates}\label{sec:reverse}
+
+We give a finite converse to Theorem~\ref{thm:program}. The
+circuit ingredients are classical. Beame, Cook and Hoover~\cite{bch}
+use residue arithmetic and the geometric series for a reciprocal.
+Hesse, Allender and Barrington~\cite[Corollary 6.3]{hab} prove
+a uniform constant-depth result for division and iterated
+multiplication. We include a nonuniform construction to obtain
+explicit conversion bounds in the two models used here, and a
+proof in Lean of both directions.
+
+\begin{theorem}[Finite converse]\label{thm:reverse}
+Suppose a program of $k$ integer operations computes $f(x)$
+for $0\le x<2^n$, with all constants and wire values below $2^\ell$.
+Let $b\ge n+\ell+k+1$. For any
+\begin{equation}\label{eq:width}
+   w\ge W(b,116),\qquad
+   W(b,d)=\left((b+32)^{2^d}+1\right)^{3d+2},
+\end{equation}
+a width-$w$ circuit of depth $349(k+1)+1$ returns $f(x)$ in its
+final row, including high zeros. The input is padded to width $w$.
+\end{theorem}
+
+The polynomial bound on the width has very large degree. The key
+point is that the degree is independent of $k$. Expanding a long
+arithmetic program into a formula could incur exponential size.
+
+\subsection{One block of gates}
+
+Fix $b$. Put $M_j=(b+32)^{2^j}$, so $M_{j+1}=M_j^2$.
+A value available at stage zero is either constant or a fixed
+function of one input bit. At stage $j+1$ we allow any fixed
+function of a sum of at most $M_j$ nonnegative integers, each at
+most $M_j$ and each a fixed function of a stage-$j$ value.
+A value can be retained at subsequent stages by repeating its last
+construction with its children retained. A unary decoding is free
+at the same stage. There is no restriction on the \emph{size} of
+the decoded value. For instance it can be an integer with many
+bits determined by an index between 0 and $M_j$.
+
+A \emph{word at stage $j$} is a function of the inputs with values
+below $2^{M_j}$ and with every bit available at stage $j$.
+Statements can be relative to a subset of the inputs, provided the
+same functions and votes work on the entire subset.
+
+\begin{lemma}\label{lem:cells}
+Suppose the required input bits are present at fixed positions of
+a row. Any $M_d+1$ or fewer Boolean tests of stage-$d$ values
+can be put in a new row by $3d+1$ threshold levels of width
+$w\ge W(b,d)$.
+\end{lemma}
+
 \begin{proof}
-For the forward direction, pad the row with high zeros to polynomial
-width. A final level places the answer at bit zero and clears
-the other bits. Apply Theorem~\ref{thm:program}. Conversely, the
-operation sequence and its constants may be hardwired at the given
-length. Binary addition and ordered subtraction have constant-depth
-polynomial-size threshold circuits, for instance by the usual
-generate and propagate tests for the carries. For multiplication
-and division use Hesse, Allender and Barrington~\cite[Corollary 6.3]{hab}.
-All intermediate binary lengths are polynomial, so composing a
-bounded number of such circuits suffices.
+A test of a constant or one bit takes one level. Put $h=M_d+1$.
+For an update from stage $j$ write its sum as $S=\sum_i t_i$.
+For each $a$ from 0 to $M_{j+1}+1$, test $S\ge a$ by counting
+votes $[t_i>l]$ for $0\le l<M_j$. These are tests on the
+preceding values. There are at most $M_j^2$ votes per gate.
+The next level takes the conjunction of $S\ge a$ with the
+complement of $S\ge a+1$, for $0\le a\le M_{j+1}$. Replace
+unwanted equalities by false. An OR of the remaining equalities
+implements any test of the decoded output.
+
+Each of the three levels has fan-in at most $h$. Expanding the
+tests backwards from the output therefore requires at most
+$h^{3d+1}$ entries in any layer. Pad the other positions by
+constants. This fits~\eqref{eq:width}, including the largest quota,
+even if several inputs to a gate read the same position.
 \end{proof}
 
-The simulation includes no bitwise primitives in its arithmetic
-instruction set. It does allow nonuniform integer constants. We
-make no assertion that a uniform circuit can be translated into a
-uniform sequence with the same cost of preparing the constants.
+To check the stage counts, observe that two values
+$u,v<M_j$ can serve as arguments of an arbitrary lookup at stage $j+2$ by
+summing $u$ and $M_jv$ at the last step. To mask a word by a
+Boolean bit, apply this rule to each output bit and the mask.
+
+\begin{lemma}\label{lem:basic}
+For words at stage $j$ the following additional numbers of stages
+suffice.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Operation & Stages\\
+\midrule
+Addition of up to $M_j$ words & 10\\
+Multiplication of two words & 13\\
+Test $x\le y$ & 30\\
+Truncated subtraction $\max(x-y,0)$ & 42\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+
+\begin{proof}
+For addition put $N=M_{j+1}$. The total is below $2^N$ since
+$M_j2^{M_j}<2^N$. Retain all inputs to stage $j+1$.
+Apply the carry calculation of Lemma~\ref{lem:bits} with
+$n=N$ and base $B=2^{\bits(N+3)}\le2(N+3)<N^2$.
+Relative to stage $j+1$, stage 2 gives every base-$B$ digit by
+summing its individual bits with their local powers of two.
+Stage 3 gives the column totals. Stage 5 combines the low and
+preceding high parts by the pair rule. The inputs to this rule
+are below $B^2$. Stage 6 computes all flags~\eqref{eq:flags} by
+counting failures and stage 7 counts the flags for each digit.
+Stage 9 combines that count with the corresponding $s_j$ of
+the carry calculation by the pair rule, recovering the bits.
+All sums and individual contributions satisfy the stage limits.
+In particular the flags require only $N$ tests each. Including
+the initial retention gives 10.
+
+Multiplication sums shifted copies of the second operand masked
+by bits of the first. One stage gives room for the shifted words,
+two more implement the masks and ten add the results.
+
+For the comparison form
+\[
+                  y+(2^{M_j}-1-x)+1.
+\]
+The middle summand is the sum of the complemented bits times
+their powers of two. Each such product is a unary decoding of a
+bit. Three sums suffice, and bit $M_j$ of the result tests $x\le y$.
+With $x,y$ interchanged the low $M_j$ bits give $x-y$ when
+$y\le x$. Select those bits or zero by two complementary masks
+and a sum, costing 12 further stages.
+\end{proof}
+
+\begin{lemma}\label{lem:products}
+A product of at most $M_j$ words at stage $j$ is a word at
+stage $j+25$.
+\end{lemma}
+
+\begin{proof}
+Put $N=M_{j+2}$. The product $Y$ is below $2^N$. By
+Lemma~\ref{lem:grid} applied with width $N$ and length parameter
+$(N+3)^{8192}$, choose $N+2$ primes at most
+$(N+3)^{32}\le M_{j+8}$. Their product is at least $4\cdot2^N$.
+For each such $p$ reduce the inputs modulo $p$ in parallel by a sum
+of the contributions of their bits, using the powers of two reduced
+modulo $p$ as weights. This takes us to stage $j+9$.
+
+In the nonzero residues use a table of discrete logarithms to a
+fixed generator modulo $p$. Assign the logarithm zero to the
+zero residue as a placeholder. Count zero factors and sum
+logarithms in parallel. The two totals are at most $M_{j+10}$.
+Retain them for one stage to have strict inequalities and apply
+the pair rule. The table returns zero if there was a zero factor,
+and otherwise the generator raised to the sum of the logarithms
+modulo $p$. This supplies every $Y\rem p$ by stage $j+13$,
+including for an empty product.
+
+The estimate and correction in Lemma~\ref{lem:bits} now use
+$r=N+2$ primes. Each term of the estimate is at most $4r$.
+Allow two stages to compute and decode its sum. Each of the $r$
+representatives and the correction can be reduced modulo $2^N$
+by a unary lookup. Add these words in ten stages and keep the
+low $N$ bits. They represent $Y$ exactly.
+\end{proof}
+
+\begin{lemma}\label{lem:quotient}
+For words $x,y$ at stage $j$, $\fl{x/y}$ is a word at stage
+$j+116$, with output zero for $y=0$. The remainder, defined to be
+$x$ for $y=0$, takes at most 171 additional stages from stage $j$.
+\end{lemma}
+
+\begin{proof}
+Put $m=M_j$. Test all $0\le i<m$ for
+$2^i\le y<2^{i+1}$. For the successful index put $D=2^{i+1}$,
+$U=D-y$, and
+\[
+     R=\sum_{l=0}^{m-1}D^l U^{m-1-l}.
+\]
+Here $0<U\le D/2$ and $yR=D^m-U^m$. The shift of the dividend
+from $x$ to $x+1$ gives an exact quotient without a final comparison.
+Indeed $0<(x+1)U^m\le D^m$, whence
+\[
+          xD^m\le (x+1)Ry < (x+1)D^m .
+\]
+It follows that
+\begin{equation}\label{eq:exact}
+        \fl{\frac{(x+1)R}{2^{(i+1)m}}}=\fl{\frac{x}{y}} .
+\end{equation}
+Indeed, the middle expression after division by $D^m$
+lies in $[x,x+1)$, so dividing by the positive integer $y$
+cannot change the integer quotient relative to $x$.
+
+Use one stage to accommodate the constants, including $2^m$.
+Relative to stage $j$, stage 33 suffices for the two comparisons
+and their conjunction, and stage 43 gives $\max(D-y,0)$.
+Compute all powers by repeated inputs to one product in 25 more
+stages, the products of powers in 13 and the sum in 10. This gives
+$R$ at stage 91. Multiply by $x+1$ by stage 104, then take the
+indicated bits. Mask each result by its test in two stages and add
+in ten. For $y=0$ no index succeeds. The remainder follows by
+one multiplication and one truncated subtraction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reverse}]
+Store the input and the result of each instruction so far.
+There are at most $k+1$ such words. The program's literals can
+always be supplied as constant functions, whatever the size of
+the given finite list. To perform one instruction, combine
+Lemmas~\ref{lem:basic}--\ref{lem:quotient} and allow 116 stages.
+Read all $\ell$ bits of all the required words at the end of
+this block. By Lemma~\ref{lem:cells} this takes 349 levels,
+since $(k+1)\ell\le b^2\le M_{116}$. Start a fresh block on
+these bits at every instruction. This reuse of the width bound
+avoids expanding the entire computation into a formula.
+A last block reads the answer, which might itself be a literal.
+A single routing level places it in order and fills all higher
+positions with zeros.
+\end{proof}
+
+\begin{corollary}\label{cor:tc}
+For integer functions of a binary string, with the length fixed
+externally, the following models simulate each other with a
+constant factor in depth or length, allowing an additive constant.
+\begin{enumerate}
+\item Nonuniform polynomial-size threshold circuits with binary output.
+\item Nonuniform straight-line programs of polynomial length using
+the four integer operations above, with polynomial bit bounds on
+all constants and wires.
+\end{enumerate}
+In particular a language is in nonuniform $\TC$ if and only if its
+characteristic bit is given by a constant number of such operations.
+\end{corollary}
+\begin{proof}
+Arrange the output bits in order and clear the rest in one level
+if necessary. Theorem~\ref{thm:program} applies to this circuit
+on a padded input, which has the same numerical value. For the converse take $b=n+\ell+k+1$ in
+Theorem~\ref{thm:reverse}. The width is polynomial and every
+gate has at most that many votes. Thus the size is polynomial too.
+\end{proof}
+
+The two translations allow nonuniform constants. We make no
+claim of a uniform procedure with a bound on the cost of preparing
+those constants.
 
 \section{Returning to the two input integers}\label{sec:machine}
 
@@ -822,8 +1037,8 @@ with $l=5+t$ layers, and Theorem~\ref{thm:residues} gives
 
 \section{Verification and scope}\label{sec:checks}
 
-The Lean development is in \texttt{ShortGCD/Parallel/}. The
-following entry points are relative to \texttt{ShortGCD.Parallel}.
+The following Lean entry points are relative to
+\texttt{ShortGCD.Parallel}.
 \begin{center}
 \small
 \begin{tabular}{@{}ll@{}}
@@ -849,11 +1064,17 @@ descent and the prefix recurrence. The latter take the rate as a
 parameter. The proof of Theorem~\ref{thm:threshold} includes that
 machinery. The proof of Theorem~\ref{thm:program} uses the
 straight-line semantics of \texttt{ShortGCD.Packed.Elementary}.
-No external complexity-class assertion is required by either
-simulation. The conversion of the arithmetic bound in
-Proposition~\ref{prop:answer} into a polynomial bit-time estimate,
-the usual circuit padding conventions and the complexity-class
-argument in Corollary~\ref{cor:tc} are written deductions.
+
+The converse is in \texttt{ShortGCD.TC}. There,
+\texttt{Tiny.formula} and \texttt{block} implement
+Lemma~\ref{lem:cells}, \texttt{Word.product} proves the iterated
+product rule and \texttt{Word.div} uses \texttt{quotient\_exact}
+for division. The finite converse is \texttt{arithmetic\_converse}.
+For families, \texttt{to\_programs} and \texttt{to\_circuits} prove
+the bounds under our row convention, and \texttt{equivalence}
+specializes to constant depth. Conversion to the usual circuit
+conventions and the bit-time accounting in
+Proposition~\ref{prop:answer} are written deductions.
 
 From the repository root run
 \begin{verbatim}
@@ -869,8 +1090,11 @@ polynomial. Separate tests recover every input through 12 bits,
 check the simultaneous carry tests on all five-column sequences
 over $\{0,\ldots,6\}$ in base four, and exercise the Euclidean
 algorithm through $m=8$, including the endpoint $m=0$.
-They also lift its answers to small rational slopes. None of the
-proofs relies on enumeration.
+They also lift its answers to small rational slopes. For the
+converse we check the residue products including zero factors,
+and the shifted reciprocal method on every pair of words through
+eight bits, including division by zero. None of the proofs relies
+on enumeration.
 
 Our implication concerns the minimum cost of unrestricted
 derivations. It says nothing about how to choose such a derivation
@@ -880,6 +1104,12 @@ Section~\ref{sec:approx}. A depth lower bound for that computation
 alone would leave the original question open.
 
 \begin{thebibliography}{9}
+
+\bibitem{bch}
+P.~W. Beame, S.~A. Cook and H.~J. Hoover.
+\emph{Log depth circuits for division and related problems}.
+SIAM Journal on Computing \textbf{15} (1986), 994--1003.
+\href{https://homes.cs.washington.edu/~beame/papers/division.pdf}{Author copy}.
 
 \bibitem{hab}
 W. Hesse, E. Allender and D.~A. Mix Barrington.

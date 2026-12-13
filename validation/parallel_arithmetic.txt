@@ -3,3 +3,5 @@ Binary conversions 8191, nonzero corrections k 8178
 Exhaustive base-four carry tests on five columns 16807
 Dyadic inputs 87381, maximum Euclidean updates 12
 Positive lifted multiples 96820
+Products by residue logarithms 37449, zero products 17841
+Shifted reciprocal divisions 87381, exact lower endpoints 36

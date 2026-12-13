@@ -112,7 +112,12 @@ The [Lean transfer](ShortGCD/Parallel/Depth.lean) includes this
 quantifier and the stronger eventual version. Independently, a
 [fixed integer program](ShortGCD/Parallel/StraightLine.lean) can
 simulate a depth-$t$ circuit in $9(t+6)$ operations using
-polynomially many bits per word and nonuniform constants.
+polynomially many bits per word and nonuniform constants. The
+[converse](ShortGCD/TC/Converse.lean) translates a $k$-operation
+program into a circuit of depth $349(k+1)+1$ with width polynomial
+in $k$, the input length and the bit bound. Thus constant-length
+integer programs with polynomial bit bounds characterize
+[nonuniform $\mathrm{TC}^0$](ShortGCD/TC/Families.lean).
 
 **A matching bound for multiplier steps.** In a related model the state
 is just two numbers. A step chooses a positive multiplier $A$ from a
@@ -140,7 +145,7 @@ to check a single development.
 | [Deterministic sublogarithmic gcd by remainders](paper/seeded-gcd.pdf) · [TeX](paper/seeded-gcd.tex) | One algorithm including unsuccessful searches, tested against the Main Conjecture. |
 | [Shorter remainder derivations by extracting small prime factors](paper/packed-divisors.pdf) · [TeX](paper/packed-divisors.tex) | The shorter unrestricted upper bound, large hit sets and arbitrary input weights. |
 | [Euclidean steps with multipliers and cancellation](paper/multiplier-steps.pdf) · [TeX](paper/multiplier-steps.tex) | Matching step and hit bounds when the state is a pair and the multiplier comes from a fixed list. |
-| [Threshold circuits, integer division and short remainder derivations](paper/parallel-arithmetic.pdf) · [TeX](paper/parallel-arithmetic.tex) | Simulating a threshold layer and the circuit lower bound that a matching unrestricted lower bound would imply. |
+| [Threshold circuits, integer division and short remainder derivations](paper/parallel-arithmetic.pdf) · [TeX](paper/parallel-arithmetic.tex) | A two-way simulation with integer programs and a conditional circuit depth lower bound. |
 | [Sublogarithmic gcd with a fixed number of registers](paper/fixed-register-gcd.pdf) · [TeX](paper/fixed-register-gcd.tex) | One nondeterministic program under minimum convergent cost, including an all-branches-terminate variant. |
 | [The exact cost of certifying a greatest common divisor](paper/remainder-certificates.pdf) · [TeX](paper/remainder-certificates.tex) | Pointwise classification, equality with decision costs and exact register effects. |
 | [A deterministic remainder algorithm for Fibonacci and Lucas pairs](paper/lucas-gcd.pdf) · [TeX](paper/lucas-gcd.tex) | Logarithmic time in the index and sharp generation thresholds on Fibonacci pairs. |

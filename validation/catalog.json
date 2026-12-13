@@ -86,7 +86,8 @@
     "modules": [
       "Parallel.StraightLine",
       "Parallel.Depth",
-      "Parallel.Continuants"
+      "Parallel.Continuants",
+      "TC.Families"
     ],
     "checks": [
       "parallel_arithmetic"
@@ -98,7 +99,11 @@
       "Parallel.arithmetic",
       "Parallel.table_eval",
       "Parallel.Grid.binary",
-      "Parallel.answer_close"
+      "Parallel.answer_close",
+      "TC.arithmetic_converse",
+      "TC.equivalence",
+      "TC.Word.div",
+      "TC.Word.product"
     ],
     "also": [
       "Packed.fixed_packet",

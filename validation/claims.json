@@ -1410,11 +1410,68 @@
         "Parallel.Grid.compile"
       ]
     ],
-    "cor:tc": [
-      "Mixed",
-      "The forward arithmetic simulation is formalized. The class-level conventions and converse use the written argument and the division theorem of Hesse, Allender and Barrington.",
+    "thm:reverse": [
+      "Lean",
+      "All k instructions are simulated on the entire interval, including a final block and a routing level for the output. The width bound uses the input length, word bound and k.",
       [
-        "Parallel.arithmetic"
+        "TC.simulate",
+        "TC.place",
+        "TC.arithmetic_converse",
+        "TC.width_eq"
+      ]
+    ],
+    "lem:cells": [
+      "Lean",
+      "Threshold tests of bounded sums with unary decoding are compiled to a fixed number of rows. The block lemma specializes the output tests to binary words.",
+      [
+        "TC.Tiny.formula",
+        "TC.compile",
+        "TC.block"
+      ]
+    ],
+    "lem:basic": [
+      "Lean",
+      "Bounds for addition, multiplication, comparison and truncated subtraction at an arbitrary starting stage.",
+      [
+        "TC.Tiny.pair",
+        "TC.Word.sum",
+        "TC.Word.mul",
+        "TC.Word.le",
+        "TC.Word.sub"
+      ]
+    ],
+    "lem:products": [
+      "Lean",
+      "A simultaneous product via discrete logarithms on nonzero residues and reconstruction of the integer, with separate detection of zero factors.",
+      [
+        "TC.log_table",
+        "TC.via_logs",
+        "TC.Word.product_residue",
+        "TC.reconstruct",
+        "TC.Word.product"
+      ]
+    ],
+    "lem:quotient": [
+      "Lean",
+      "Shifted reciprocal identity and parallel selection for all binary words, including zero divisors.",
+      [
+        "TC.reciprocal_eq",
+        "TC.quotient_exact",
+        "TC.Word.trial",
+        "TC.Word.div",
+        "TC.Word.mod"
+      ]
+    ],
+    "cor:tc": [
+      "Lean",
+      "Two quantitative simulations and the equivalence at constant depth for nonuniform families under the stated row and integer conventions. Ordinary circuit padding is explained in the paper.",
+      [
+        "TC.Poly",
+        "TC.Programs",
+        "TC.Circuits",
+        "TC.to_programs",
+        "TC.to_circuits",
+        "TC.equivalence"
       ]
     ],
     "lem:lift": [

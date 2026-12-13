@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **6,072** explicit theorem and lemma declarations across **600** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **6,185** explicit theorem and lemma declarations across **618** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1073 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1186 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -51,8 +51,12 @@ Verify 82 selected statements with `./scripts/check.sh multiplier-steps --only l
 - [`ShortGCD.Parallel.table_eval`](../ShortGCD/Parallel/Packing.lean#L70)
 - [`ShortGCD.Parallel.Grid.binary`](../ShortGCD/Parallel/Binary.lean#L76)
 - [`ShortGCD.Parallel.answer_close`](../ShortGCD/Parallel/Continuants.lean#L137)
+- [`ShortGCD.TC.arithmetic_converse`](../ShortGCD/TC/Converse.lean#L43)
+- [`ShortGCD.TC.equivalence`](../ShortGCD/TC/Families.lean#L108)
+- [`ShortGCD.TC.Word.div`](../ShortGCD/TC/Division.lean#L66)
+- [`ShortGCD.TC.Word.product`](../ShortGCD/TC/Iterated.lean#L93)
 
-Verify 152 selected statements with `./scripts/check.sh parallel-arithmetic --only lean`.
+Verify 265 selected statements with `./scripts/check.sh parallel-arithmetic --only lean`.
 
 ### [Sublogarithmic gcd with a fixed number of registers](../paper/fixed-register-gcd.tex)
 
@@ -230,4 +234,5 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Space](index/Space.md) contains 144 entries.
 - [Streaming](index/Streaming.md) contains 85 entries.
 - [Supplement](index/Supplement.md) contains 43 entries.
+- [TC](index/TC.md) contains 113 entries.
 - [TwoSlots](index/TwoSlots.md) contains 147 entries.

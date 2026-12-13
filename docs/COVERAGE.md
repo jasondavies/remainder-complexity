@@ -102,9 +102,14 @@ model is faithfully represented by a Lean type.
   The [five-layer conversion](../ShortGCD/Parallel/Binary.lean),
   [integer program](../ShortGCD/Parallel/StraightLine.lean) and
   [Euclidean update bounds](../ShortGCD/Parallel/Continuants.lean)
-  are formal. Bit-time accounting and padding are written deductions.
-  The converse complexity-class simulation uses the
-  [division theorem](SOURCES.md#arithmetic-and-storage).
+  are formal. Every numbered result has a Lean proof. The
+  [converse](../ShortGCD/TC/Converse.lean) includes separate proofs
+  of [iterated multiplication](../ShortGCD/TC/Iterated.lean) and
+  [division](../ShortGCD/TC/Division.lean). The
+  [family comparison](../ShortGCD/TC/Families.lean) assumes the same
+  circuit width bound for all inputs of a length. Bit-time accounting
+  and conversion from ordinary circuit conventions to rows are
+  written deductions. The simulations allow nonuniform constants.
 * **[Multiplier steps](../paper/multiplier-steps.pdf).** The [Pivot
   library](../ShortGCD/Pivot/) proves the finite bounds for an adaptive
   path and a prescribed sequence, the two lists giving short paths,

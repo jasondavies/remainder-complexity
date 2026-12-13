@@ -204,7 +204,66 @@ def slopes():
     print(f"Positive lifted multiples {transfers}")
 
 
+def residue_product():
+    """Compute a product through logarithm tables and a binary correction."""
+    primes = (2, 3, 5, 7, 11, 13, 17)
+    t, r = prod(primes), len(primes)
+    bits = 15
+    assert 4 << bits <= t
+    data = []
+    for p in primes:
+        g = next(h for h in range(1, p)
+                 if len({pow(h, a, p) for a in range(p-1)}) == p-1)
+        log = {pow(g, a, p): a for a in range(p-1)}
+        log[0] = 0
+        data.append((p, g, log, (t // p) * pow(t // p, -1, p)))
+    tested = zeros = 0
+    for n in range(6):
+        for factors in product(range(8), repeat=n):
+            pieces = []
+            for p, g, log, z in data:
+                digits = [x % p for x in factors]
+                residue = 0 if 0 in digits else pow(g, sum(log[x] for x in digits), p)
+                assert residue == prod(factors) % p
+                pieces.append(residue * z % t)
+            estimate = sum((4*r*y) // t for y in pieces)
+            k = (estimate + r) // (4*r)
+            result = (sum(pieces) + (r-k)*t - (r*t) % (1 << bits)) % (1 << bits)
+            assert result == prod(factors)
+            tested += 1
+            zeros += result == 0
+    print(f"Products by residue logarithms {tested}, zero products {zeros}")
+
+
+def reciprocal():
+    """Evaluate all candidate shifts, including the case of no successful test."""
+    tested = endpoints = 0
+    for m in range(9):
+        for y in range(1 << m):
+            trials = []
+            for i in range(m):
+                d = 1 << (i+1)
+                u = max(d-y, 0)
+                value = sum(d**j * u**(m-1-j) for j in range(m))
+                active = d // 2 <= y < d
+                if active:
+                    assert y*value == d**m - u**m
+                trials.append((active, value, m*(i+1)))
+            for x in range(1 << m):
+                q = sum(active * (((x+1)*v) >> shift) for active, v, shift in trials)
+                assert q == (x // y if y else 0)
+                assert x - y*q == (x % y if y else x)
+                if y and x+1 == 1 << m and y & (y-1) == 0:
+                    assert next((x+1)*v*y == x << shift
+                                for active, v, shift in trials if active)
+                    endpoints += 1
+                tested += 1
+    print(f"Shifted reciprocal divisions {tested}, exact lower endpoints {endpoints}")
+
+
 if __name__ == "__main__":
     packed_updates()
     binary_inputs()
     slopes()
+    residue_product()
+    reciprocal()

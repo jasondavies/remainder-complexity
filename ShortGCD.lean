@@ -54,6 +54,7 @@ public import ShortGCD.Packed.Elementary
 public import ShortGCD.Parallel.Depth
 public import ShortGCD.Parallel.StraightLine
 public import ShortGCD.Parallel.Continuants
+public import ShortGCD.TC.Families
 public import ShortGCD.Hierarchy.Main
 public import ShortGCD.Modulus.Prime
 public import ShortGCD.Modulus.Cells

@@ -91,6 +91,8 @@ def check_catalog():
     require(set(records) == set(ledger) == set(PAPERS), "Update the paper and claim maps.")
     require(set(Path("paper").glob("*.tex")) == set(PAPERS.values()), "Uncataloged manuscript.")
     pages = {}
+    claim_map = read(Path("docs/CLAIMS.md"))
+    expected_claims = 0
     for tag, item in CATALOG.items():
         path = Path(item["source"])
         require(path.is_file(), f"No source file for {tag}")
@@ -103,9 +105,19 @@ def check_catalog():
         entry = records[tag]
         require(entry["tex_sha256"] == digest(path) and entry["pdf_sha256"] == digest(doc),
                 f"Stale files for {tag}. Rebuild the paper and audit the change.")
-        require(ledger[tag].keys() == statements(path).keys() == entry["results"].keys(),
+        results = statements(path)
+        require(ledger[tag].keys() == results.keys() == entry["results"].keys(),
                 f"Numbered results do not match for {tag}")
+        for key, (kind, line) in results.items():
+            number, page = entry["results"][key]
+            mode, detail, _ = ledger[tag][key]
+            pointer = (f"| [{kind} {number}](../{doc}#page={page}) "
+                       f"[TeX](../{path}#L{line}) | {mode} | {detail}")
+            require(claim_map.count(pointer) == 1,
+                    f"Stale or missing claim link for {tag} {key}. Run scripts/index.py --write.")
+            expected_claims += 1
         pages[doc] = entry["pages"]
+    require(claim_map.count("[TeX](") == expected_claims, "Unexpected claim links in docs/CLAIMS.md.")
     require(set(Path("paper").glob("*.pdf")) == set(pages), "Uncataloged PDF.")
     return pages
 

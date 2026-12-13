@@ -1314,7 +1314,7 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.FixedRegister.Pulses.Archive.Sized.den_le`](../../ShortGCD/WordLookup.lean#L51)
 - [`ShortGCD.FixedRegister.Pulses.Archive.Stores.den_pos`](../../ShortGCD/WordLookup.lean#L52)
 - [`ShortGCD.FixedRegister.Pulses.Archive.pair_coprime`](../../ShortGCD/WordLookup.lean#L54) private
-- [`ShortGCD.FixedRegister.Pulses.Archive.bounded_stores`](../../ShortGCD/WordLookup.lean#L68)
+- [`ShortGCD.FixedRegister.Pulses.Archive.bounded_stores`](../../ShortGCD/WordLookup.lean#L68) ✓
 - [`ShortGCD.FixedRegister.Pulses.Archive.exists_stores`](../../ShortGCD/WordLookup.lean#L148) ✓
 - [`ShortGCD.FixedRegister.Pulses.Archive.Sized.factor_eq`](../../ShortGCD/WordLookup.lean#L160)
 - [`ShortGCD.FixedRegister.Pulses.Archive.Stores.factor_bound`](../../ShortGCD/WordLookup.lean#L165)

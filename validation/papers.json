@@ -639,7 +639,7 @@
   },
   "seeded-gcd": {
     "pages": 36,
-    "pdf_sha256": "b2d0fc223e096c0e06feecc0368b202b34cb85713c8a8b6ae3bd5c2c449c6841",
+    "pdf_sha256": "6e0f51c02eae4d1ef74b746eb1b3416955ef706419bb528f5f37b9fbc2749356",
     "results": {
       "cor:copies": [
         "2.4",
@@ -718,7 +718,7 @@
         2
       ]
     },
-    "tex_sha256": "f8b171bc66933cacc8f1501b6ef130273ee8a1f2a8bad083398ea1a8479f3ec0"
+    "tex_sha256": "57c6fd509a3a7101086367e5cf79125b2a929c047b78add4200bdbf30b548691"
   },
   "shared-subtrees": {
     "pages": 10,

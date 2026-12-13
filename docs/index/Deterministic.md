@@ -548,50 +548,50 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Deterministic.Words.Word.shifted`](../../ShortGCD/Deterministic/Gates.lean#L92)
 - [`ShortGCD.Deterministic.Words.Word.probe_size`](../../ShortGCD/Deterministic/Gates.lean#L101)
 - [`ShortGCD.Deterministic.Words.Word.detect`](../../ShortGCD/Deterministic/Gates.lean#L105)
-- [`ShortGCD.Deterministic.Words.Word.floor`](../../ShortGCD/Deterministic/Gates.lean#L119)
+- [`ShortGCD.Deterministic.Words.Word.floor`](../../ShortGCD/Deterministic/Gates.lean#L119) ✓
 - [`ShortGCD.Deterministic.Words.Word.multiply`](../../ShortGCD/Deterministic/Gates.lean#L134)
-- [`ShortGCD.Deterministic.Words.Word.mul`](../../ShortGCD/Deterministic/Gates.lean#L142)
-- [`ShortGCD.Deterministic.Words.Word.mulR`](../../ShortGCD/Deterministic/Gates.lean#L149)
+- [`ShortGCD.Deterministic.Words.Word.mul`](../../ShortGCD/Deterministic/Gates.lean#L142) ✓
+- [`ShortGCD.Deterministic.Words.Word.mulR`](../../ShortGCD/Deterministic/Gates.lean#L149) ✓
 - [`ShortGCD.Deterministic.Words.Word.modulus`](../../ShortGCD/Deterministic/Gates.lean#L161)
 - [`ShortGCD.Deterministic.Words.Word.response`](../../ShortGCD/Deterministic/Gates.lean#L191)
-- [`ShortGCD.Deterministic.Words.Word.lookup`](../../ShortGCD/Deterministic/Gates.lean#L212)
+- [`ShortGCD.Deterministic.Words.Word.lookup`](../../ShortGCD/Deterministic/Gates.lean#L212) ✓
 
 ## ShortGCD.Deterministic.Grid
 
-- [`ShortGCD.Deterministic.Words.Site.step_zero`](../../ShortGCD/Deterministic/Grid.lean#L41)
-- [`ShortGCD.Deterministic.Words.Site.step_add`](../../ShortGCD/Deterministic/Grid.lean#L42)
-- [`ShortGCD.Deterministic.Words.Site.index`](../../ShortGCD/Deterministic/Grid.lean#L45)
-- [`ShortGCD.Deterministic.Words.Site.lane_eq`](../../ShortGCD/Deterministic/Grid.lean#L50)
-- [`ShortGCD.Deterministic.Words.Site.deck`](../../ShortGCD/Deterministic/Grid.lean#L53)
-- [`ShortGCD.Deterministic.Words.Site.jump`](../../ShortGCD/Deterministic/Grid.lean#L57)
-- [`ShortGCD.Deterministic.Words.Site.pos`](../../ShortGCD/Deterministic/Grid.lean#L64)
-- [`ShortGCD.Deterministic.Words.Site.bpos`](../../ShortGCD/Deterministic/Grid.lean#L65)
-- [`ShortGCD.Deterministic.Words.Site.unit_pos`](../../ShortGCD/Deterministic/Grid.lean#L66)
-- [`ShortGCD.Deterministic.Words.factor_mem`](../../ShortGCD/Deterministic/Grid.lean#L85)
-- [`ShortGCD.Deterministic.Words.label_mem`](../../ShortGCD/Deterministic/Grid.lean#L89)
-- [`ShortGCD.Deterministic.Words.is_track`](../../ShortGCD/Deterministic/Grid.lean#L99)
-- [`ShortGCD.Deterministic.Words.Bank.input`](../../ShortGCD/Deterministic/Grid.lean#L116)
-- [`ShortGCD.Deterministic.Words.Bank.maps`](../../ShortGCD/Deterministic/Grid.lean#L119)
-- [`ShortGCD.Deterministic.Words.Bank.comp`](../../ShortGCD/Deterministic/Grid.lean#L123)
-- [`ShortGCD.Deterministic.Words.Bank.pull`](../../ShortGCD/Deterministic/Grid.lean#L126)
-- [`ShortGCD.Deterministic.Words.jump_track`](../../ShortGCD/Deterministic/Grid.lean#L130) private
-- [`ShortGCD.Deterministic.Words.Bank.advance`](../../ShortGCD/Deterministic/Grid.lean#L154)
-- [`ShortGCD.Deterministic.Words.Bank.mask`](../../ShortGCD/Deterministic/Grid.lean#L171)
-- [`ShortGCD.Deterministic.Words.Bank.plain`](../../ShortGCD/Deterministic/Grid.lean#L182)
-- [`ShortGCD.Deterministic.Words.Bank.mixed`](../../ShortGCD/Deterministic/Grid.lean#L188)
-- [`ShortGCD.Deterministic.Words.Bank.special`](../../ShortGCD/Deterministic/Grid.lean#L196)
-- [`ShortGCD.Deterministic.Words.Here.move`](../../ShortGCD/Deterministic/Grid.lean#L213)
-- [`ShortGCD.Deterministic.Words.Here.flip`](../../ShortGCD/Deterministic/Grid.lean#L229)
-- [`ShortGCD.Deterministic.Words.Here.amplify`](../../ShortGCD/Deterministic/Grid.lean#L247)
-- [`ShortGCD.Deterministic.Words.Here.add`](../../ShortGCD/Deterministic/Grid.lean#L264)
-- [`ShortGCD.Deterministic.Words.Here.sub`](../../ShortGCD/Deterministic/Grid.lean#L273)
-- [`ShortGCD.Deterministic.Words.Here.times`](../../ShortGCD/Deterministic/Grid.lean#L283)
-- [`ShortGCD.Deterministic.Words.Here.take`](../../ShortGCD/Deterministic/Grid.lean#L294)
-- [`ShortGCD.Deterministic.Words.Here.amps`](../../ShortGCD/Deterministic/Grid.lean#L302)
-- [`ShortGCD.Deterministic.Words.Here.shift`](../../ShortGCD/Deterministic/Grid.lean#L318)
-- [`ShortGCD.Deterministic.Words.Here.congr`](../../ShortGCD/Deterministic/Grid.lean#L329)
-- [`ShortGCD.Deterministic.Words.Here.lt`](../../ShortGCD/Deterministic/Grid.lean#L332)
-- [`ShortGCD.Deterministic.Words.Here.le`](../../ShortGCD/Deterministic/Grid.lean#L335)
+- [`ShortGCD.Deterministic.Words.Site.step_zero`](../../ShortGCD/Deterministic/Grid.lean#L43)
+- [`ShortGCD.Deterministic.Words.Site.step_add`](../../ShortGCD/Deterministic/Grid.lean#L44)
+- [`ShortGCD.Deterministic.Words.Site.index`](../../ShortGCD/Deterministic/Grid.lean#L47)
+- [`ShortGCD.Deterministic.Words.Site.lane_eq`](../../ShortGCD/Deterministic/Grid.lean#L52)
+- [`ShortGCD.Deterministic.Words.Site.deck`](../../ShortGCD/Deterministic/Grid.lean#L55)
+- [`ShortGCD.Deterministic.Words.Site.jump`](../../ShortGCD/Deterministic/Grid.lean#L59)
+- [`ShortGCD.Deterministic.Words.Site.pos`](../../ShortGCD/Deterministic/Grid.lean#L66)
+- [`ShortGCD.Deterministic.Words.Site.bpos`](../../ShortGCD/Deterministic/Grid.lean#L67)
+- [`ShortGCD.Deterministic.Words.Site.unit_pos`](../../ShortGCD/Deterministic/Grid.lean#L68)
+- [`ShortGCD.Deterministic.Words.factor_mem`](../../ShortGCD/Deterministic/Grid.lean#L87)
+- [`ShortGCD.Deterministic.Words.label_mem`](../../ShortGCD/Deterministic/Grid.lean#L91)
+- [`ShortGCD.Deterministic.Words.is_track`](../../ShortGCD/Deterministic/Grid.lean#L101)
+- [`ShortGCD.Deterministic.Words.Bank.input`](../../ShortGCD/Deterministic/Grid.lean#L118)
+- [`ShortGCD.Deterministic.Words.Bank.maps`](../../ShortGCD/Deterministic/Grid.lean#L121)
+- [`ShortGCD.Deterministic.Words.Bank.comp`](../../ShortGCD/Deterministic/Grid.lean#L125)
+- [`ShortGCD.Deterministic.Words.Bank.pull`](../../ShortGCD/Deterministic/Grid.lean#L128)
+- [`ShortGCD.Deterministic.Words.jump_track`](../../ShortGCD/Deterministic/Grid.lean#L132) private
+- [`ShortGCD.Deterministic.Words.Bank.advance`](../../ShortGCD/Deterministic/Grid.lean#L156) ✓
+- [`ShortGCD.Deterministic.Words.Bank.mask`](../../ShortGCD/Deterministic/Grid.lean#L173)
+- [`ShortGCD.Deterministic.Words.Bank.plain`](../../ShortGCD/Deterministic/Grid.lean#L184)
+- [`ShortGCD.Deterministic.Words.Bank.mixed`](../../ShortGCD/Deterministic/Grid.lean#L190)
+- [`ShortGCD.Deterministic.Words.Bank.special`](../../ShortGCD/Deterministic/Grid.lean#L198)
+- [`ShortGCD.Deterministic.Words.Here.move`](../../ShortGCD/Deterministic/Grid.lean#L215)
+- [`ShortGCD.Deterministic.Words.Here.flip`](../../ShortGCD/Deterministic/Grid.lean#L231)
+- [`ShortGCD.Deterministic.Words.Here.amplify`](../../ShortGCD/Deterministic/Grid.lean#L249)
+- [`ShortGCD.Deterministic.Words.Here.add`](../../ShortGCD/Deterministic/Grid.lean#L266)
+- [`ShortGCD.Deterministic.Words.Here.sub`](../../ShortGCD/Deterministic/Grid.lean#L275)
+- [`ShortGCD.Deterministic.Words.Here.times`](../../ShortGCD/Deterministic/Grid.lean#L285)
+- [`ShortGCD.Deterministic.Words.Here.take`](../../ShortGCD/Deterministic/Grid.lean#L296)
+- [`ShortGCD.Deterministic.Words.Here.amps`](../../ShortGCD/Deterministic/Grid.lean#L304)
+- [`ShortGCD.Deterministic.Words.Here.shift`](../../ShortGCD/Deterministic/Grid.lean#L320)
+- [`ShortGCD.Deterministic.Words.Here.congr`](../../ShortGCD/Deterministic/Grid.lean#L331)
+- [`ShortGCD.Deterministic.Words.Here.lt`](../../ShortGCD/Deterministic/Grid.lean#L334)
+- [`ShortGCD.Deterministic.Words.Here.le`](../../ShortGCD/Deterministic/Grid.lean#L337)
 
 ## ShortGCD.Deterministic.Growth
 
@@ -1346,17 +1346,17 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Deterministic.Words.raw_send`](../../ShortGCD/Deterministic/Signals.lean#L117)
 - [`ShortGCD.Deterministic.Words.delta_linear`](../../ShortGCD/Deterministic/Signals.lean#L124) private
 - [`ShortGCD.Deterministic.Words.word_send`](../../ShortGCD/Deterministic/Signals.lean#L137)
-- [`ShortGCD.Deterministic.Words.Raw.copy`](../../ShortGCD/Deterministic/Signals.lean#L157)
-- [`ShortGCD.Deterministic.Words.Word.copy`](../../ShortGCD/Deterministic/Signals.lean#L161)
+- [`ShortGCD.Deterministic.Words.Raw.copy`](../../ShortGCD/Deterministic/Signals.lean#L157) ✓
+- [`ShortGCD.Deterministic.Words.Word.copy`](../../ShortGCD/Deterministic/Signals.lean#L161) ✓
 - [`ShortGCD.Deterministic.Words.drop_zero`](../../ShortGCD/Deterministic/Signals.lean#L166)
 - [`ShortGCD.Deterministic.Words.drop_add`](../../ShortGCD/Deterministic/Signals.lean#L168)
 - [`ShortGCD.Deterministic.Words.Raw.retain`](../../ShortGCD/Deterministic/Signals.lean#L171)
 - [`ShortGCD.Deterministic.Words.Word.retain`](../../ShortGCD/Deterministic/Signals.lean#L183)
-- [`ShortGCD.Deterministic.Words.Raw.add`](../../ShortGCD/Deterministic/Signals.lean#L196)
-- [`ShortGCD.Deterministic.Words.Raw.sub`](../../ShortGCD/Deterministic/Signals.lean#L200)
-- [`ShortGCD.Deterministic.Words.Word.add`](../../ShortGCD/Deterministic/Signals.lean#L204)
-- [`ShortGCD.Deterministic.Words.Word.sub`](../../ShortGCD/Deterministic/Signals.lean#L210)
-- [`ShortGCD.Deterministic.Words.Raw.times`](../../ShortGCD/Deterministic/Signals.lean#L216)
+- [`ShortGCD.Deterministic.Words.Raw.add`](../../ShortGCD/Deterministic/Signals.lean#L196) ✓
+- [`ShortGCD.Deterministic.Words.Raw.sub`](../../ShortGCD/Deterministic/Signals.lean#L200) ✓
+- [`ShortGCD.Deterministic.Words.Word.add`](../../ShortGCD/Deterministic/Signals.lean#L204) ✓
+- [`ShortGCD.Deterministic.Words.Word.sub`](../../ShortGCD/Deterministic/Signals.lean#L210) ✓
+- [`ShortGCD.Deterministic.Words.Raw.times`](../../ShortGCD/Deterministic/Signals.lean#L216) ✓
 - [`ShortGCD.Deterministic.Words.Bank.zero`](../../ShortGCD/Deterministic/Signals.lean#L220)
 
 ## ShortGCD.Deterministic.Slice

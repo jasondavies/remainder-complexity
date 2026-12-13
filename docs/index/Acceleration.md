@@ -311,6 +311,16 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.familySize_pos`](../../ShortGCD/Acceleration/Families.lean#L232)
 - [`ShortGCD.Acceleration.Family.opening`](../../ShortGCD/Acceleration/Families.lean#L234)
 
+## ShortGCD.Acceleration.FiniteControl
+
+- [`ShortGCD.Acceleration.Formal.Machine.control`](../../ShortGCD/Acceleration/FiniteControl.lean#L44) ✓
+- [`ShortGCD.Acceleration.Formal.Machine.dispatch`](../../ShortGCD/Acceleration/FiniteControl.lean#L49) ✓
+- [`ShortGCD.Acceleration.Formal.Machine.initial`](../../ShortGCD/Acceleration/FiniteControl.lean#L82) ✓
+- [`ShortGCD.Acceleration.Formal.Machine.maps_jump`](../../ShortGCD/Acceleration/FiniteControl.lean#L93) ✓
+- [`ShortGCD.Acceleration.Formal.Machine.maps_step`](../../ShortGCD/Acceleration/FiniteControl.lean#L105) ✓
+- [`ShortGCD.Acceleration.Formal.Machine.test_stop`](../../ShortGCD/Acceleration/FiniteControl.lean#L109) ✓
+- [`ShortGCD.Acceleration.Formal.Machine.simulate`](../../ShortGCD/Acceleration/FiniteControl.lean#L127) ✓
+
 ## ShortGCD.Acceleration.Fold
 
 - [`ShortGCD.Acceleration.Sums.bound`](../../ShortGCD/Acceleration/Fold.lean#L28)
@@ -392,6 +402,23 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Formal.independent`](../../ShortGCD/Acceleration/Independent.lean#L24) ✓
 - [`ShortGCD.Acceleration.Formal.margin`](../../ShortGCD/Acceleration/Independent.lean#L49) ✓
 - [`ShortGCD.Acceleration.Formal.formula_independent`](../../ShortGCD/Acceleration/Independent.lean#L62) ✓
+
+## ShortGCD.Acceleration.Initialization
+
+- [`ShortGCD.Acceleration.Formal.Seed.speed`](../../ShortGCD/Acceleration/Initialization.lean#L39) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.visible`](../../ShortGCD/Acceleration/Initialization.lean#L41) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.with_fuel`](../../ShortGCD/Acceleration/Initialization.lean#L47) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.setup`](../../ShortGCD/Acceleration/Initialization.lean#L52) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.descent`](../../ShortGCD/Acceleration/Initialization.lean#L80) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.solves`](../../ShortGCD/Acceleration/Initialization.lean#L91) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.quota_enough`](../../ShortGCD/Acceleration/Initialization.lean#L108) ✓
+- [`ShortGCD.Acceleration.Formal.Seed.engine`](../../ShortGCD/Acceleration/Initialization.lean#L118) ✓
+
+## ShortGCD.Acceleration.LinearParameters
+
+- [`ShortGCD.Acceleration.Formal.linear_form`](../../ShortGCD/Acceleration/LinearParameters.lean#L25) ✓
+- [`ShortGCD.Acceleration.Formal.initial_value`](../../ShortGCD/Acceleration/LinearParameters.lean#L33) ✓
+- [`ShortGCD.Acceleration.Formal.parameters`](../../ShortGCD/Acceleration/LinearParameters.lean#L41) ✓
 
 ## ShortGCD.Acceleration.Local.Counters
 
@@ -600,6 +627,14 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Sample.threshold`](../../ShortGCD/Acceleration/OneBand.lean#L85) ✓
 - [`ShortGCD.Acceleration.Sample.one_band`](../../ShortGCD/Acceleration/OneBand.lean#L128) ✓
 
+## ShortGCD.Acceleration.OneLayer
+
+- [`ShortGCD.Acceleration.Formal.table_storage`](../../ShortGCD/Acceleration/OneLayer.lean#L23) ✓
+- [`ShortGCD.Acceleration.Formal.site_at`](../../ShortGCD/Acceleration/OneLayer.lean#L45) ✓
+- [`ShortGCD.Acceleration.Formal.RawRequest.output`](../../ShortGCD/Acceleration/OneLayer.lean#L90) ✓
+- [`ShortGCD.Acceleration.Formal.WordRequest.output`](../../ShortGCD/Acceleration/OneLayer.lean#L99) ✓
+- [`ShortGCD.Acceleration.Formal.one_layer`](../../ShortGCD/Acceleration/OneLayer.lean#L128) ✓
+
 ## ShortGCD.Acceleration.OneThreshold
 
 - [`ShortGCD.Acceleration.Formal.room_eventually`](../../ShortGCD/Acceleration/OneThreshold.lean#L28)
@@ -625,8 +660,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Packet.Present.raw`](../../ShortGCD/Acceleration/Packet/Attach.lean#L52)
 - [`ShortGCD.Acceleration.Packet.Present.tagged`](../../ShortGCD/Acceleration/Packet/Attach.lean#L55)
 - [`ShortGCD.Acceleration.Packet.tag_ready`](../../ShortGCD/Acceleration/Packet/Attach.lean#L65)
-- [`ShortGCD.Acceleration.Packet.center_pos_word`](../../ShortGCD/Acceleration/Packet/Attach.lean#L74)
-- [`ShortGCD.Acceleration.Packet.installed`](../../ShortGCD/Acceleration/Packet/Attach.lean#L78)
+- [`ShortGCD.Acceleration.Packet.center_pos_word`](../../ShortGCD/Acceleration/Packet/Attach.lean#L74) ✓
+- [`ShortGCD.Acceleration.Packet.installed`](../../ShortGCD/Acceleration/Packet/Attach.lean#L78) ✓
 
 ## ShortGCD.Acceleration.Packet.Bank
 
@@ -909,6 +944,11 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Acceleration.Distances.reflected`](../../ShortGCD/Acceleration/Reflection.lean#L153)
 - [`ShortGCD.Acceleration.Distances.lacunary`](../../ShortGCD/Acceleration/Reflection.lean#L205)
 - [`ShortGCD.Acceleration.Distances.ready`](../../ShortGCD/Acceleration/Reflection.lean#L248)
+
+## ShortGCD.Acceleration.Renewal
+
+- [`ShortGCD.Acceleration.Formal.renewal`](../../ShortGCD/Acceleration/Renewal.lean#L25) ✓
+- [`ShortGCD.Acceleration.Formal.simulate_routine`](../../ShortGCD/Acceleration/Renewal.lean#L56) ✓
 
 ## ShortGCD.Acceleration.Reserve
 

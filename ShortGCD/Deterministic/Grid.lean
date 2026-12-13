@@ -21,18 +21,20 @@ namespace ShortGCD.Deterministic.Words
 open FixedRegister.Pulses FixedRegister.Pulses.Clock Finset
 
 /-- `ticks` counts whole layers still available. Each consumes 64
-positions of the underlying Fibonacci sequence. -/
+positions of the underlying Fibonacci sequence. The final index is
+`offset + 1`, allowing any positive endpoint. -/
 structure Site where
   M : Device
   A : Archive
   cfg : Config M A
   ticks : ℕ
+  offset : ℕ
 
 namespace Site
 
 abbrev B (s : Site) := s.M.B
 abbrev Z (s : Site) := s.M.Z
-def idx (s : Site) := 1+64*s.ticks
+def idx (s : Site) := s.offset+1+64*s.ticks
 def E (s : Site) := level s.Z (s.idx+1)
 def J (s : Site) := level s.Z s.idx
 def lane (s : Site) (b : Bool) := if b then s.E else s.J

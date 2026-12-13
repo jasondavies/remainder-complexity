@@ -182,7 +182,7 @@ theorem cfg (Z : ℝ) (h : 0 < Z) : Config (P.device Z) P.A := by
   rw [Nat.abs_cast,he,Nat.cast_one]
   exact one_le_pow₀ (by exact_mod_cast P.bpos)
 
-def site (Z : ℝ) (h : 0 < Z) (i : ℕ) : Site := ⟨P.device Z,P.A,P.cfg Z h,i⟩
+def site (Z : ℝ) (h : 0 < Z) (i : ℕ) : Site := ⟨P.device Z,P.A,P.cfg Z h,i,0⟩
 
 end Package
 

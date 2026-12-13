@@ -2369,6 +2369,21 @@ $1+3/\lambda$.
 integer parameters. Those in \texttt{Packet} simulate the computation
 and supply the actual initial registers. The interface theorem is
 \texttt{Packet.prepare}.
+\item In the namespace \texttt{Acceleration.Formal} the following
+results formalise the setup.
+Theorem \texttt{one\_layer} in \texttt{OneLayer.lean} advances an
+arbitrary fixed finite family of operations and all clock tracks
+at once. The last index of the clock can be any positive integer.
+Theorem \texttt{parameters} in \texttt{LinearParameters.lean} includes
+a fixed family of linear combinations. Theorem \texttt{renewal}
+uses the same next pair for every positive multiplier, and
+\texttt{Machine.simulate} in \texttt{FiniteControl.lean} encodes
+the branch labels by flags.
+\item In \texttt{Initialization.lean}, \texttt{Seed.engine} proves
+Proposition~\ref{prop:engine}. The input contains only the opening
+list and $d$. The first routine generates its own fuel. The second
+reads only the output registers of the first. Its transition bound
+uses $1+\fl{\fl{\log(x/m)}/d}$, which is a proof parameter.
 \item The directory \texttt{Local} implements the enumeration,
 checks and preparation with the stated cost bound.
 \texttt{Rate.lean} connects this search to the scheduler and proves
@@ -2409,19 +2424,18 @@ The axiom audit of these results lists only
 The command \texttt{./scripts/replay.sh seeded-gcd} exports selected
 proofs with their dependencies and replays them with Lean's kernel,
 NanoDa and \texttt{con-ron} in verified mode.
-The first verification step includes two finite checks. The programs
-\path{scripts/check_greedy_probe.py} and
-\path{scripts/check_seeded_gcd.py} test reduced parameters,
-including misleading zeroes in the scan and arithmetic using
-physical remainders. The scan check counts intervals through
+
+Two finite checks in the \path{scripts} directory accompany the proofs.
+\path{check_greedy_probe.py} and \path{check_seeded_gcd.py} test
+misleading zeroes in the scan and arithmetic using physical remainders. The scan check counts intervals through
 level five and also through level four. In Lean the last offer
 is made at level five and the loop stops on entering level four. In the renewal example, 678 requested
 entries of the opening list are generated from two Fibonacci inputs.
 The test replays two successive reductions along selected branches,
 including operations on the multipliers.
 
-The Lean results establish existence of a finite program. They do
-not provide a practical implementation. The correspondence of the
+The size of the finite program established in Lean makes a practical
+implementation unlikely. The correspondence of the
 formal model with the stated conjecture and the exposition here
 both merit independent review. The appendix gives further written
 results outside the formal verification.

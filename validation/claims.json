@@ -937,13 +937,14 @@
       ]
     ],
     "prop:engine": [
-      "Mixed",
-      "Lean composes preparation with the descent engine using encoded counters and a supplied fuel count. The cost of providing these is included in the full program.",
+      "Lean",
+      "One opening list and d suffice. The first phase generates its own fuel and passes only registers to the second. The cost uses the integer base-two logarithm of x/gcd(x,y).",
       [
-        "Acceleration.Binary.machine",
-        "Acceleration.Packet.prepare",
-        "Deterministic.Words.Start.engine_slots",
-        "Acceleration.Local.Attempt.success"
+        "Acceleration.Formal.Seed.engine",
+        "Acceleration.Formal.Seed.setup",
+        "Acceleration.Formal.Seed.with_fuel",
+        "Acceleration.Formal.Seed.descent",
+        "Acceleration.Formal.Seed.quota_enough"
       ]
     ],
     "prop:sample": [
@@ -976,36 +977,49 @@
       ]
     ],
     "lem:layer": [
-      "Mixed",
-      "The clock, floors, digit operations and table are checked in their program encodings. The paper gives a separate presentation of the elementary operations.",
+      "Lean",
+      "A single fixed circuit advances every legal finite collection of raw and word operations and the entire clock. The initial index can be any integer at least 65.",
       [
-        "FixedRegister.Pulses.Control.controlled_floor",
-        "FixedRegister.Pulses.Control.digit_eq",
-        "FixedRegister.Pulses.Control.reader_eq",
-        "FixedRegister.Pulses.Grid.integral_table",
-        "Deterministic.Words.Start.engine_slots"
+        "Acceleration.Formal.one_layer",
+        "Acceleration.Formal.RawRequest.output",
+        "Acceleration.Formal.WordRequest.output",
+        "Acceleration.Formal.site_at",
+        "Acceleration.Formal.table_storage",
+        "FixedRegister.Pulses.Archive.bounded_stores",
+        "Deterministic.Words.Word.floor",
+        "Deterministic.Words.Word.lookup",
+        "Deterministic.Words.Bank.advance"
       ]
     ],
     "lem:constants": [
-      "Mixed",
-      "The auxiliary computation produces a valid parameter package with the stated exponential fuel. The observation about extra fixed linear combinations is written.",
+      "Lean",
+      "The same auxiliary program computes the initial coefficients and any fixed finite family of nonnegative integer linear combinations. The unique mixed slot and its positive coefficient are identified.",
       [
+        "Acceleration.Formal.parameters",
+        "Acceleration.Formal.linear_form",
+        "Acceleration.Formal.initial_value",
+        "Acceleration.Packet.center_pos_word",
+        "Acceleration.Packet.installed",
         "Acceleration.Binary.machine"
       ]
     ],
     "lem:renew": [
-      "Mixed",
-      "Packet expansion and its common gcd are formal. The analytic presentation uses a separate notation for the list and scale.",
+      "Lean",
+      "The zero test, terminal answer, gcd identity, contraction and expansion of every positive scaled copy use the same row choice.",
       [
+        "Acceleration.Formal.renewal",
         "Acceleration.Packet.Choice.exists_good",
         "Acceleration.Packet.Present.expand",
         "Acceleration.Packet.Expanded.visible"
       ]
     ],
     "lem:simulate": [
-      "Mixed",
-      "A typed auxiliary routine is compiled and iterated. The general machine description and its coding by flags are written.",
+      "Lean",
+      "Finite control flags and arithmetic circuits give a uniform simulation with unary inputs and all output lists. It allows simultaneous assignments and freezes the state after a halt.",
       [
+        "Acceleration.Formal.Machine.simulate",
+        "Acceleration.Formal.Machine.maps_step",
+        "Acceleration.Formal.simulate_routine",
         "Acceleration.Packet.Gate.steps",
         "Acceleration.Packet.Driver.run",
         "Acceleration.Packet.Driver.compile",

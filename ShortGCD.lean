@@ -19,6 +19,11 @@ public import ShortGCD.Acceleration.Transitions
 public import ShortGCD.Acceleration.Primitive
 public import ShortGCD.Acceleration.Streaming
 public import ShortGCD.Acceleration.OneThreshold
+public import ShortGCD.Acceleration.LinearParameters
+public import ShortGCD.Acceleration.Renewal
+public import ShortGCD.Acceleration.FiniteControl
+public import ShortGCD.Acceleration.Initialization
+public import ShortGCD.Acceleration.OneLayer
 public import ShortGCD.Acceleration.ClosePoints
 public import ShortGCD.Acceleration.SparseList
 public import ShortGCD.Streaming.Capacity

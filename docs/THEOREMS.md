@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **6,321** explicit theorem and lemma declarations across **641** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **6,346** explicit theorem and lemma declarations across **646** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1323 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 1363 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -17,8 +17,12 @@ The [claim map](CLAIMS.md) links each numbered result to its proof status. The [
 - [`ShortGCD.Acceleration.streaming_gcd`](../ShortGCD/Acceleration/Streaming.lean#L16)
 - [`ShortGCD.Streaming.capacity`](../ShortGCD/Streaming/Capacity.lean#L55)
 - [`ShortGCD.Evaluation.exact_optimality`](../ShortGCD/RecursiveCertificate.lean#L243)
+- [`ShortGCD.Acceleration.Formal.one_layer`](../ShortGCD/Acceleration/OneLayer.lean#L128)
+- [`ShortGCD.Acceleration.Formal.renewal`](../ShortGCD/Acceleration/Renewal.lean#L25)
+- [`ShortGCD.Acceleration.Formal.Machine.simulate`](../ShortGCD/Acceleration/FiniteControl.lean#L127)
+- [`ShortGCD.Acceleration.Formal.Seed.engine`](../ShortGCD/Acceleration/Initialization.lean#L118)
 
-Verify 163 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
+Verify 203 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
 
 ### [Shorter remainder derivations by extracting small prime factors](../paper/packed-divisors.tex)
 
@@ -228,7 +232,7 @@ Verify 83 selected statements with `./scripts/check.sh foundations --only lean`.
 
 Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDENCIES.md) for the direct imports of each module.
 
-- [Acceleration](index/Acceleration.md) contains 799 entries.
+- [Acceleration](index/Acceleration.md) contains 824 entries.
 - [Bezout](index/Bezout.md) contains 136 entries.
 - [Choice](index/Choice.md) contains 101 entries.
 - [Core](index/Core.md) contains 1,233 entries.

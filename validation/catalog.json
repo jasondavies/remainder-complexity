@@ -10,7 +10,11 @@
       "Streaming.Capacity",
       "Acceleration.OneThreshold",
       "Acceleration.ClosePoints",
-      "Acceleration.SparseList"
+      "Acceleration.SparseList",
+      "Acceleration.LinearParameters",
+      "Acceleration.FiniteControl",
+      "Acceleration.Initialization",
+      "Acceleration.OneLayer"
     ],
     "checks": [
       "seeded_gcd",
@@ -23,7 +27,11 @@
       "Acceleration.all_transitions",
       "Acceleration.streaming_gcd",
       "Streaming.capacity",
-      "Evaluation.exact_optimality"
+      "Evaluation.exact_optimality",
+      "Acceleration.Formal.one_layer",
+      "Acceleration.Formal.renewal",
+      "Acceleration.Formal.Machine.simulate",
+      "Acceleration.Formal.Seed.engine"
     ],
     "related_modules": {
       "Lucas.Main": "lucas-gcd",

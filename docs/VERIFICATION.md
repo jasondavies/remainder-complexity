@@ -109,7 +109,7 @@ command for a smaller selection. The last two rows are supporting notes.
 
 | Results | Build, check and typeset | Replay proofs | Computational checks |
 | ---: | --- | --- | --- |
-| 163 | `./scripts/check.sh seeded-gcd` | `./scripts/replay.sh seeded-gcd` | [`seeded_gcd`](../scripts/check_seeded_gcd.py), [`greedy_probe`](../scripts/check_greedy_probe.py) |
+| 203 | `./scripts/check.sh seeded-gcd` | `./scripts/replay.sh seeded-gcd` | [`seeded_gcd`](../scripts/check_seeded_gcd.py), [`greedy_probe`](../scripts/check_greedy_probe.py) |
 | 48 | `./scripts/check.sh packed-divisors` | `./scripts/replay.sh packed-divisors` | [`packed_divisors`](../scripts/check_packed_divisors.py), [`moments`](../scripts/check_moments.py) |
 | 82 | `./scripts/check.sh multiplier-steps` | `./scripts/replay.sh multiplier-steps` | [`multiplier_steps`](../scripts/check_multiplier_steps.py) |
 | 265 | `./scripts/check.sh parallel-arithmetic` | `./scripts/replay.sh parallel-arithmetic` | [`parallel_arithmetic`](../scripts/check_parallel_arithmetic.py) |

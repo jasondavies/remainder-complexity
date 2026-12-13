@@ -42,8 +42,15 @@ model is faithfully represented by a Lean type.
   uses the paper's real prefix bounds. The [finite-set result](../ShortGCD/Acceleration/SparseList.lean)
   charges only new operations, and the [small-gap result](../ShortGCD/Acceleration/ClosePoints.lean)
   includes the unit endpoint. The [threshold estimate](../ShortGCD/Acceleration/OneThreshold.lean)
-  applies to all contiguous parts. Some arithmetic and renewal lemmas
-  use different presentations in the manuscript and the executable model.
+  applies to all contiguous parts. [OneLayer](../ShortGCD/Acceleration/OneLayer.lean)
+  includes arbitrary initial clock indices and simultaneous operations.
+  [Renewal](../ShortGCD/Acceleration/Renewal.lean) keeps every scaled copy
+  synchronized. [FiniteControl](../ShortGCD/Acceleration/FiniteControl.lean)
+  encodes the branch labels, and [LinearParameters](../ShortGCD/Acceleration/LinearParameters.lean)
+  includes any fixed family of nonnegative linear combinations.
+  [Initialization](../ShortGCD/Acceleration/Initialization.lean) proves the
+  two phases with just one initial unary counter. The register statement
+  for the full algorithm eliminates the unary counters.
   The appendix on simpler deterministic and randomized searches is
   written. Its probability calculation is separate from the deterministic
   theorem. The [guide](../paper/deterministic-proof.md) also discusses an

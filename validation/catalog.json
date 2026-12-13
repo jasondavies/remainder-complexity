@@ -1,0 +1,326 @@
+{
+  "seeded-gcd": {
+    "title": "Deterministic sublogarithmic gcd by remainders",
+    "source": "paper/seeded-gcd.tex",
+    "modules": [
+      "Acceleration.Streaming",
+      "Acceleration.Transitions",
+      "Deterministic.Quantitative",
+      "RecursiveCertificate",
+      "Streaming.Capacity"
+    ],
+    "checks": [
+      "seeded_gcd",
+      "greedy_probe"
+    ],
+    "highlights": [
+      "Acceleration.primitive_counterexample",
+      "Recursive.not_main_conjecture",
+      "Acceleration.logarithmic",
+      "Acceleration.all_transitions",
+      "Acceleration.streaming_gcd",
+      "Streaming.capacity",
+      "Evaluation.exact_optimality"
+    ],
+    "related_modules": {
+      "Lucas.Main": "lucas-gcd",
+      "Lucas.Cover": "lucas-gcd"
+    }
+  },
+  "packed-divisors": {
+    "title": "Shorter remainder derivations by extracting small prime factors",
+    "source": "paper/packed-divisors.tex",
+    "modules": [
+      "Packed.Hits",
+      "Supplement.Obstruction",
+      "Counting.Harmonic"
+    ],
+    "checks": [
+      "packed_divisors",
+      "moments"
+    ],
+    "highlights": [
+      "Packed.size_bound",
+      "Packed.generation",
+      "Packed.Graph.many_optimal",
+      "Packed.Graph.no_power_saving"
+    ],
+    "also": [
+      "Moments.weighted",
+      "Moments.uniform_moments",
+      "Moments.obstruction"
+    ]
+  },
+  "fixed-register-gcd": {
+    "title": "Sublogarithmic gcd with a fixed number of registers",
+    "source": "paper/fixed-register-gcd.tex",
+    "modules": [
+      "TotalGuess"
+    ],
+    "checks": [
+      "fixed_register"
+    ],
+    "highlights": [
+      "FixedRegister.fixed_algorithm",
+      "TotalGuess.total_counterexample"
+    ],
+    "related_modules": {
+      "Acceleration.Main": "seeded-gcd"
+    }
+  },
+  "remainder-certificates": {
+    "title": "The exact cost of certifying a greatest common divisor",
+    "source": "paper/remainder-certificates.tex",
+    "modules": [
+      "Residues.Comparison",
+      "Residues.Optimal",
+      "Residues.Spectrum",
+      "Lucas.Certificates"
+    ],
+    "checks": [
+      "certificates"
+    ],
+    "highlights": [
+      "Book.callsCoprimeness_eq_callsRemGcd",
+      "Book.callsGcd_exact",
+      "Residues.comparison_cost",
+      "Residues.spectrum",
+      "TwoRegisters.optimal",
+      "ThreeRegisters.separation"
+    ],
+    "also": [
+      "Lucas.fibonacci_certificate",
+      "Lucas.fibonacci_multiple",
+      "OptimalPaths.certificate_bound",
+      "callsGcd_le"
+    ]
+  },
+  "lucas-gcd": {
+    "title": "A deterministic remainder algorithm for Fibonacci and Lucas pairs",
+    "source": "paper/lucas-gcd.tex",
+    "modules": [
+      "Lucas.Certificates",
+      "Lucas.Main",
+      "QuotientDepth"
+    ],
+    "checks": [
+      "lucas"
+    ],
+    "highlights": [
+      "Lucas.fibonacci_exact",
+      "Lucas.fibonacci_certificate",
+      "Lucas.primitive",
+      "Lucas.recursive",
+      "Continuants.parallel_bound"
+    ]
+  },
+  "remainder-search": {
+    "title": "The cost of finding a short remainder computation",
+    "source": "paper/remainder-search.tex",
+    "modules": [
+      "Search.Ratio"
+    ],
+    "checks": [
+      "search"
+    ],
+    "highlights": [
+      "Search.exact_cost",
+      "Search.Query.minimax",
+      "Search.factorial",
+      "Search.sandwich",
+      "Search.ratio"
+    ]
+  },
+  "shared-subtrees": {
+    "title": "Leading constants for trees with shared subtrees",
+    "source": "paper/shared-subtrees.tex",
+    "modules": [],
+    "checks": [
+      "search",
+      "airy"
+    ],
+    "highlights": []
+  },
+  "recursion-over-remainders": {
+    "title": "Recursion is stronger than iteration over remainders",
+    "source": "paper/recursion-over-remainders.tex",
+    "modules": [
+      "Space.Exact",
+      "Space.Unary"
+    ],
+    "checks": [],
+    "highlights": [
+      "Space.separation",
+      "Space.boolean",
+      "Space.exact",
+      "Space.coprime_exact",
+      "Space.Unary.explicit"
+    ]
+  },
+  "marked-trees": {
+    "title": "Searching for a mark with one register",
+    "source": "paper/marked-trees.tex",
+    "modules": [
+      "Choice.Forbidden"
+    ],
+    "checks": [],
+    "highlights": [
+      "Choice.classification",
+      "Choice.forbidden",
+      "Choice.border_impossible"
+    ]
+  },
+  "register-hierarchy": {
+    "title": "An exact register hierarchy for generating a gcd",
+    "source": "paper/register-hierarchy.tex",
+    "modules": [
+      "Hierarchy.Main"
+    ],
+    "checks": [
+      "hierarchy"
+    ],
+    "highlights": [
+      "Hierarchy.transfer",
+      "Hierarchy.Model.capped",
+      "Hierarchy.hierarchy",
+      "Hierarchy.unbounded",
+      "Hierarchy.logarithmic"
+    ]
+  },
+  "lower-bounds": {
+    "title": "Counting short remainder derivations by relative slopes",
+    "source": "paper/lower-bounds.tex",
+    "modules": [
+      "SlopeAsymptotic"
+    ],
+    "checks": [
+      "relative_slopes",
+      "recent_values"
+    ],
+    "highlights": [
+      "Slope.card_short",
+      "Slope.eventually_card_short"
+    ]
+  },
+  "closure-and-lookup": {
+    "title": "Double-logarithmic depth for gcd and finite tables",
+    "source": "paper/closure-and-lookup.tex",
+    "modules": [
+      "Depth.Terms"
+    ],
+    "checks": [
+      "closure"
+    ],
+    "highlights": [
+      "ClosureDepth.pointwise_bound",
+      "ClosureDepth.Pell.lower",
+      "ClosureDepth.Pell.log_bound",
+      "ClosureDepth.table_bounds",
+      "ClosureDepth.Fast.bounded",
+      "ClosureDepth.Fast.predicates",
+      "ClosureDepth.optima"
+    ]
+  },
+  "six-moves": {
+    "title": "A square-root logarithmic lower bound for six remainder moves",
+    "source": "paper/six-moves.tex",
+    "modules": [
+      "Modulus.Prime",
+      "Modulus.Cells"
+    ],
+    "checks": [
+      "six_moves"
+    ],
+    "highlights": [
+      "Modulus.Transfer.quotient_transfer",
+      "Modulus.Capacity.sixMove_measure_bound",
+      "Modulus.Grid.sixMove_finite_bound",
+      "Modulus.divisor_bound",
+      "Modulus.gcd_bound",
+      "Modulus.relative_to_units",
+      "Modulus.hard_coprime"
+    ]
+  },
+  "quotient-chains": {
+    "title": "Counting remainder programs by histories and divisor ranks",
+    "source": "paper/quotient-chains.tex",
+    "modules": [
+      "Counting.Traversal",
+      "ShiftedPrimes"
+    ],
+    "checks": [
+      "quotient_chains"
+    ],
+    "highlights": [
+      "Counting.Graph.joint_box",
+      "Counting.Graph.joint_family",
+      "Counting.restricted_lower",
+      "Counting.Graph.last_uses",
+      "Counting.many_hard",
+      "Counting.hard_ranks",
+      "Shifted.last_original"
+    ]
+  },
+  "two-register-generation": {
+    "title": "Two-register remainder generation with and without reloads",
+    "source": "paper/two-register-generation.tex",
+    "modules": [
+      "TwoSlots.Rate",
+      "TwoSlots.Gap",
+      "TwoSlots.Bounded",
+      "TwoSlots.Normal"
+    ],
+    "checks": [
+      "two_slots"
+    ],
+    "highlights": [
+      "TwoSlots.many",
+      "TwoSlots.bounded",
+      "TwoSlots.grid_bound",
+      "TwoSlots.decay",
+      "TwoSlots.relative",
+      "Hierarchy.can_iff_run",
+      "TwoSlots.route_iff"
+    ]
+  },
+  "moments": {
+    "title": "Discrete moments and finite decision trees",
+    "source": "docs/MOMENTS.md",
+    "modules": [
+      "Supplement.Local",
+      "Supplement.Obstruction"
+    ],
+    "checks": [
+      "moments"
+    ],
+    "highlights": [
+      "Moments.weighted",
+      "Moments.uniform_moments",
+      "Moments.obstruction",
+      "Moments.finite_majority_adversary",
+      "Moments.nvm_implies_tree_exceeds_k",
+      "Moments.pierce_lucas_iter_eq"
+    ]
+  },
+  "foundations": {
+    "title": "Foundations and the uniform-process construction",
+    "source": "docs/FOUNDATIONS.md",
+    "modules": [
+      "BookCertificates",
+      "LowerBounds",
+      "SharpCertificates",
+      "TailRecursive"
+    ],
+    "checks": [
+      "certificates",
+      "benchmark_certificates",
+      "examples",
+      "prefix_lemma"
+    ],
+    "highlights": [
+      "not_main_conjecture_4F5",
+      "Book.toCert_certifiesGcd",
+      "TailRecursive.arbitrarily_small_coefficient"
+    ]
+  }
+}

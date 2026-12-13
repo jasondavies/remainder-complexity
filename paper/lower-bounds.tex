@@ -1,0 +1,645 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Counting short remainder derivations by relative slopes},
+  pdfsubject={A lower bound on every grid and a logarithmic bound for three recent values}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Counting short remainder derivations}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\emergencystretch=2em
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\lp}{\log_2^+}
+\title{\bfseries Counting short remainder derivations\\by relative slopes}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Starting with positive $a>b$, let $G(a,b)$ be the minimum
+number of remainders needed to obtain the gcd. We allow the
+choice of any two previously obtained values at each call.
+For every large enough $a$, outside a fraction tending to zero
+faster than any fixed inverse power of $\log a$, the cost exceeds
+$(5/\log_2(5/2)-\varepsilon)\log_2\log_2 a$. We prove an
+explicit counting bound in Lean. The argument tracks affine
+functions of $b/a$ and controls the smallest positive output
+available one call ahead. A second, written argument combines
+a forward count with backward substitution. It gives a sharp
+order $\log a$ bound when the values decrease and each call
+uses two of the last three.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+
+\section{Results}\label{sec:results}
+
+One call adjoins $x\rem y=x-\fl{x/y}y$ to a set containing
+$x,y$, with $y>0$. Let $G(a,b)$ be the fewest calls to obtain
+$\gcd(a,b)$ starting with $\{a,b\}$. There are no other initial
+values. We charge neither for finding a derivation nor for
+recognizing the answer. The choices can depend arbitrarily on
+$a,b$. Define
+\[
+ N_k(a)=\#\{1\le b<a:G(a,b)\le k\},\qquad
+ \lambda=(5/2)^{1/5}, \qquad c_*=\frac{1}{\log_2\lambda}
+       =3.78235\ldots .
+\]
+We use $\ln$ for natural logarithms.
+
+\begin{theorem}\label{thm:count}
+For all integers $a\ge1$ and $k\ge0$,
+\begin{equation}\label{eq:finite}
+ N_k(a)\le (1+\fl{\log_2 a})(50+4F_k)a^{1-\sigma_k},
+ \quad
+ F_k=(k+3)\big(5(k+2)^2+1\big)^{k+1},
+ \quad
+ \sigma_k=\frac1{672\lambda^{k+4}}.
+\end{equation}
+For every $0<\varepsilon<c_*$ and all sufficiently large $a$,
+at most $a\exp(-(\ln a)^{\varepsilon/(2c_*)})$ integers $b$
+with $1\le b<a$ fail to satisfy
+\begin{equation}\label{eq:lower}
+             G(a,b)>(c_*-\varepsilon)\log_2\log_2 a .
+\end{equation}
+\end{theorem}
+
+The theorem includes noncoprime inputs. It gives a quantitative
+bound on each grid $b/a$, strengthening the almost-all lower
+bound of Davies~\cite{davies}. It also lower-bounds every
+computation required to produce the gcd from these inputs
+using remainder as its only numerical operation. A certificate
+for deciding whether the two positive inputs are coprime
+must likewise generate the gcd, even on a negative instance
+\cite{cert}. Thus the same exceptional set works for that cost.
+
+We use a second argument for a restricted class. Write
+$V_0=a>V_1=b>\cdots>V_{k+1}>0$. Each $V_{i+1}$, $1\le i\le k$,
+is a remainder using any two of $V_{\max(0,i-2)},\ldots,V_i$.
+This includes ordinary Euclidean descent as well as calls such
+as $a\rem(a\rem b)$.
+
+\begin{theorem}\label{thm:recent}
+There is an absolute $C$ such that for every $a\ge2$ and
+$B\ge0$, outside $O(a2^{-B})$ integers $1\le b<a$,
+every sequence of this kind satisfies
+\[
+                \log_2(a/V_{k+1})\le C(k+B+1).
+\]
+Consequently there are $c,\delta>0$ such that for every
+sufficiently large $a$, except for $O(a^{1-\delta})$ choices
+of $b$, reaching the gcd in this model takes at least
+$c\log_2 a$ calls.
+\end{theorem}
+
+The restriction is on the recency of the operands and the
+decrease of the outputs. Three registers that can retain an
+old dividend are a different model. In general a fixed number
+of registers suffices for a deterministic gcd program with
+sublogarithmic worst-case time~\cite{seeded}. With arbitrary
+reuse and $L$-bit inputs there are derivations of length
+$O(L\log\log L/(\log L)^2)$~\cite{packed}. The order of the
+unrestricted minimum remains open.
+
+\section{Two exceptional sets on a grid}\label{sec:grid}
+
+Fix $a$ and divide all values by $a$, writing $t=b/a$. We
+start from $1,t$. For generation of a positive value we may
+omit zero outputs and quotient-zero copies, redirecting uses
+of a copy to its source. A remaining call is
+\[
+              z=x-qy,\quad q\ge1,\quad 0<z<y.
+\]
+We call it productive. With the actual quotients fixed, each
+row is an affine function $v=c_v+d_v t$ with integral
+coefficients. Rows are occurrences, so equal values may have
+different slopes. Put $D_v=|d_v|$. When $0<v<1$, $D_v\ge1$.
+The \emph{relative slope} of a positive row is $D_v/v$.
+
+\begin{lemma}[Grid control]\label{lem:grid}
+Let $B,Z\ge1$ and $BZ^2\le a$. Except at most
+\begin{equation}\label{eq:exceptional}
+        (1+\fl{\log_2 a})(50+4F_k)a/B
+\end{equation}
+numerators, both statements hold.
+\begin{enumerate}
+\item Every integral affine form with $1\le D_v\le Z$
+and $v\ge0$ satisfies $B D_v v\ge1$.
+\item After any history of at most $k$ productive calls,
+let $P\ge1$ bound every available relative slope. For
+any prospective productive call $z=x-qy$ put
+$R=\max(P,D_z/y)$. If $R\le Z$, then $D_z/z\le BR$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+For any fixed form with $D_v>0$, the strip
+$0\le v\le D_v/(BM)$ has length $1/(BM)$ in $t$.
+It contains at most $2a/(BM)$ grid points if $BM\le a$.
+Use dyadic scales $m=1,2,4,\ldots$ up to $Z$.
+
+For failure of the first statement with $m\le D_v<2m$,
+we have $0\le v<1$ and $Bm^2 v\le D_v$. Both coefficients
+have absolute value at most $2m$ by integrality. Thus there
+are at most $25m^2$ forms to consider. Using $M=m^2$
+gives at most $50a/B$ failures at that scale.
+
+For failure of the second statement with $m\le R<2m$,
+partition $[0,1)$ into $2m$ intervals of length $1/(2m)$.
+At every call, including the prospective one, we have
+\[
+                    D_y\le2my,\qquad D_{x-qy}\le2my .
+\]
+For an earlier call the second inequality follows from the
+relative slope bound on its result and $x-qy<y$.
+Suppose the same operand forms have admissible quotients
+$q,q'$ at two points $t,t'$ of one interval. Then
+$y(t)\le2y(t')$ and
+\begin{align*}
+ x(t')-q y(t')
+ &\le (x(t)-q y(t))+2m y(t)|t-t'| \\
+ &\le 4y(t').
+\end{align*}
+It follows that $q'-q\le4$. Interchanging the points gives
+at most five choices of quotient. This argument uses only
+the two slope inequalities at the respective points, the
+interval length and the remainder inequalities.
+
+Keep each possible set of rows separately within an interval.
+At each of $k+1$ levels one can leave the set unchanged for
+padding or choose one of at most $(k+2)^2$ ordered pairs and
+one of at most five quotients. Each final set has at most
+$k+3$ rows. We have covered the possible outputs by at most
+$F_k$ forms per interval. Failure implies
+$0<z<D_z/(Bm)$. Use $M=m$ and sum over the intervals
+to get at most $4F_k a/B$ points. Summing both counts over
+the scales proves~\eqref{eq:exceptional}.
+\end{proof}
+
+\section{The value one call ahead}\label{sec:ahead}
+
+Fix a point satisfying Lemma~\ref{lem:grid}, put $A=\ln B\ge2$,
+and write $Z=2e^{2K}$ for a parameter $K$ chosen below.
+Maintain nonnegative bounds $p,l,u$ with the following meanings.
+\begin{itemize}
+\item Every available $v$ has $D_v/v\le e^p$ and $1/v\le e^l$.
+\item Every prospective productive output $w$ has $1/w\le e^u$.
+\item $l\le u\le p/2+4A$.
+\end{itemize}
+Whenever $p,l\le K$, a prospective call $z=x-qy$ satisfies
+$D_z\le D_x+qD_y\le e^p(x+qy)\le2e^p$, so $D_z/y\le Z$.
+The second grid estimate yields
+\begin{equation}\label{eq:alternative}
+                 D_z\le Be^p z \qquad\text{or}\qquad y\le Bz.
+\end{equation}
+In the first case $1\le BD_z z\le B^2e^p z^2$ by the
+first grid estimate, since $D_z\le D_z/y\le Z$. In the
+second case $1/z\le B/y$. Thus
+\begin{equation}\label{eq:simple}
+             \ln(1/z)\le \max(p/2+A,l+A).
+\end{equation}
+Initially $Bt\ge1$ by the first estimate, so
+$(p,l,u)=(A,A,4A)$ works for $K\ge A$.
+
+\begin{lemma}\label{lem:updates}
+The following updates are valid for the first $k$ calls,
+provided the old and new $p,l$ are at most $K$.
+\[
+\begin{array}{c|ccc}
+ &p'&l'&u'\\ \hline
+D_z\le4e^p y &p+4A &u &p/2+5A\\
+D_z>4e^p y &p+l+4A &l+A &u+2A
+\end{array}
+\]
+\end{lemma}
+\begin{proof}
+In the first row $D_z/z\le4Be^p$ by the second grid
+estimate. The previous prospective bound covers $z$,
+and applying~\eqref{eq:simple} with $p',l'$ gives $u'$.
+
+In the second row $R=D_z/y$, hence $y\le Bz$.
+This proves the bound on $l'$. The bound on $p'$ follows
+from $D_z\le2e^p$. Write $H=D_z/z>4e^p$ for the new
+peak. Any prospective output using only old values was
+already covered. Otherwise write the prospective call as
+$w=X-QY$ with exactly one operand the new row. We have
+$QY\le X<2QY$. The reverse triangle inequality gives
+\[
+\begin{array}{ll}
+D_w\ge HX-Qe^pY\ge HY/2 & (X=z),\\
+D_w\ge QHY-e^pX\ge HY/2 & (Y=z).
+\end{array}
+\]
+Using~\eqref{eq:alternative} with $H$ in place of $e^p$
+is legitimate since the new bounds are at most $K$.
+It gives $Y\le2Bw$. Every old or new divisor has
+$1/Y\le e^u$, hence $1/w\le e^{u+2A}$. In both cases
+$l'\le u'\le p'/2+4A$ by substitution.
+\end{proof}
+
+\begin{lemma}\label{lem:envelope}
+For the numerical updates in Lemma~\ref{lem:updates}, with
+either choice of row at each step, after $n$ steps we have
+for every integer $r\ge0$
+\begin{equation}\label{eq:envelope}
+ p+rl\le C_n(r),\qquad p+ru\le C_n(r+1),\qquad
+ C_n(r)=(84\lambda^n-72)A\lambda^{r+2}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The inequality $1+r/2\le\lambda^{r+2}$ holds for
+$r=0,\ldots,4$ by taking fifth powers, with equality at
+$r=3$. Thereafter the ratio of successive left sides
+is at most $7/6\le\lambda$. Consequently
+\[
+ C_{n+1}(r)-C_n(r+1)=72(\lambda-1)A\lambda^{r+2}
+                       \ge(6+6r)A .
+\]
+At $n=0$ use $1+4r\le12\lambda^{r+2}$. In the second
+row of the update table the new left sides are at most
+$p+(r+1)l+(4+r)A$ and $p+(r+1)u+(4+2r)A$.
+Use the induction hypothesis at $r+1$.
+In the first row they are $p+ru+4A$ and
+$(1+r/2)p+(4+5r)A$. For the latter use
+$(1+r/2)p\le\lambda^{r+2}C_n(0)=C_n(r+2)$.
+\end{proof}
+
+Set $K=C_k(2)$. Lemma~\ref{lem:envelope} guarantees
+$p,l\le K$ up to step $k$, regardless of the chosen rows.
+Thus the old and new bounds required in Lemma~\ref{lem:updates}
+are available before checking each prospective estimate.
+
+If $v=\gcd(a,b)/a$ had occurred, then $0<v<1$ and
+$q=1/v$ would be an integer. The affine form $1-qv$
+vanishes and has absolute slope $qD_v=D_v/v$ between
+one and $e^K$. This contradicts the first grid estimate,
+which includes vanishing forms. The same argument works
+if $v$ is an input.
+
+\begin{proof}[Proof of Theorem~\ref{thm:count}]
+Put $A=\sigma_k\ln a$. For $A<2$ use $N_k(a)\le a$
+and $e^2<50$. Otherwise $A\le K\le84A\lambda^{k+4}$, so
+\[
+          \ln(e^A Z^2)=A+\ln4+4K\le8K\le\ln a.
+\]
+We may apply Lemma~\ref{lem:grid}. All successful points
+are among the exceptions~\eqref{eq:exceptional} and
+$B=e^A=a^{\sigma_k}$. This proves~\eqref{eq:finite}.
+
+For $c,\eta>0$ with $\eta+c\ln\lambda<1$, uniformly over
+$k\le c\ln\ln a$, the saving $\sigma_k\ln a$ in the
+exponent is at least a positive constant times
+$(\ln a)^{1-c\ln\lambda}$. The logarithm of the prefactor
+is $O(\ln\ln a+k\ln(k+2))$. Hence
+$N_k(a)\le a\exp(-(\ln a)^\eta)$ for all sufficiently
+large $a$. Take $c=(c_*-3\varepsilon/4)/\ln2$ and
+$\eta=\varepsilon/(2c_*)$. Then
+$(c_*-\varepsilon)\log_2\log_2 a\le c\ln\ln a$
+eventually, proving~\eqref{eq:lower}.
+\end{proof}
+
+The coefficient $c_*$ is intrinsic to this particular
+numerical estimate. If the additive terms are dropped,
+two first-row updates reset $l=u=p/2$ and three second-row
+updates then multiply $p$ by $5/2$. Repeating this pattern
+attains the rate $\lambda$ in the recurrence. This gives
+no example of actual remainders attaining that rate.
+
+\section{A condition on retained values}\label{sec:general}
+
+For the rest of the paper all logarithms are base two.
+We give a more general form of Theorem~\ref{thm:recent}.
+A trace has $W\ge2$ slots, initially containing $1,t$ and
+possibly empty slots. At step $i$ it forms a productive
+remainder $z_i=x_i-q_i y_i$ from two live rows, keeps $z_i$
+and retains any subset of the old rows that fits. The
+operands may be overwritten.
+
+Let $U_i$ be the second largest value among the \emph{old}
+rows retained after step $i$, or zero if fewer than two
+survive. Define
+\[
+ A_i=\max(1,U_i/y_i), \qquad L_j=\sum_{i=1}^j\log(q_i A_i).
+\]
+Write $m_i$ for the least value seen through step $i$,
+including inputs and discarded rows, and
+$\ell_i=\log(1/m_i)$. For $0\le\eta<1/(W-1)$ set
+\[
+ E_k=\max\big(\{0\}\cup
+    \{L_j-(2+\eta)\ell_{j-1}:1\le j\le k\}\big).
+\]
+
+\begin{theorem}\label{thm:slots}
+For each $a\ge2$ and $B\ge0$, outside $O_{W,\eta}(a2^{-B})$
+numerators, every such trace of any length $k$ satisfies
+\begin{equation}\label{eq:slots}
+             \ell_k\le C_{W,\eta}(k+E_k+B+1).
+\end{equation}
+\end{theorem}
+
+\begin{proof}[Deduction of Theorem~\ref{thm:recent}]
+Use three slots, keeping the last three rows. At most one
+old survivor exceeds $y_i$, so $A_i=1$. Each adjacent log
+ratio occurs at most twice in the following sum, giving
+\[
+ L_j\le\sum_{i=1}^j\log
+       \frac{V_{\max(0,i-2)}}{V_i}
+       \le2\log(a/V_j)=2\ell_{j-1}.
+\]
+Thus $E_k=0$ with $\eta=0$.
+For the gcd conclusion discard $b$ with
+$a/\gcd(a,b)\le a^{1/3}$. There are $O(a^{2/3})$ of
+these by summing over possible reduced denominators.
+Elsewhere reaching the gcd forces $\ell_k\ge(\log a)/3$.
+Take $B$ a sufficiently small positive multiple of $\log a$
+in~\eqref{eq:slots}. Ordinary Euclidean descent, stopping
+at its last positive value, takes $O(\log a)$ calls by
+halving in pairs of steps.
+\end{proof}
+
+\section{A moment estimate for histories}\label{sec:moment}
+
+We work on the same grid. First fix $0<\tau<1$. Except
+for $O_\tau(a2^{-B})$ numerators, all integral affine
+forms taking values $0<v<1$ satisfy
+\begin{equation}\label{eq:dioph}
+                  D_v\ge2^{-B}v^{-(1-\tau)} .
+\end{equation}
+Indeed, for signed slope $d\ne0$, failure requires
+$0<\{db/a\}<(2^{-B}/|d|)^{1/(1-\tau)}$, where braces
+denote fractional part. The fraction of the grid with
+$0<\{db/a\}<s$ is at most $s$, since residues are
+equally spaced with multiplicity $\gcd(a,d)$ and zero is
+excluded. Sum the convergent series over $d$.
+
+For the next estimate only, we allow insertions. Before
+any original call we may insert at most one extra row
+$z=X-qy$, using its divisor $y$ and a fixed integral
+combination $X$ of the other live rows. We require
+$0<z<y$, so $q$ is uniquely determined, possibly
+nonpositive. The extra row enters the historical peak
+defined below and leaves the original slots unchanged.
+
+For any fixed sequence of $n$ original and inserted steps
+write $P_i$ for the peak relative slope seen through the
+first $i$ steps, including discarded rows, with $P_0=1/t$.
+Stop at the first $P_i\ge a$, or at the end. Define
+\[
+ Q_i=\min(P_i,a),\qquad R_i=\max(P_{i-1},D_{z_i}/y_i),
+ \qquad e_i=\lp(Q_i/R_i),
+\]
+where $\lp x=\max(0,\log_2 x)$.
+
+\begin{lemma}\label{lem:moment}
+For $0<\sigma<1$ there is a constant $C_\sigma$ such that
+\[
+ \frac1a\sum_b 2^{\sigma(\log Q_0+\sum_i e_i)}
+          \le C_\sigma^{n+1}.
+\]
+The outer sum is on valid inputs and the inner sum
+includes the stopping call. The bound is independent of
+the coefficients used in insertions.
+\end{lemma}
+\begin{proof}
+At each level group points by their history of quotients,
+a dyadic bin $H\le Q_i<2H$, and a half-open interval of
+the regular mesh $1/(4H)$. Keep children of distinct
+parents separate. The weight $1/H$ bounds the grid mass
+up to a constant since $H\le a$. Multiply this weight by
+upper bounds for the accumulated factors in the summand,
+inheriting the earlier bounds from the parent. Initially
+$t\le1/H$, so at most five intervals occur per bin and
+the total weight is at most
+$5\sum_H (2H)^\sigma/H$. Stopping and continuing points
+may be separated at a cost of a factor two.
+
+At a continuing parent $P=Q_i$ and the two operand forms
+$X,y$ are fixed. The divisor varies by at most a factor
+of two, since $D_y\le2Hy$. The determinant
+$\Delta=d_Xy-d_yX$ is constant. For $z=X-qy$,
+\[
+ \left|\frac{d_X-qd_y}{y}-\frac{\Delta}{y^2}\right|
+       =\frac{z}{y}\frac{D_y}{y}\le P .
+\]
+Thus $R=R_{i+1}$ and $\max(P,|\Delta|/y^2)$ differ by
+at most a factor two. With $R_*$ the least $R$ on this
+parent we have $H\le R_*\le R\le16R_*$. If $R_*>a$,
+all points stop with zero new $e$, so use the parent
+mass bound directly.
+
+Otherwise divide the parent interval into at most
+$9R_*/H$ pieces of length at most $1/(32R_*)$.
+The quotient comparison of Lemma~\ref{lem:grid} gives
+at most five choices per piece, since $D_y,D_z\le16R_*y$.
+The proof uses no sign condition on $q$. Fix a piece and
+a quotient. In a child bin $J\le Q_{i+1}<2J$ at most
+six intervals of the mesh $1/(4J)$ occur. For $J\le32R_*$
+this follows from the piece length. Otherwise
+$D_z/z\ge J$ since $P<2H$ and $Q_{i+1}\ge J$. The
+condition $0<z\le D_z/J$ then confines $t$ to an interval
+of length $1/J$.
+
+As $P_{i+1}\ge R$ and $R_*\le a$, we have $J\ge R_*/2$.
+Before the inherited factors, the sum of child weights
+per piece and quotient is at most
+\[
+ 6\sum_{J\ge R_*/2,\ J\ {\rm dyadic}}
+       \frac1J\max(1,(2J/R_*)^\sigma)=O_\sigma(1/R_*).
+\]
+Multiplying by the number of pieces and quotients gives
+$O_\sigma(1/H)$. This proves the lemma by induction,
+retaining stopped groups without further subdivision.
+\end{proof}
+
+Take $d>W-1$ and let $N(c)=\max(1,\sum_v|c_v|)$ for
+an inserted coefficient vector. Weight each sequence
+by $\prod N(c)^{-d}$ over its insertions. For $k$
+original calls the sum of these weights is at most
+$C_{W,d}^{k+1}$, since each original slot operation has
+boundedly many choices and the series of $N(c)^{-d}$
+over $\Z^{W-1}$ converges by dyadic summation.
+Lemma~\ref{lem:moment}, Markov's inequality and a union
+bound now give the following estimate simultaneously for
+all sequences and lengths, outside $O(a2^{-B})$ inputs.
+\begin{equation}\label{eq:simul}
+ \sigma(\log Q_0+\textstyle\sum_i e_i)
+     \le C'(k+1)+B+d\sum_{\rm insertions}\log N(c).
+\end{equation}
+Indeed $n\le2k$, so choosing $C'$ large absorbs both
+exponential factors and leaves a summable factor $2^{-k}$.
+
+\section{Backward substitution}\label{sec:backward}
+
+Return to an original trace. For each step through stopping
+define
+\[
+ s_i=\log(R_i/P_{i-1}),\quad
+ g_i=3+\log(q_i A_i)-s_i,\qquad \Gamma_j=\sum_{i=1}^j g_i .
+\]
+Since $D_{z_i}\le P_{i-1}(x_i+q_i y_i)$, we have
+$2^{s_i}\le 2q_i+1\le3q_i$ and $g_i>0$.
+The forward inequality
+$\log Q_i-\log Q_{i-1}\le s_i+e_i$ gives
+\begin{equation}\label{eq:forward}
+       \log Q_j+\Gamma_j\le L_j+3j+\log Q_0+\sum_{i=1}^j e_i .
+\end{equation}
+
+\begin{lemma}\label{lem:backward}
+On the inputs satisfying~\eqref{eq:simul}, at every prefix $n$
+strictly before a crossing, including the end if there is no
+crossing,
+\[
+             \sigma\ell_n\le d\Gamma_n+O_{W,d,\sigma}(n+B+1).
+\]
+\end{lemma}
+\begin{proof}
+If $w=m_n<t$, take its first occurrence $h$. Let $r\le h$
+be the last call through $h$ with
+$P_{r-1}m_{r-1}\le D_w$. There is one since $P_0m_0=1$.
+Work backward from the single row $w$, eliminating calls
+$h,h-1,\ldots,r+1$ by substituting their definitions. At
+the cut just after step $i$ write
+\[
+ w=\alpha z_i+\sum_{v\ {\rm surviving}} c_v v,\qquad
+ S=|\alpha|+\sum_v|c_v|,
+\]
+where the sum is over retained old rows. This is an
+identity of affine forms. Substitution gives a new coefficient
+norm $S'\le S+q_i|\alpha|$. We claim
+\begin{equation}\label{eq:norm}
+                    1+S'\le 2^{g_i}(1+S).
+\end{equation}
+
+Abbreviate $P=P_{i-1}$, $y=y_i$, $A=A_i$.
+At most one old survivor exceeds $Ay$. By the value identity
+the absolute contribution of this row is bounded by $w$,
+$|\alpha|z_i$ and the sum of the absolute contributions of
+the others, added together. Since $w<y$ by first occurrence
+and $z_i<y$,
+\[
+                  \sum_v |c_v|v\le(1+2S)Ay.
+\]
+Taking slopes and using $D_w<Pm_{i-1}\le Py$ gives
+\[
+          |\alpha|D_{z_i}\le D_w+P\sum_v|c_v|v\le2(1+S)PAy.
+\]
+When $s_i>0$, divide by $D_{z_i}=2^{s_i}Py$ to obtain
+$|\alpha|\le2(1+S)A\,2^{-s_i}$. This also holds for
+$s_i=0$ since $|\alpha|\le S$. Thus
+\[
+ 1+S'\le(1+S)(1+2q_i A\,2^{-s_i})
+       \le(1+S)8q_i A\,2^{-s_i}
+\]
+by $2^{s_i}\le3q_i$. This proves~\eqref{eq:norm}.
+
+At call $r$ substitute the dividend and collect all
+multiples of $y_r$ separately. This gives
+\[
+         w=X-qy_r,\qquad
+         \log N(c(X))\le1+\sum_{i=r+1}^h g_i.
+\]
+Indeed the norm starts at one and the last substitution,
+excluding $y_r$, does not increase it. We have
+$0<w<m_{r-1}\le y_r$, so we may insert this step just
+before $r$. Its $R$ is at most $D_w/m_{r-1}$ by the choice
+of $r$. Its relative slope $D_w/w$ already occurs before
+the crossing, hence is below the cutoff. Its $e$ therefore
+pays at least $\log(m_{r-1}/w)$.
+
+Repeat with the prefix ending just before $r$ until the
+minimum is $t$. The intervals $[r,h]$ are disjoint. In
+forward order every inserted row occurs in the original
+trace before the next insertion, so all pre-insertion
+peaks agree with the originals. Thus $\log Q_0$ plus
+the inserted $e$'s is at least $\ell_n$. The sum of the
+vector log norms is at most $n+\Gamma_n$. The result
+follows from~\eqref{eq:simul}, including the case $m_n=t$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:slots}]
+Choose $\sigma<1$ close enough to one, $d>W-1$ close
+enough to $W-1$, and $\tau>0$ small enough that
+$(d/\sigma)(\eta+\tau)<1$. Use the common good set
+of~\eqref{eq:dioph} and~\eqref{eq:simul}. Let $j$ be
+the stopping index. Always $\ell_k\le\log Q_j$ since
+every positive value is at least $1/a$ and without a
+crossing $P_k\ge1/m_k$. For $j=0$ use~\eqref{eq:simul}
+directly.
+
+For $j\ge1$ put $\ell=\ell_{j-1}$ and $H=k+B+1$.
+Use~\eqref{eq:dioph} on the row attaining $m_{j-1}$.
+By~\eqref{eq:forward}, the unaugmented instance
+of~\eqref{eq:simul} and the definition of $E_k$,
+\[
+ (2-\tau)\ell-B\le\log P_{j-1}\le\log Q_j
+ \le(2+\eta)\ell+E_k-\Gamma_j+O(H).
+\]
+It follows that $\Gamma_j\le(\eta+\tau)\ell+E_k+O(H)$.
+Lemma~\ref{lem:backward} gives
+$\ell\le(d/\sigma)\Gamma_{j-1}+O(H)$.
+As $\Gamma_{j-1}\le\Gamma_j$, absorption gives
+$\ell=O(E_k+H)$. The upper bound on $\log Q_j$ proves
+the theorem.
+\end{proof}
+
+\section{Formal statements and checks}\label{sec:scope}
+
+Theorem~\ref{thm:count} is formalized in Lean. Under
+\texttt{ShortGCD.Slope}, the main statements are
+\texttt{card\_power} and \texttt{eventually\_card\_short}.
+The proof of Lemma~\ref{lem:grid} uses
+\texttt{outputs\_card} and the grid estimate in
+\texttt{SlopeGrid.lean}. The growth argument and the
+reduction from arbitrary derivations are
+\texttt{Good.growth} and \texttt{Good.lt\_G}.
+The finite bound before choosing $A$ is
+\texttt{card\_short}. The more general range of exponents
+in the final argument is \texttt{eventually\_card\_nat}.
+
+Theorems~\ref{thm:recent} and~\ref{thm:slots} have written
+proofs. The computational checks exercise the estimates
+in this paper and the accompanying notes. They include
+$131\,071$ recurrence states, $194\,052$ trace prefixes and
+$18\,828$ backward substitutions. No theorem depends on
+these computations. From the repository root run
+\begin{verbatim}
+./scripts/check.sh lower-bounds
+./scripts/replay.sh lower-bounds
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{davies}
+J.~Davies.
+\emph{The Euclidean algorithm is not optimal among uniform processes}.
+Preprint, October 2026.
+\href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
+\bibitem{cert}
+The \texttt{remainder-complexity} project.
+\emph{The exact cost of certifying a greatest common divisor}.
+Companion research draft, \texttt{paper/remainder-certificates.tex}.
+\bibitem{seeded}
+The \texttt{remainder-complexity} project.
+\emph{Deterministic sublogarithmic gcd by remainders}.
+Companion research draft, \texttt{paper/seeded-gcd.tex}.
+\bibitem{packed}
+The \texttt{remainder-complexity} project.
+\emph{Shorter remainder derivations by extracting small prime factors}.
+Companion research draft, \texttt{paper/packed-divisors.tex}.
+\end{thebibliography}
+\end{document}

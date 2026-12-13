@@ -1,0 +1,7 @@
+Direct search and path recurrence agree on 1128 pairs, three reload budgets, 14863 positive targets including inputs.
+With only one input protected, both choices agree on 9891 positive targets.
+One reload improves 5 gcd costs. First (a,b,costs) = (34, 13, 4, 3, 3).
+Through six calls on five grids, 319157 nodes, 230818 positive classes, 242235 continuations, 130954 reload branches.
+Bounded-quotient descent checked at all 243 indices. At index 243 the two costs are 486 and at most 12.
+32-bit example (2332496981,2332393034) needs 13 calls without reloads. The four-call path gives 103947, 30248, 2, 1.
+Verified 46 progression members in 13 widths through 2049 bits.

@@ -1,0 +1,1396 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Shorter remainder derivations by extracting small prime factors},
+  pdfsubject={An upper bound for gcd and a counterexample to a per-graph hit bound}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Shorter remainder derivations}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fr}[1]{\left\{#1\right\}}
+\newcommand{\dist}[1]{\left\|#1\right\|}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\DeclareMathOperator{\lcm}{lcm}
+\emergencystretch=2em
+\title{\bfseries Shorter remainder derivations by\\extracting small prime factors}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $G(a,b)$ be the fewest remainder calls that generate the gcd
+from $a,b$, with all earlier values available. For $N$-bit inputs we prove
+\[
+       G(a,b)=O\!\left(\frac{N\log\log N}{(\log N)^2}\right).
+\]
+Consequently some single computation graph with $k\log k=o(N)$
+is optimal on $2^{2N-o(N)}$ coprime $N$-bit pairs.
+This rules out a per-graph bound $2^{(2-\delta)N+O(k\log k)}$
+for every fixed $\delta>0$.
+The gain comes from a rational approximation in which both coefficients
+have many small prime factors in common. A polynomial evaluated
+on packed integers recovers the whole common factor. We give the
+remainder operations implementing the calculation and charge for
+constructing its constants. The choice of operands can use full
+knowledge of the input.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+Lean 4 verifies the generation bound and the single-graph
+counterexample, including optimality on every counted pair.
+Section~\ref{sec:count} gives a separate counting argument.
+
+\tableofcontents
+
+\section{The counting question}
+
+A derivation starts with $a,b\in\N$. Each call appends $x\rem y$
+for two earlier entries with $y>0$. We may reuse an entry any number
+of times. A graph specifies the operand indices and the output.
+Its cost $k$ counts calls. In particular a choice between two
+previously generated numbers costs no call in the existence proof
+for $G$. Neither a constant nor any part of an arithmetic
+calculation is supplied as an input. We use binary logarithms,
+writing $\ln$ for natural logarithms.
+
+\begin{theorem}\label{thm:short}
+Uniformly for $0\le a,b\le 2^N$, as $N\to\infty$,
+\[
+   G(a,b)=O\!\left(\frac{N\log\log N}{(\log N)^2}\right).
+\]
+The same bound holds with $N$ the bit length of
+$\min(a,b)/\gcd(a,b)$ for positive inputs, allowing an additive
+constant for small $N$.
+\end{theorem}
+
+\begin{corollary}\label{cor:hits}
+For every sufficiently large $N$ there is one graph with
+$k=O(N\log\log N/(\log N)^2)$ productive calls that produces 1 on
+at least
+\[
+            2^{\,2N-O(N\log\log N/\log N)}
+\]
+coprime pairs $2^{N-1}\le b<a<2^N$. On each counted pair
+$k=G(a,b)$ and every call is productive, meaning that
+$x>y>x\rem y>0$ and the result is new.
+\end{corollary}
+
+\begin{proof}
+The following finite count is convenient for verification. Put
+$X=2^{N-4}$ for $N\ge4$. In $[1,X]^2$ at least $X^2/4$ integer
+pairs are coprime, since the number with a common divisor above
+one is at most
+\[
+       \sum_{j=2}^X\fl{X/j}^2
+       \le X^2\left(\tfrac14+\sum_{j\ge3}\frac1{j(j-1)}\right)
+       =\tfrac34 X^2 .
+\]
+Map $(u,v)$ in this square to $(a,b)$ by
+\[
+        s=u+v,\qquad b=v+s(\fl{8X/s}+1),\qquad a=b+s .
+\]
+Then $8X<b<a\le13X<16X$, and $\gcd(a,b)=\gcd(u,v)$.
+Recover $s=a-b$ and then $v$ and $u$, proving injectivity.
+Thus there are at least $2^{2N}/1024$ eligible pairs.
+
+Take a shortest derivation for each pair. Neither a repeated
+value nor a zero can contribute to a shortest derivation of 1,
+since a zero cannot be a divisor and as a dividend yields zero.
+Thus all calls are productive and the final call yields 1.
+With $K$ the maximum length, there are at most
+$(K+1)(K+2)^{2K}$ possible graphs, using two indices per call.
+The logarithm of this count is $O(N\log\log N/\log N)$ by
+Theorem~\ref{thm:short}. Pigeonholing proves the assertion.
+\end{proof}
+
+In particular the graph count itself leaves room for a power saving
+at these lengths. The failure of the proposed estimate occurs
+\emph{within} a graph. Section~\ref{sec:count} explains how the
+forward count by histories and the backward count by divisor ranks
+apply even to these graphs.
+
+\begin{corollary}\label{cor:distribution}
+For any probability measure $\mu$ on these coprime pairs there
+is one graph of the same cost order with probability at least
+$2^{-O(N\log\log N/\log N)}$ of a productive, shortest hit.
+If $v$ denotes the last value, then simultaneously for all
+$\sigma\ge0$,
+\[
+ \mathbb E_\mu\left[\mathbf1_{v>0}(a/v)^\sigma\right]
+ \ \ge\ 2^{\sigma(N-1)-O(N\log\log N/\log N)}.
+\]
+The summand is zero when the value is zero or undefined.
+The constants are independent of $\mu$ and $\sigma$.
+\end{corollary}
+
+\begin{proof}
+Sum the masses of the shortest productive hit sets instead of
+their sizes. The sum is at least one by the same cover. On every
+hit of the heaviest graph, $v=1$ and $a\ge2^{N-1}$. These summands
+alone give the inequality.
+\end{proof}
+
+For any fixed $\sigma>0$, even a bound of the form $2^{O(k\log(k+2))}$
+for this moment fails. Restricting the inputs to a specially chosen
+nonempty subset cannot repair it. The order of quantifiers matters.
+The graph can depend on the distribution and the width.
+
+\paragraph{What changes in the construction.}
+Davies~\cite{davies} stores a Euclidean prefix. Reducing its entries
+modulo a current value $m$ and taking a close pair of residues
+saves order $\log N$ bits in a bounded number of calls.
+We use the prefix to get either an immediate larger saving or
+a fixed list that starts a longer calculation. Two groups of
+indices far apart on the prefix prevent a degeneracy in that list.
+
+In the longer calculation suppose $u>v>0$. Even for a large integer
+$Q$, the obvious combination $Qv-\fl{Qv/u}u$ only guarantees a
+result below $u$. But if $F$ divides both coefficients we can form
+\[
+          \frac QF v-\frac{\fl{Qv/u}}F u < \frac uF
+\]
+using integer coefficients. We arrange $\log F\gg
+(\log N)^2/\log\log N$ with only polynomially many choices of $Q$.
+A single list of possible multipliers works throughout a descent.
+One successful choice suffices. We retain the starting pair
+of a block so that we can remove any extra gcd acquired during
+its descent.
+
+A second ingredient is the arithmetic on displacements in
+\cite[Sections 3--5]{seeded}. This implements a fixed number of
+operations on large integers in a bounded number of remainder
+calls at each step of a decreasing clock. Here we also need
+division, access to a growing list of earlier values, and a way
+to renew that list at a much smaller scale. We describe these
+costs explicitly. The construction proves a bound on generation
+and hence on intrinsic complexity via \cite{davies}. It leaves open
+the cost of finding the short derivation with a deterministic
+remainder program.
+
+\section{Choosing a short linear combination}\label{sec:choice}
+
+Fix a large integer $t$. In the proof of Theorem~\ref{thm:short}
+we will take $t=\fl{(\log N)/512}$ and keep it fixed throughout
+the recursion. Put
+\[
+ \begin{array}{llll}
+ P=2^{2t},& j=\fl{\log t}+1,&r=\fl{t/j},&d=tr,\\
+ M=P^2,&H=P^4,& L=2^H.&
+ \end{array}
+\]
+Thus $P^{256}\le N\le L$ and
+$d=\Theta((\log N)^2/\log\log N)$ for that choice.
+We first construct a finite list independent of the input. A
+successful selection from it saves $d$ bits in one round. Slopes
+close to a fraction with small denominator will allow a larger
+saving, enough to pay for writing out the coefficients.
+
+\subsection{A common list of multipliers}
+
+Let $s=\fl{P/(16t)}$ and choose $s$ distinct primes in $[2s,P]$
+as $\mathcal P$. Indeed $\pi(P)\ge P/(4t)$ for large $t$.
+For an elementary proof, the middle binomial coefficient of order
+$P$ is at least $2^P/(P+1)$. In its prime factorization each
+power of $p$ up to $P$ contributes at most one to the valuation
+by the factorial formula. Thus it is at most $P^{\pi(P)}$.
+Discarding the integers below $2s$ leaves enough primes.
+Every selected prime is at least $2^t$.
+
+Write $T=\prod_{p\in\mathcal P}p\le 2^M$ and
+$\mathcal E=\{0\le i<T:\gcd(T,i)\ge 2^d\}$. The fraction of
+residues divisible by a prescribed set of $r$ of the primes
+and by no others is at least $P^{-r}/2$. The Chinese remainder
+theorem gives independence and the sum of the reciprocals of
+all the selected primes is at most $1/2$. These disjoint events
+all suffice. Since $2r\le s$ and $P\le32ts$, we have
+\begin{equation}\label{eq:rho}
+ \frac{|\mathcal E|}T\ge \frac{\binom sr}{2P^r}
+       \ge \frac{1}{2(64tr)^r}\ge P^{-4}.
+\end{equation}
+For the last inequality use $r\le t\le 2^j$ and $jr\le t$.
+
+\begin{lemma}\label{lem:list}
+There is a list $\mathcal R\subset[1,L)$ of at most
+$8P^4(2H+3)$ integers such that for each $0\le\beta<1$ at least
+one of the following holds.
+\begin{enumerate}
+\item There are integers $0\le p\le q$, $1\le q<16T$,
+$q\le L$, with $|q\beta-p|\le 1/L$.
+\item There is $R\in\mathcal R$ such that
+$\fl{TR\beta}\rem T\in\mathcal E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Pigeonhole the fractional parts of $i\beta$, $0\le i\le L$,
+into $L$ equal intervals. Subtract and cancel common factors
+to obtain a reduced $p/q$ with $0\le p\le q$, $1\le q\le L$
+and $|q\beta-p|\le 1/L$. We need only consider $q\ge16T$.
+
+For each such reduced fraction, call $0\le R<L$ suitable if
+$\fr{Rp/q}$ lies in one of
+\[
+       \left[\frac iT+\frac1q,\frac{i+1}T-\frac1q\right],
+                    \qquad i\in\mathcal E .
+\]
+Here braces denote fractional part. In every complete block
+of $q$ consecutive candidates, each interval contains at least
+$\fl{q/(2T)}$ of the equally spaced points. Thus at least
+\[
+       |\mathcal E|\,\fl{q/(2T)}\fl{L/q}\ \ge\ L/(8P^4)
+\]
+candidates are suitable, by \eqref{eq:rho}. All are positive.
+For any of them, $|R\beta-Rp/q|<1/q$ implies the required
+floor condition, including near either endpoint of the unit interval.
+
+There are at most $(L+1)^2<2^{2H+3}$ fractions to cover.
+Repeatedly take a candidate suitable for the largest number
+still uncovered. By double counting it covers at least a fraction
+$1/(8P^4)$ of those left. Each $8P^4$ selections at least halve
+their number, proving the lemma.
+\end{proof}
+
+\subsection{Contraction with the original pair in reserve}
+
+Let $x>y>0$, $g=\gcd(x,y)$ and suppose $w$ is a positive multiple
+of $g$, initially $x$. We retain $x,y$ at all rounds of this block.
+They ensure that we can avoid a zero result even if $w$ has
+acquired new factors.
+
+\begin{lemma}\label{lem:short}
+If $w>(TL)^2g$ one can choose $c\in\{x,y\}$ and put $v=c\rem w$
+so that one of the following formulas supplies a positive multiple
+$z$ of $g$.
+\begin{enumerate}
+\item With two coefficients of at most $M+4$ bits, one has
+\begin{equation}\label{eq:exception}
+                     z=|qv-pw|\le w/L .
+\end{equation}
+\item With $R$ from Lemma~\ref{lem:list}, put
+\begin{equation}\label{eq:division}
+        m=\fl{TRv/w},\quad F=\gcd(T,m),\qquad
+        z=\frac{TR}{F}v-\frac{m}{F}w < \frac{w}{2^d}.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For one choice of $c$, no $1\le h\le TL$ has $w\mid hc$.
+Otherwise $w$ divides $h_1h_2g$ for two such integers, a
+contradiction. Apply Lemma~\ref{lem:list} with $\beta=v/w$.
+In the first case the denominator $q$ is at most $L$ and in
+the second $TR<TL$. Thus neither expression vanishes.
+The second has $F\ge2^d$ and $Fz=TRv\rem w$.
+All coefficients of $v,w$ are integers, so $g$ divides both
+possible results.
+\end{proof}
+
+At a change of scale we need a pair with controlled gcd. The
+following bound costs only one extra integer choice.
+
+\begin{lemma}\label{lem:mix}
+If $g\mid w$, $1\le w\le2^n$ and $n\ge1$, there is $0\le i<n$
+such that
+\[
+                g\mid\gcd(w,x+iy)\le 2ng .
+\]
+\end{lemma}
+\begin{proof}
+Put $a=x/g$, $b=y/g$, $u=w/g$. We claim
+\[
+               \prod_{i=0}^{n-1}\gcd(u,a+ib)\mid u(n-1)! .
+\]
+For each prime choose $i$ where its valuation in the factors
+on the left is maximal. That factor divides $u$. At any other
+index $j$ the corresponding prime power divides both $a+ib$
+and $a+jb$. Since $\gcd(a,b)=1$ it divides $|i-j|$.
+The product of these distances is $i!(n-1-i)!$, a divisor of
+$(n-1)!$. This proves the claim prime by prime. The product
+is at most $2^n n^n$, so some factor is at most $2n$.
+\end{proof}
+
+The small extra factor can be removed after a recursive call by
+two short Euclidean calculations with $x,y$. The
+factor $F$ in \eqref{eq:division} can be very large. Supplying it
+as extra data could consume the entire saving. We compute it with
+a bounded number of arithmetic operations.
+\section{Recovering the common factor in a bounded number of operations}
+\label{sec:poly}
+
+For now count integer additions, nonnegative subtractions,
+multiplications and integer divisions. Remainders cost a bounded
+number of these operations. We will implement them in the next
+section, including the supply of their constants.
+
+\begin{lemma}[Packed polynomial evaluation]\label{lem:poly}
+Suppose $f$ has nonnegative integer coefficients, degree at most
+$s$ and $f(1)\le 2^b$. For $D=2^{b(s+1)+2}$ and $0\le m\le 2^b$,
+\[
+                         f(D)\rem(D-m)=f(m).
+\]
+Both constants $D,f(D)$ are at most $2^{(b+2)(s+1)^2}$.
+\end{lemma}
+\begin{proof}
+Reduction modulo $D-m$ identifies $D$ with $m$, and
+$f(m)+m\le 2^{b(s+1)}+2^b<D$. Also $f(D)\le 2^b D^s$.
+\end{proof}
+
+\begin{proposition}\label{prop:factor}
+For $0\le m\le TL$, the integer $\gcd(T,m)$ can be found with
+an absolute constant number of the indicated operations. Five
+fixed constants suffice in addition to $T$. For large $P$ the
+constants and intermediate integers are below $2^{P^{20}}$.
+\end{proposition}
+
+\begin{proof}
+Put $e=4M$, $C=2M$, $S=T^e$. For $p\in\mathcal P$ let
+$u_p(Y)=1+(p^e-1)Y$ and
+\[
+    b_p(X)=u_p\!\left(u_p\!\left(u_p(X^{p-1})^e\right)^e\right).
+\]
+This polynomial has nonnegative coefficients. Modulo $p^e$ it
+equals $1-(1-(1-X^{p-1})^e)^e$ and satisfies
+\[
+                    b_p(m)\equiv {\bf1}_{p\mid m}\pmod {p^e}.
+\]
+Indeed if $p\mid m$, the base of the outer power is divisible
+by $p$. Otherwise Fermat's theorem makes $(1-m^{p-1})^e$
+divisible by $p^e$.
+
+The first packed polynomial is
+\[
+          f(X)=\sum_{p\in\mathcal P}
+                    (T/p)^e\fl{p^e\ln p/C}\, b_p(X).
+\]
+All coefficients, including the floors, are chosen once.
+No logarithm is evaluated during the derivation. Write
+$F=\gcd(T,m)$ and $a=f(m)\rem S$. We have
+\begin{equation}\label{eq:log}
+    \frac aS=\sum_{\substack{p\in\mathcal P\\p\mid m}}
+           \frac{\fl{p^e\ln p/C}}{p^e},\qquad
+        0\le\ln F-Ca/S\le CP2^{-e}.
+\end{equation}
+Indeed replacing $b_p(m)$ by its indicator changes the
+corresponding term of $f(m)$ by a multiple of $S$. The displayed
+sum lies between 0 and $\ln T/C<1/2$, which excludes wraparound.
+The logarithm bound follows by summing the rounding errors and
+using the fact that $T$ is squarefree.
+
+Take $h=8M^2$, $E=h!S^h$ and
+\[
+              f_1(X)=\sum_{i=0}^{h-1}\frac{h!}{i!}S^{h-i}C^i X^i .
+\]
+The quotient $f_1(a)/E$ is the first $h$ terms of the Taylor
+series for $\exp(Ca/S)$. Since $0\le Ca/S\le\ln F<M$, the omitted
+tail is at most $2M^h/h!<1/8$ for large $M$, by comparison with a
+geometric series and $h!\ge(h/2)^{h/2}$. The change in the
+exponential from \eqref{eq:log} is at most $TCP2^{-e}<1/8$.
+Consequently
+\[
+                       F=\fl{\frac{2 f_1(a)+E}{2E}} ,
+\]
+including $m=0$ and $F=1$.
+
+For both polynomials use Lemma~\ref{lem:poly} with
+$s=16P^5$ and $b=512P^8$. Indeed $b_p$ has degree at most
+$Pe^2$ and $b_p(1)\le p^{e+e^2+e^3}$ by applying
+$u_p(y)\le p^e y$ for $y\ge1$. Hence
+$f(1)\le PS P^{e+e^2+e^3}$. Also $f_1(1)\le hEC^h$ and
+$\log E\le h\log h+4hP^4$. This proves the size assumptions,
+including $m,a\le 2^b$. The five constants are
+$D,f(D),f_1(D),S,E$. First evaluate $f(m)$ with a subtraction
+and a remainder, reduce modulo $S$, and use the same evaluation
+rule for $f_1(a)$. The combined bit bound is $O(P^{18})$.
+\end{proof}
+
+\paragraph{Relation to smooth-number methods.}
+Sorenson~\cite{sorenson} uses large smooth factors of sampled residues
+in a parallel integer gcd algorithm. Here the successful event
+concerns a \emph{quotient} in \eqref{eq:division}. Dividing both
+coefficients by $F$ gives an integer linear combination of the
+two physical operands. The packed calculation recovers the product
+of the selected primes with no loop over primes at evaluation time.
+This distinction matters because a physical operand cannot in
+general be divided by an integer in the remainder model.
+
+\section{Implementing the arithmetic by remainders}\label{sec:clock}
+
+We recall the part of \cite[Sections 3--5]{seeded} needed here and
+give the additional operations. In particular we will never assume
+that the integer quotient of two available values is available.
+
+\subsection{Units and centers}
+
+Set
+\[
+ W=P^{64},\quad B=2^W,\quad U=B^{1/16},\quad
+ K=B^{127+1/2},\qquad J=B^{128}.
+\]
+All these powers are integers. One block will start with $x>y>0$
+and use scale $Z=Kx$. A second stage, called the reader, will
+use $Z=Jw$ for a new value $w<x/B^{64}$.
+Each stage has $\tau=C_0\cl{W/d}$ layers for a sufficiently large
+fixed integer $C_0$. Denote the Fibonacci sequence by
+$\phi_0=0,\ \phi_1=1,\ \phi_{j+2}=\phi_{j+1}+\phi_j$ and put
+\[
+ i_0=1+64\tau,\qquad \nu=\phi_{i_0+513}\le B^{1/8}.
+\]
+The inequality holds for all sufficiently large $P$ since
+$\phi_j\le 2^j$ and $d\to\infty$. In each layer the index $i$
+decreases from $i_0$ towards 1 by 64. At index $i$ put
+\[
+  e_j=\phi_{j+512}Z/2^{24},\quad
+  V=e_{i+1},\quad V_-=e_i,\quad
+  A=2^{24}V,\qquad \omega(V)=2^{16}V/B^{24}.
+\]
+A raw value $z$, $|z|\le Z$, means the physical entry $A+z$.
+A word $u$, $|u|\le B^2$, means two entries
+\[
+                   A+u\omega(V),\qquad A+u\omega(V_-) .
+\]
+The displacements $u\omega(V)$ may encode real $u$.
+The physical entries are natural numbers throughout.
+The initial entries are integral by the divisibilities in $J,K$.
+All later expressions for physical values are proved equal to
+remainders of integers by positive integers. For $z\ge0$ the
+bare value of a raw entry is $(A+z)\rem A$.
+
+In a bounded number of calls one can maintain a fixed collection of
+positive integer multiples of $V$ and their counterparts at $V_-$.
+Store the two consecutive Fibonacci multiples and reduce the larger
+by the smaller 64 times. Every quotient is one. This works even
+for multipliers depending on $P$.
+We use the following operations of the one-layer lemma of
+\cite[Section 3]{seeded}.
+\begin{enumerate}
+ \item Retain, add, or subtract raw values or words of the same kind.
+ \item Multiply a word by a nonnegative integer word. The other
+ factor may be raw $z$ if $2B^{16}|z|\le Z$. For multiplication
+ of raw $z$ by the fixed $B$ one only needs $|Bz|\le Z$.
+ \item From a nonnegative word $u$ obtain $\fl{u}$ or $\fl{u/B}$.
+\end{enumerate}
+The output must fit the specified range in each case.
+The clock includes the constant words $1,B$ and the fixed
+collection of multiples in that lemma, omitting the table.
+Any fixed number of operations in parallel fits a layer, at cost
+a fixed number of calls. Retaining a word as the clock moves
+is included in this cost. We use no table from that lemma.
+
+For clarity we recall the identities for signals used below.
+For a displacement $z$ of magnitude at most $V$ we can translate
+a signal to a smaller center and choose its sign by
+\begin{equation}\label{eq:translate}
+  (A_0+z)\rem(A_0-A_1)=A_1+z,\qquad
+  (A_0+A_1)\rem(A_0+z)=A_1-z
+\end{equation}
+when $A_0\ge2A_1+3V$ and $A_1\ge2V$.
+Here the needed center differences and sums are included as
+clock multiples. Also
+\begin{equation}\label{eq:amp}
+        ((2m+1)bV)\rem(2bV-z)=bV+mz
+\end{equation}
+whenever $0\le z\le V$ and $mz<(b-1)V$.
+An output $32V+z$ for a raw displacement can be sent to the next
+center $A'$ by reducing first by $30V$ and then by $2V-A'$,
+provided $|z|\le Z$. To supply $2V-A'$ keep the pair
+$2e_j-\phi_{j+448}Z$ at $j=i+1,i$. It too follows the positive
+Fibonacci recurrence in the needed range, since a gap of 64
+indices gives a factor at least $2^{32}$. We have
+$V\ge256 A'$ and $V_-\ge2^{100} Z$ by the same estimate.
+For words, the two signals at $32V$ are sent by the same
+one-layer lemma, using
+$V'=\phi_{63}V-\phi_{64}V_-$ and
+$V_-'=\phi_{65}V_--\phi_{64}V$.
+All additional positive clock multiples used below have coefficients
+at most $B^{25}$ relative to $V$. The number of different
+multiples is bounded independently of $N$.
+
+\subsection{An exact quotient of words}
+
+\begin{lemma}\label{lem:divide}
+In a bounded number of layers one can obtain the following word
+quotients.
+\begin{enumerate}
+ \item $\fl{B^2/Y}$ for $B\le Y\le5B$.
+ \item $\fl{X/Y}$ for $0\le X\le U^3$, $1\le Y\le U^3$,
+ given access to the powers of two up to $B$.
+\end{enumerate}
+The inputs $X,Y$ need not be integers.
+\end{lemma}
+
+\begin{proof}
+For the first claim put $z=Y\omega(V)$ and
+$D=B^{23}z=65536VY/B$, so
+$65536V\le D\le327680V$. Use \eqref{eq:amp} with the sign
+of $z$ reversed and $m=B^{15}$ to form $2^{20}V-B^{15}z$.
+Use it again with $b=2^{19}$, $m=B^8$, to form $bV+D$.
+For either unit $\eta=\omega(V),\omega(V_-)$, reducing this
+last value by $bV$ and by $bV-\eta$ gives $D$ and $D+\eta$.
+The perturbed divisors come from word 1 by \eqref{eq:translate}.
+
+Choose $A_\ell=(65536B+\ell)V$, $\ell=1,2049$, so that
+\[
+                  512V\le A_\ell\rem D\le D-256V .
+\]
+One works since the two points on the circle of circumference
+$D$ are $2048V$ apart. Then $Q=\fl{A_\ell/D}\le B$ is
+$\fl{B^2/Y}$ or its successor. The two inner quotients in
+\begin{equation}\label{eq:readq}
+  (96V)\rem\left(
+      ((A_\ell+64V)\rem(D+\eta))\rem(A_\ell\rem D)
+                         \right)=32V+Q\eta
+\end{equation}
+are both $Q$, by the margins and $Q\eta<V$. The middle
+remainder is $64V-Q\eta$ and the outside quotient is one.
+This gives word $Q$ at the next index. We can select $Q$ or
+$Q-1$ as appropriate, since all choices in a derivation may
+depend on the input. No comparison instruction is required.
+
+For the second claim choose a power of two $h\le U^{12}$
+with $U^{12}\le hY\le2U^{12}$. Put
+\[
+  q=\fl{\frac{B^2}{U^4hY}},\qquad
+  r_0=\fl{\frac{qhX}{B}},\qquad
+  q_0=\fl{\frac{U^4r_0}{B}} .
+\]
+The first claim applies to $U^4hY$. We have $hX\le U^{15}\le B$
+and $q,r_0\le B$, so the products fit. Before the three floors
+the exact expression is $X/Y$. The first two roundings reduce
+the argument of the last floor by less than
+$(1+hX/B)U^4/B\le1$. Thus $\fl{X/Y}$ is either $q_0$ or $q_0+1$,
+both obtainable.
+\end{proof}
+
+In particular, Proposition~\ref{prop:factor} fits this bound,
+since $P^{20}=o(\log U)$. We next account for all the choices
+of powers and other stored values.
+
+\subsection{Reading an earlier entry at a later layer}\label{sec:stored}
+
+The set $\mathcal A$ of integers for direct selection consists of
+$T$, the five constants of Proposition~\ref{prop:factor}, the
+multipliers $\mathcal R$, and, for $s=\sqrt W=P^{32}$, the powers
+\[
+               2^i\quad(0\le i<s),\qquad
+               2^{sj}\quad(0\le j\le s).
+\]
+Their pairwise products supply every power of two up to $B$.
+There are at most $4\sqrt W$ entries, all at most $B$.
+Maintaining them as moving words would be too expensive.
+We store them unchanged while the clock runs.
+
+At $Z=Kx$ put $\xi=Z/(256B^{24})$. For an integer
+$\delta\in[B,2B]$ store the bare values
+\begin{equation}\label{eq:static}
+            D=\delta Z,\qquad D+a\xi\quad(a\in\mathcal A).
+\end{equation}
+There is a choice of $\delta$ making every layer usable, for
+every $x$. To see this, write $A=fZ$ with
+$f=\phi_{i+513}$. We require
+\[
+            17f/8\le\delta\bmod(4f)\le18f/8 .
+\]
+Every interval $[b,b+8f]$ for integral $b\ge0$ contains a closed
+interval with integer endpoints of length $\fl{f/16}$ throughout
+which this holds. Start at the next multiple of $4f$ after $b$
+plus $\fl{17f/8}+1$. Here $f\ge1024$. The next frequency is at
+most $f/1024$ because the Fibonacci index drops by 64. Starting
+in $[B,2B]$ with $8\nu\le B$, choose nested intervals down the
+clock and take any integer in the last one.
+
+In a layer put $R=D\rem(4A)$ and $z=a\xi$. Then
+$17A/8\le R\le18A/8$ and $0\le z\le V$, so
+$(D+z)\rem(4A)=R+z$. We get
+\begin{equation}\label{eq:access}
+      (R+z)\rem\big((3A)\rem((4A)\rem R)\big)=A+z .
+\end{equation}
+Indeed the successive divisors obtained are $4A-R$ and $R-A$,
+and the three quotients are one. These five calls recover a raw
+signal at the current center.
+
+Maintain the two Fibonacci numbers $\phi_{i+513},\phi_{i+512}$
+as integer words. Multiplying $z$ by each of them gives
+the two word displacements of $a$ at this same index. Here
+$2B^{16}z\le Z$, and each product is at most $Z$.
+Take both prepared displacements at $32V$ in the multiplication
+construction of \cite[Section 3]{seeded} and send them together
+as a word. To advance the two Fibonacci words themselves,
+each required displacement has the form $mu-lv$ for two current
+word displacements $u,v$ and $m,l\in\{\phi_{63},\phi_{64},\phi_{65}\}$,
+by the same change of basis as for $V',V_-'$. Use
+\eqref{eq:amp} with reversed signs to give $96V-lv$ and $64V-mu$.
+Their remainder is $32V+mu-lv$ because the two products are
+smaller than $V/8$. Thus each read and the simultaneous update
+use a bounded number of calls. Section~\ref{sec:build} accounts
+for generating \eqref{eq:static} at each new scale.
+
+\section{A descent from a fixed list}\label{sec:block}
+
+For a sufficiently large absolute constant $H_0$, an opening
+list at $x>y\ge0$ consists of the available values
+\begin{equation}\label{eq:open}
+      x,2x,\ldots,H_0x,\qquad y,x+y,\ldots,H_0x+y.
+\end{equation}
+
+\begin{proposition}\label{prop:descent}
+Given \eqref{eq:open} with $x\le2^N$, one can generate
+$m=\gcd(x,y)$ in
+\[
+             O\big(W^{3/2}+\log(x/m)/d\big)
+\]
+additional remainder calls. Here $W^{3/2}=P^{96}\le N^{3/8}$.
+\end{proposition}
+
+\subsection{The main stage}
+
+Assume the clock at $Z=Kx$, the stored entries \eqref{eq:static},
+the fixed word constants specified below, and the two raw inputs
+$x,y$. After the one-time initialization the names $x,y$ refer
+to the starting pair of the current block. Put $g=\gcd(x,y)$.
+A zero $y$ ends the calculation. Retain $x,y$ both as raw values
+and as words $1,y/x$. Section~\ref{sec:build} gives the conversion.
+
+The changing modulus $w$, initially $x$, is kept as a raw value
+and as word $S=\lambda w$ where
+\begin{equation}\label{eq:scale}
+    0<w\le x,\quad g\mid w,\qquad \lambda=U^e/x,\quad
+    0\le e\le1024,\quad 1\le S\le U .
+\end{equation}
+We stop as soon as $w\le(TL)^2 g$ or $B^{64}w<x$.
+As long as neither holds, select $c\in\{x,y\}$ as in
+Lemma~\ref{lem:short} and form $v=c\rem w$ in raw and scaled
+form. The quotient may be too large for a word. To obtain the
+product of the quotient and $w$, start at word $Y=c/x$
+and raw $A_0=0$. Repeat the following for $i=0,\ldots,e$,
+using $Y=UR_i$ for the next digit.
+\[
+ b_i=\fl{Y/S},\qquad R_i=Y-b_i S,\qquad
+ A_{i+1}=U A_i+b_i w .
+\]
+After digit $i$, $A_{i+1}=w\fl{U^i c/(xS)}$ and
+$R_i=U^i c/x-(A_{i+1}/w)S$ by induction.
+Thus $v=c-A_{e+1}$ and $R_e=\lambda v$. Every $Y\le U^2$,
+each accumulated raw value is at most $c$, and the number
+of digits is bounded. Lemma~\ref{lem:divide} applies.
+
+In case \eqref{eq:division}, use Lemma~\ref{lem:divide} with
+$X=TR\lambda v$, $Y=S$. The size hypotheses hold since
+$TL\le U$. Proposition~\ref{prop:factor} and two integer
+divisions give the coefficients of $v,w$. This costs a bounded
+number of layers. In case \eqref{eq:exception}, build $p,q$ from
+words 0 and 1 in $O(M)$ layers, doubling and adding the next bit
+chosen in the derivation. In either case form $z,\lambda z$
+by multiplication and subtraction, choosing the sign of the
+difference if necessary. The multipliers are at most $TL$,
+the scaled products at most $U^2$. For the raw products the
+multiplicands $v,w\le x$ satisfy $2B^{16}x\le Z$ and the products
+are at most $Ux$. Thus all operations fit.
+
+Replace $w$ by $z$. If $x\le B^{64}z$, increase $e$ to the least
+index at least its current value that gives $\lambda z\ge1$,
+multiplying the scaled word by $U$ at each increment.
+Such an index exists by $U^{1024}=B^{64}$, and the resulting
+word is at most $U$. This restores \eqref{eq:scale}.
+
+Charge a round $d$ bits for \eqref{eq:division} and $H$ for
+\eqref{eq:exception}. Each is a lower bound on the logarithmic
+decrease, and the total charge before the last round is at most
+$64W$. The number of elementary layers used is therefore
+\begin{equation}\label{eq:layercost}
+       O\big(1+W/d+M(1+W/H)\big)=O(W/d).
+\end{equation}
+For $w\le(TL)^2g$ we already have a multiple of $g$ at most
+$2^{4H}g$. Otherwise $B^{64}w<x$. For $x\le2^n$, $1\le n\le N$,
+choose $i<n$ by Lemma~\ref{lem:mix}, and construct
+$c'=x+iy$ as a raw value. Its coefficient costs $O(H)$
+layers from bits, since $N\le L$. Also $c'\le Nx\le Ux$.
+The next block starts with $w,c'\rem w$. Its gcd is a positive
+multiple of $g$ at most $2Ng\le2^{4H}g$.
+
+In either case, once we have the small multiple $z_*$ of $g$
+from the stopping rule or the recursive answer, use ordinary
+Euclidean steps to produce $\gcd(y,\gcd(x,z_*))=g$.
+This costs $O(H)$ calls because every positive intervening value
+is a multiple of $g$, and two Euclidean steps at least halve
+the second operand. The starting $x,y$ are still available,
+extracting $y$ from its original raw entry if needed.
+Both the extra layers and the cleanup calls fit $O(W/d)$.
+The constant in \eqref{eq:layercost} is independent of $C_0$,
+so we can fix $C_0$ large enough to leave a constant number
+of layers at both ends for the conversions below.
+
+\subsection{Crossing to the next block}\label{sec:read}
+
+The quotient $c'/w$ at the end of a block has no word bound.
+We use the reader of \cite[Section 4]{seeded} with a faster
+division. We give details because spending order $W$ calls
+at this point would lose the saving.
+
+Take the bare remainder $y'=c'\rem w$. If it is zero, return $w$.
+Otherwise the required mixed input for the next main stage is
+$A_*+y'$ where $A_*=\nu Kw$. At the reader scale $Z_R=Jw$
+we have $w,A_*\le Z_R/64$.
+Put $\widehat A=\nu Z_R$ and $L_0=1024\widehat A$.
+For $0\le j<128$ let
+\[
+      t_j=\fr{B^j c'/Z_R},\qquad
+      \ell_j=\begin{cases}
+      0&1/4\le t_j\le 3/4,\\
+      1/2&\text{otherwise},
+      \end{cases}\qquad T_j=\fr{t_j+\ell_j}.
+\]
+Thus $T_j\in[1/4,3/4]$. We also store the bare value
+$Z_0=T_0 Z_R=(c'+\ell_0 Z_R)\rem Z_R$.
+For $\eta$ equal to zero or either opening reader word unit,
+the following remainder gives a sample at a larger scale
+\[
+      (1024\nu B^j c'+\ell_j L_0+\eta)\rem L_0
+                         = T_j L_0+\eta .
+\]
+The added unit is too small to cause wraparound. We will supply
+all the required dividends and divisors from the old block.
+
+Write $V_j=T_j L_0$. Take $\sigma=1/8$ if
+$(B L_0)\rem V_j<L_0/16$, and zero otherwise.
+Then $P_\sigma=(B+\sigma)L_0$ has quotient
+$q_j=\fl{B/T_j}$ by $V_j$, with remainder at least $L_0/16$.
+In the shifted case the new remainder is less than
+$3L_0/16<V_j$. Since $B\le q_j\le 5B$ and $q_j\eta\le\widehat A$,
+\[
+ (P_\sigma\rem V_j)\rem
+   \big((P_\sigma-\widehat A)\rem(V_j+\eta)\big)
+                      =\widehat A+q_j\eta .
+\]
+The second inner remainder is at least $62\widehat A$ and the
+difference is at most $2\widehat A$. These are word encodings
+at the reader's initial index.
+
+Take $m_j=\fl{B^2/q_j}$ by the first part of
+Lemma~\ref{lem:divide}. Since $q_jT_j\le B<(q_j+1)T_j$,
+\[
+              BT_j\le B^2/q_j < BT_j+1 .
+\]
+The candidate $m_j$ therefore needs at most one decrement to give
+$\fl{BT_j}$. Select the correction with full knowledge of
+the operands, retaining the word or subtracting the word 1.
+
+Keep this digit for $j=0$. For each $j>0$ undo the shift by
+subtracting $B/2$ if $t_j<1/4$ or adding $B/2$ if $t_j>3/4$.
+This gives the 128 digits of $m=\fl{JT_0}$ since
+$\fr{B^j T_0}=t_j$ for $j>0$. Accumulate $mw$ by Horner's rule
+as a raw value. We have $Z_0=mw+y'$ since $Z_R/2$ is a multiple
+of $w$. Finally
+\[
+                        Z_0\rem(mw-A_*)=A_*+y'
+\]
+by $Z_0\ge Z_R/4$ and $A_*,y'\le Z_R/64$.
+The subtraction is on raw values, with $A_*$ supplied as the
+displacement of $\widehat A+A_*$.
+The number of layers in this reader is bounded by an absolute
+constant. All 128 samples can be formed before advancing
+its clock and retained as needed.
+
+\subsection{Paying for the stored entries}\label{sec:build}
+
+We give both the repeated construction and the one-time startup.
+Only a bounded number of changing words will be carried through
+the block. In particular, the coefficients for a whole fixed
+clock are a fixed list, even though they are large.
+
+\paragraph{A rule for constant coefficients.}
+Given the base-$B$ digits of $\gamma<B^{160}$ as words,
+one can form raw $\gamma z$ for $z\ge0$ with
+$2B^{16}z\le Z$ and $\gamma z\le Z$. Start with zero and repeat
+$A\gets BA+bz$ for the 160 digits $b$ from the high end.
+The fixed-$B$ operation and variable multiplication from
+Section~\ref{sec:clock} apply, and every intermediate is bounded
+by the final value. This takes a fixed number of layers, with
+leading zero digits as necessary. For the opening conversion of $y$
+to $y/x$ reserve a fixed number of layers for this rule and
+use the coefficients $\omega(V)/x,\omega(V_-)/x$ of the prescribed
+end index. They are integers below $K$. Their products with $y$
+are exactly the two required displacements, so the two raw results
+are already a word. The bare values for an opening clock and its
+word units are integer multiples of the input scale unit $x$
+or $w$. The factors $2^{24}$ and $256B^{24}$ in the denominators
+divide both $K$ and $J$.
+
+\paragraph{The fixed list across one crossing.}
+Include the base-$B$ digits of the coefficients for the following
+bare quantities among the carried words.
+\begin{itemize}
+ \item The clock multiples, centers and word units at both opening
+ indices, the conversion coefficients just described, and the
+ coefficients to start raw inputs $x$ and $w$ in their respective
+ stages. Include the pure multiple for $\widehat A+A_*$.
+ \item The coefficients of $c'$ and $w$ in the dividends and divisors
+ of Section~\ref{sec:read}, including the samples and their
+ perturbations, and $A_*,w$.
+ \item The coefficients $\delta K$ and $K/(256B^{24})$ for
+ \eqref{eq:static}.
+\end{itemize}
+For the reader and the next main clock all the pure multiples of
+$w$ here have coefficient at most $B^{155}$.
+Indeed the centers have coefficient at most $\nu J$, and for
+ordinary clock tracks the multiplier on $V$ is at most $B^{25}$.
+The reader's $P_\sigma$ and its other prescribed multiples
+are smaller still. The coefficients of $c'$ are $1$
+or $1024\nu B^j$ for $0\le j<128$.
+The coefficient rule at $Z=Kx$ fits because
+\[
+ \begin{split}
+       B^{158}w &< Kx/4,\\
+       1024\nu B^{127}\cdot Nx &< Kx/4 .
+ \end{split}
+\]
+Here we used $B^{64}w<x$ and $\nu\le B^{1/8}$, $N\le U$.
+Sums of these terms fit as raw values, so they can be extracted
+as bare integers. Differences such as $P_\sigma-\widehat A$
+can equivalently use their positive coefficients directly.
+
+A word constant $b$ required at the new opening, including any
+of the coefficient digits themselves, has physical entries of
+the form $\alpha w+\gamma(bw)$, with $\alpha,\gamma$ the
+new center and word-unit coefficients. Form $bw$ by variable
+multiplication and apply the coefficient rule. Since $b\le B^2$,
+both $2B^{16}bw\le Kx$ and the product bounds hold. Thus the
+coefficients already listed suffice to copy their own digits to
+the next scale. This carries the initial Fibonacci words and
+the fixed arithmetic constants $0,1,B,B/2,U,U^4$. The pure input $A_*+w$ is prepared directly.
+The reader supplies the sole remaining mixed input $A_*+y'$.
+Stored bare entries of the next block are simply left in place
+while the reader runs.
+
+\paragraph{Rebuilding the growing list.}
+Use the old clock with a fixed number of layers remaining.
+The two coefficients in the third item above supply
+$D'=\delta Kw$ and $\xi'=Kw/(256B^{24})$ as raw values.
+For each $a\in\mathcal A$ separately, read the word $a$ from
+the old list. Make $D'+a\xi'$ by variable multiplication and
+addition, then extract it. The input $\xi'$ satisfies
+$2B^{16}\xi'\le Kx$ and the result fits since
+$D'+a\xi'\le(2B+1)Kw<Kx$.
+Each calculation starts with the same stored state and has
+bounded cost. All the results can be collected by concatenating
+these calculations, since each remainder leaves the old state
+available. Thus the charge per crossing for the growing list
+is $O(\sqrt W)=o(W/d)$ calls. There is no dependence on entries
+of the new list in their own construction.
+
+\paragraph{The first block.}
+We use the renewal lemma of \cite[Section 5]{seeded}.
+For every sufficiently large fixed integer $l$ it gives fixed
+$64\le R_0<H_0$ and a bounded remainder calculation on
+\[
+            \pi(x,y)=(x,2x,\ldots,H_0x,R_0x+y)
+                  \qquad (0\le y<x).
+\]
+The calculation either finishes with $\gcd(x,y)$ or produces
+$k\pi(x',y')$ for $1\le k\le l$, where
+$0\le y'<x'\le x$ and $\gcd(x',y')=\gcd(x,y)$.
+The same remainder choices on a positive scaled copy give
+the correspondingly scaled results. This lemma and the one-layer
+arithmetic recalled in Section~\ref{sec:clock} are the two
+implementation results we use from that draft.
+
+The first block, including the entire growing list, needs
+$O(\sqrt W)$ multiples of $x$ with coefficients of $O(W)$
+bits, and one entry $Mx+y$ with $M=\nu K$ (here $M$ is local
+to this paragraph). To see the stated cost for generating them,
+use one renewal per binary digit position, in parallel on all
+the multiplier lists. More precisely, maintain copies with
+multipliers $1,c,c+1,c+a_i$ for all partial integer coefficients
+$a_i$, where $c\ge64$ and $64a_i\le c$.
+A first renewal gives $c=64$ with all $a_i=0$.
+After the next renewal the multipliers times $1,\ldots,l$
+are available on each new coordinate. Suppress the common
+coordinate for the following identities.
+For $u=1$ or $u=a_i$ and $8h\le l$ we can obtain $hc\pm u$.
+In fact
+\[
+ D_{i,j}=((i+j)c)\rem(j(c+u))=ic-ju,\quad
+ i=2h,3h,\quad j=4h,4h+1 .
+\]
+Reducing $D_{3h,4h}$ by $D_{2h,4h+1}$ gives $hc+u$.
+Interchange the two $j$'s to get $hc-u$.
+Then
+\[
+         (3hc\pm u)\rem(2hc\mp v)=hc\pm(u+v)
+\]
+for the small offsets in a doubling followed by a bit addition.
+For instance use $h=8$ in the last addition, forming the
+doubled offset at $3h$ by the same identity. Each quotient
+is one by the size bounds. Thus a fixed sufficiently large $l$
+allows a simultaneous update to $c'=8c$ and
+$a_i'=2a_i+\epsilon_i$ for arbitrary bits $\epsilon_i$.
+The invariant $64a_i'\le c'$ follows from $c\ge64$.
+The cost per digit is $O(1+\#\{i\})$. After $O(W)$ digits,
+one remainder by $c$ on each coordinate gives the required
+scaled copies with these integer multipliers. A renewal that
+ends early has already solved the gcd problem.
+
+Use the resulting pair as $x,y$ from here on.
+The extra multiples for attaching $Mx+y$ are
+$M,M+1,12M,11M+16$. For $a=M,M+1$ take
+$a(R_0x+y)\rem(a(R_0-16)x)=a(16x+y)$.
+The two remainders
+\[
+   M(16x+y)\rem(12Mx)=4Mx+My,\qquad
+   (M+1)(16x+y)\rem((11M+16)x)=5Mx+(M+1)y
+\]
+give $Mx+y$ by reducing the second result by the first.
+A zero $y$ allows immediate return of $x$. All choices of
+coefficient bits select actual remainders of earlier entries.
+This construction costs $O(W^{3/2})$ calls once, regardless of
+how hard it is to find suitable constants.
+
+\begin{proof}[Proof of Proposition~\ref{prop:descent}]
+The last construction starts with \eqref{eq:open}. Each block
+costs $O(W/d)$ calls including any reader, the idle layers and
+the entire next list. The gcd of each new pair is a multiple of the
+previous gcd, and the leading operand drops by a factor greater
+than $B^{64}=2^{64W}$. Hence the number of blocks is at most
+$1+\log(x/m)/(64W)$. On the return from each block the
+cleanup recovers the exact gcd of its starting pair.
+Adding the initial cost proves the proposition.
+\end{proof}
+\section{Starting on arbitrary inputs}\label{sec:start}
+
+We now find the fixed list without any hypothesis on the continued
+fraction of the input. This part uses the idea of a reusable
+Euclidean prefix from \cite{davies} and the differences of
+translated entries from \cite[Section 6]{seeded}.
+The difficulty is to get two starting values whose gcd is small.
+We use two separated portions of the prefix for that purpose.
+
+\subsection{Making translations from a cluster}
+
+\begin{lemma}\label{lem:cluster}
+Fix $H_0$. Suppose a set of distinct positive residues below $m$
+has size at least $C_1 d^2$, where $C_1$ depends only on $H_0$,
+and each can be generated in at most one call.
+If every residue and every positive gap is at least $2^{-d}m$,
+a bounded number of calls gives $iX$ for $1\le i\le H_0+1$
+and $D+jX$ for $0\le j\le H_0$. Here $X,D$ are the positive
+differences from two disjoint pairs of the original residues.
+\end{lemma}
+
+\begin{proof}
+Use $d$ half-open dyadic intervals to obtain at least $C_1d$
+residues in one interval $[a,2a)$. Their positive differences
+are remainders. Let $X$ be a closest spacing in this interval.
+On one side of the closest pair there are at least half the
+remaining points. Measure their distances $D_i$ to the farther
+member of the pair, so $D_i,D_i-X$ are available. These
+distances have gaps at least $X$.
+
+Take $C=100(H_0+2)$. Discard distances below $4CX$ and
+greedily space the rest at least $4CX$ apart. This loses a
+bounded initial number and a bounded factor. Partition
+$[2^{-d}m,m)$ into $O(d)$ intervals of ratio $4/3$.
+For $C_1$ sufficiently large one of them supplies as many
+distances as any fixed number prescribed below. We thus have
+families $A_i+jX$, $0\le j\le b$, initially $b=1$ and
+$A_i=D_i-X$, where the $A_i$ have ratio at most $3/2$,
+minimum at least $2CX$ and gaps at least $4CX$.
+All the $A_i$ are translates of the corresponding $D_i$ with
+a common sign.
+
+Double $b$ until $b\ge H_0+1$. Choose an extreme $A_i$ as anchor
+with at least half the centers at distance at least half the
+diameter. Among these distances take a fixed positive fraction
+in an interval of ratio $4/3$, possible since the ratio of largest
+to smallest is at most two. Denote them by $E_i$.
+Taking differences of translated entries with the anchor gives
+$E_i+jX$ for $-b\le j\le b$. All the dividends and divisors
+are within a factor strictly less than two, and the centers
+are spaced enough that the order does not change. Thus each
+difference costs one remainder. For further doubling take
+$A_i'=E_i-bX$ as centers. They still have the stated bounds,
+since $E_i\ge4CX$ and $b\le H_0$, and still have the form
+of signed translates of the $D_i$. Each step needs only a fixed
+fraction of the previous number of centers, and there are
+at most $\cl{\log(H_0+1)}$ steps.
+
+At the last step take one $D=E_i$. It is the difference of
+two original points outside the closest pair. The translated
+entries include $D+jX$ for $0\le j\le H_0$ and their whole
+span has length $2bX\ge(H_0+1)X$. Their positive differences
+by remainders supply the pure multiples. Only a fixed number
+of centers and their original operands need actually be used.
+\end{proof}
+
+\subsection{Two disjoint portions of one prefix}
+
+Let $P^{97}\le n\le N$ be the current bit bound. Put
+$h=\fl{n/64}$, $E=2^h$, $D=2^d$, $L_1=2^{2h}$.
+In particular $d\le h$. For a coprime pair $2^n\ge a>b>1$
+write $v_0=a,v_1=b,\ldots$ for its Euclidean remainders.
+Use $s=C_1(d+1)^2$ with a sufficiently large fixed integer $C_1$
+from Lemma~\ref{lem:cluster}. Set
+\[
+       \sigma=2(d+6),\qquad F=2s\sigma+1 .
+\]
+For now assume the prefix exists through $F$ and
+\begin{equation}\label{eq:early}
+                              v_F>2^{n-h}.
+\end{equation}
+
+Express $v_i=c_i a+p_i b$ by the actual Euclidean quotients,
+starting with the two coordinate rows. Then
+\begin{equation}\label{eq:minor}
+      |p_i|v_{i-1}\le a\le2|p_i|v_{i-1},\qquad
+       1\le |p_i|\le E \quad(1\le i\le F).
+\end{equation}
+Indeed $a=u v_{i-1}+v v_i$ with $0\le v\le u$ and
+$(p_{i-1},p_i)=\pm(-v,u)$, starting with $(u,v)=(1,0)$.
+A division of quotient $q$ updates $(u,v)$ to $(uq+v,u)$
+and reverses the sign. Use \eqref{eq:early} for the upper
+bound on $|p_i|$.
+
+Sample $i=1+j\sigma$ for $0\le j\le2s$, reserving $j=s$
+as a pivot. The $s$ samples on each side form a group.
+Between successive samples $v_i$ decreases and $|p_i|$ increases,
+each by a factor at least $32D$. This follows from
+$v_{i+2}<v_i/2$ and \eqref{eq:minor}.
+
+\begin{lemma}\label{lem:startup}
+Under \eqref{eq:early}, from any available $2^{\fl{n/4}}<m\le 2^n$
+one can do one of the following in a bounded number of calls
+using the stored prefix.
+\begin{enumerate}
+ \item Generate a positive value at most $m/D$.
+ \item Generate \eqref{eq:open} for some $0\le y<x\le m$ with
+ $\gcd(x,y)\le m/E$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For each group consider all combinations of its sampled rows
+with at most four distinct indices, having nonzero integer
+coefficients of absolute value at most $L_1$ and ratio of largest
+to smallest absolute value at most $D$. Use at least one index.
+Write $(v,p)$ for the same combination of the pairs $(v_i,p_i)$,
+and $(v_*,p_*)$ for the pivot pair. Then
+\begin{equation}\label{eq:dominance}
+      |v||p_*|>v_*|p|\quad\text{on the left},\qquad
+      |v||p_*|<v_*|p|\quad\text{on the right}.
+\end{equation}
+For example, on the left let $C$ be the largest absolute
+coefficient and $V$ the largest $v_i$ used. Then
+\[
+       |v|\ge CV/D-3CV/(32D)>4Cv_*,
+                    \qquad |p|\le4C|p_*| .
+\]
+Use the largest $|p_i|$ on the right instead.
+
+At least one group has no such combination satisfying $m\mid v$.
+Otherwise take one from each. Their rows $(c,p),(c',p')$
+have determinant divisible by $m$, since it annihilates $a,b$
+modulo $m$ and they are coprime. But
+\[
+  |cp'-c'p|=|vp'-v'p|/a\le2(4EL_1)^2<m
+\]
+by the parameter choices and $|v|\le4aL_1$, $|p|\le4EL_1$.
+Vanishing contradicts \eqref{eq:dominance}.
+
+In the resulting group reduce the sampled values modulo $m$.
+Single rows and differences show that the residues are nonzero
+and distinct. If a residue is below $m/D$, use it. If two positive
+residues have a gap below $m/D$, take the smaller when it is no
+larger than the gap, and otherwise reduce the larger by the smaller.
+In each case at most three calls suffice.
+
+In the remaining case consider any positive gaps $X,Y$ from two
+disjoint pairs. If $g=\gcd(X,Y)>m/L_1$, the coefficients
+$Y/g,X/g$ are at most $L_1$ with ratio at most $D$ in either
+direction. Subtracting the corresponding row differences multiplied
+by these coefficients gives a forbidden combination since
+$(Y/g)X-(X/g)Y=0$. Thus every such $g$ is at most $m/L_1$.
+Apply Lemma~\ref{lem:cluster}, calling its second gap $Y$.
+Set $x=X$, $y=Y\rem X$. Reducing $Y+jX$, $0\le j\le H_0$,
+modulo $(H_0+1)X$ gives $y+jX$ in some order. Thus we obtain
+the opening list. In fact $\gcd(x,y)\le m/L_1$ here. The
+weaker $Dm/L_1\le m/E$ suffices and allows the alternative
+progression construction used in the formal proof.
+\end{proof}
+
+\subsection{Putting the bounds together}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+Write $T_0(n)=\max_{0\le a,b\le2^n}G(a,b)$. Remainders
+commute with scaling by a common positive integer. Thus we
+can divide through by the gcd for the proof, and order the
+pair. Equality, zero and a unit coordinate are immediate.
+
+Keep the parameters from Section~\ref{sec:choice} fixed.
+For $P^{97}\le n\le N$ generate the Euclidean prefix through $F$
+or the first positive value at most $2^{n-h}$, including the
+inputs in this check. In the latter case take the next remainder
+and recurse on a pair bounded by $2^{n-h}$. An early termination
+must already pass through 1. Otherwise \eqref{eq:early} holds.
+Start with $m=a$ and use Lemma~\ref{lem:startup} repeatedly
+until $m\le2^{\fl{n/4}}$. A small result saves at least $d$
+bits in a bounded number of calls. In the opening-list case use
+Proposition~\ref{prop:descent}. Its answer becomes the new $m$,
+saving at least $h$ bits. Each such use costs
+$O(P^{96}+n/d)=O(n/d)$, and there are at most $n/h\le128$
+of them. The prefix costs $O((d+1)^3)=O(n/d)$ as well,
+since $d\le P$. Only a bounded number of the sampled residues
+are actually generated at each invocation of the lemma.
+
+As in \cite{davies}, generate $g_1=\gcd(m,a\rem m)$ and then
+$\gcd(g_1,b\rem g_1)=1$. Both recursive problems have entries
+at most $2^{\fl{n/4}}$. Including the two remainders we have,
+for a fixed $C_2$,
+\[
+ dT_0(n)\le C_2 n+
+   \max\{dT_0(n-\fl{n/64}),\,2dT_0(\fl{n/4})\}.
+\]
+For the induction we claim the following estimate, including
+all calls below the parameter range.
+\[
+     dT_0(n)\le128C_2 n+2P^{98}\fl{\sqrt n}
+                       \qquad(0\le n\le N).
+\]
+For $n<P^{97}$ ordinary Euclidean division gives $T_0(n)\le2n$
+by halving in two steps. For larger $n$ use induction.
+The linear part pays the overhead since $128\fl{n/64}\ge n$
+and $256\fl{n/4}+n\le128n$. The square-root part suffices in both
+branches by monotonicity and
+$2\fl{\sqrt{\fl{n/4}}}\le\fl{\sqrt n}$.
+
+At $n=N$, $P^{196}\le N$ absorbs the square-root term, proving
+$T_0(N)=O(N/d)$. For the smaller positive coordinate version,
+divide through by the gcd and take one Euclidean step to bound
+both inputs by that coordinate.
+\end{proof}
+
+\section{What the two counts do imply}\label{sec:count}
+
+We give the endpoint version of the history and divisor counts
+from \cite{chains}. Return to $N$-bit pairs and put $X=2^N$.
+Fix a graph and any grid of coprime $1\le b<a\le X$, ordered
+by $b/a$. Omit $a\le2$ before forming the cells. This costs
+at most one pair.
+In this section we count hits with $x>y>z>0$ at every call
+$z=x\rem y$. We allow repeated results, so this domain includes
+all the productive hits of Corollary~\ref{cor:hits}. For each node
+require these inequalities only in its ancestry, including its own
+call. Partition this domain by all the quotients in that ancestry.
+The two input nodes have trivial partitions. Each cell is an
+interval, since with the quotients fixed every node is an
+integer linear form and each required inequality is linear
+after division by $a$.
+
+At a call $z=x\rem y$ let $J$ be the intersection of the
+operand cells, $I$ its child with quotient $q$, and $m_J$
+the number of nonempty children. Define
+\[
+ f(I)=\min\{q,m_J,|J|/|I|\},\qquad
+ \mathcal H(I)=f(I)\mathcal H(\text{smaller operand cell}).
+\]
+Size means cardinality. Break ties towards the dividend.
+Start at 1 for inputs. For two nodes $u,v$ intersect their cells
+and take $\mathcal H_{u,v}$ of the smaller one, with no new charge.
+A specified output can be paired with itself.
+
+A backward description starts at the output 1, may supply node
+values once per node at cost equal to their numerical value, and
+can recover the third entry in $z=x\rem y$ from the other two
+and a label as follows. Recovering $z$
+is free. For $x$ charge $q$ and for $y$ charge its rank among
+divisors of $x-z$ above $z$, ordered increasingly starting at one.
+Indeed $x-z=qy>0$. One may also charge the rank within
+$[2^jz,2^{j+1}z)$ above $z$ times $1+j$, where
+$j=\fl{\log(y/z)}$. Use an equation at most once.
+Let $\mathcal B$ be the product of all charges in a description
+recovering $u,v$. Empty products are one.
+
+\begin{proposition}\label{prop:joint}
+Fix $0<\gamma<1$. On a graph of $k$ calls the number of
+coprime hits of 1 for which \emph{some} $u,v$ with
+$\gcd(u,v)\le 2$ and some description satisfy
+$\mathcal H_{u,v}\mathcal B\le Y$ is at most
+\[
+     O\big(X^{2-\gamma}+X^\gamma Y(C_3(N+1))^{C_3(k+1)}\big).
+\]
+The first term is a common exclusion independent of the graph.
+\end{proposition}
+
+\begin{proof}
+For each $J$, the sum of $1/f(I)$ over children is at most
+\[
+        \sum_{q\le X}1/q+1+1=O(N+1).
+\]
+A fixed interval of one partition is the smaller parent of at
+most two intersections with another partition, since the middle
+of three disjoint intervals meeting it would be strictly inside it.
+Induction on depth bounds the sum of $1/\mathcal H_{u,v}$
+over all joint cells by $(C(N+1))^{k+1}$.
+This is the harmonic endpoint of the forward estimate.
+
+Flag the supplied entries, used equations, orientations and choices
+of rank convention. With the graph and those flags fixed, perform
+the first unused possible deduction in graph order, keeping
+everything recovered. All deductions in the original description
+then become available, by induction in their original order.
+Each label is attached to an equation or a node. For the
+short-interval convention use two labels, $1+j$ and the local rank.
+There are $O(k+1)$ labels, each ranging from 1 to $X+1$.
+The sum of $1/\mathcal B$ over possible labels is at most
+$(C(N+1))^{O(k+1)}$ by the same harmonic estimate.
+Flags and the choices of nodes cost at most $C^{k+1}$.
+
+Exclude all remaining pairs with
+$ha+lb\in\{1,2\}$ for integers $h,l$ with $0<|l|<X^{1-\gamma}$.
+For fixed $a,l$ and right side there are at most two such $b$
+since $\gcd(a,l)$ divides the right side whenever there is a
+solution. This costs $O(X^{2-\gamma})$ pairs.
+A joint cell gives the two linear forms, and a description gives
+their two values. If the rows are independent they determine
+$(a,b)$. Otherwise both are multiples of one primitive row
+whose value, after choosing sign, is 1 or 2. Its second coefficient
+has absolute value at least $X^{1-\gamma}$ on the remaining pairs,
+so the possible first coordinates are spaced by at least this
+amount. There are $O(X^\gamma)$ pairs per joint record.
+Finally bound the indicator of the product condition by
+$Y/(\mathcal H_{u,v}\mathcal B)$ and multiply the two sums.
+\end{proof}
+
+For every fixed $\eta>0$ one has
+\[
+ (k+1)\log(N+1)\le
+       \eta N+O_\eta((k+1)\log(k+2))
+\]
+by applying $\log(1+s)\le\eta s+O_\eta(1)$ to $s=N/(k+1)$.
+Thus this bookkeeping fits the proposed allowance after spending
+an arbitrarily small part of a power saving.
+For each fixed $\eps>0$, take $Y=X^{2-\eps}$ and $0<\gamma<\min(1,\eps)$.
+Even after summing over all graphs of the lengths in
+Corollary~\ref{cor:hits}, the exceptional set has size
+$O(X^{2-\delta})$ for some $\delta>0$.
+
+In particular, on $2^{2N-o(N)}$ hits of a \emph{single} graph
+from that corollary, all admissible joint descriptions cost
+$\mathcal H_{u,v}\mathcal B>2^{(2-\eps)N}$ simultaneously.
+This includes the forward estimate alone by taking the output
+twice, and the backward estimate alone by taking the two inputs.
+The conclusion also holds with the short-interval ranks.
+The two lower estimates on descriptions are compatible with
+extremely short remainder derivations. No strengthening of the
+counting argument can yield the stated per-graph hit bound for
+unrestricted graphs because Corollary~\ref{cor:hits} contradicts
+the bound itself.
+
+\section*{Verification and scope}
+The Lean proofs in \texttt{ShortGCD/Packed} use integer inequalities.
+Write $L(n)=1+\lfloor\log_2 n\rfloor$ for $n\ge1$. In the namespace
+\texttt{ShortGCD.Packed}, \texttt{size\_bound} and \texttt{generation}
+prove Theorem~\ref{thm:short}, the latter in the form
+\[
+  (G(a,b)+1)L(n)^2\le C n L(L(n))
+  \quad\text{if}\quad \min(a,b)/\gcd(a,b)\le2^n,\quad n\ge1.
+\]
+The files \texttt{Graphs.lean}, \texttt{Pairs.lean} and
+\texttt{Hits.lean} establish Corollary~\ref{cor:hits}.
+In particular \texttt{Graph.many\_optimal} includes the length and
+multiplicity bounds for the same graph, and
+\texttt{Graph.no\_power\_saving} gives the strict violation for
+every integral $d\ge1$ and $A\ge0$ with exponent
+$2N-\lfloor N/d\rfloor+A(k+2)L(k+2)$.
+These choices cover arbitrary positive fixed savings by taking
+$1/d$ sufficiently small and $A$ sufficiently large.
+
+For Corollary~\ref{cor:distribution}, the namespace
+\texttt{ShortGCD.Moments} gives the weighted count in \texttt{weighted}.
+Theorems \texttt{uniform\_moments} and \texttt{obstruction} use the
+total convention $x\rem 0=x$. In either convention the proof uses
+only the shortest productive hits for the lower estimate.
+
+For Proposition~\ref{prop:joint}, the namespace
+\texttt{ShortGCD.Counting} gives an alternative proof using
+the sharper charges of \cite{cuts}. Theorem
+\texttt{Expr.price\_le\_harmonic} compares prices and
+\texttt{Graph.harmonic\_endpoint} bounds the two counts.
+For integers $1\le Y\le X^2$, $k\le2N$ and $T\ge1$,
+at most $12XT$ pairs are excluded independently of the graph.
+Among the rest at most
+\[
+     Y\,2^{40(k+1)L(N)}\big(1+\fl{2X/T}\big)
+\]
+admit a description of the stated kind. Set
+$T=\lceil X^{1-\gamma}\rceil$ and use $2^{L(N)}\le2N$.
+For real $Y\ge1$ round up at a cost of at most two. Smaller
+budgets are impossible, and for $Y>X^2$ or $k>2N$ the claimed
+asymptotic estimate follows from the grid size. The proof
+by harmonic sums above is independent of this formal route.
+
+The script \texttt{scripts/check\_packed\_divisors.py} replays
+arithmetic examples and checks shortest graphs by exhaustive
+search on small grids. The proofs of the asymptotic results do
+not use the output of this script.
+
+To check this paper and replay the selected proofs with their
+dependencies, run both commands from the repository root.
+\begin{verbatim}
+./scripts/check.sh packed-divisors
+./scripts/replay.sh packed-divisors
+\end{verbatim}
+
+\begin{thebibliography}{9}
+
+\bibitem{davies}
+J.~Davies. \emph{The Euclidean algorithm is not optimal among uniform
+processes}. Preprint, October 2026.
+\href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
+
+\bibitem{seeded}
+The \texttt{remainder-complexity} project.
+\emph{Deterministic sublogarithmic gcd by remainders}.
+Companion research draft, \texttt{paper/seeded-gcd.tex}.
+
+\bibitem{chains}
+The \texttt{remainder-complexity} project.
+\emph{Counting short remainder computations in both directions}.
+Research note, \texttt{paper/quotient-chains.md}.
+
+\bibitem{cuts}
+The \texttt{remainder-complexity} project.
+\emph{Counting remainder programs by histories and divisor ranks}.
+Companion research draft, \texttt{paper/quotient-chains.tex}.
+
+\bibitem{sorenson}
+J.~P. Sorenson.
+\emph{A randomized sublinear time parallel GCD algorithm for the
+EREW PRAM}. \href{https://arxiv.org/pdf/0907.0718}{arXiv:0907.0718},
+Sections 2--4.
+
+\end{thebibliography}
+\end{document}

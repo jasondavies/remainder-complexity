@@ -1,0 +1,116 @@
+# Sources and citation audit
+
+[Research overview](../README.md) · [Claim map](CLAIMS.md) · [Provenance](PROVENANCE.md)
+
+This guide gives the editions and precise uses of the external results.
+The bibliographies in the individual manuscripts are self-contained.
+The local checks compare labels, cross-references and cited keys with the
+TeX and compile each manuscript in isolation. External references were
+reviewed separately. The offline suite does not depend on the continued
+availability of a URL.
+
+## Complexity models and historical claims
+
+* Lou van den Dries and Yiannis N. Moschovakis,
+  [Is the Euclidean Algorithm Optimal Among Its Peers?](https://doi.org/10.2178/bsl/1102022663),
+  *Bulletin of Symbolic Logic* 10 (2004), 390–418. The fixed-register
+  paper cites this for the origins of the question.
+* Yiannis N. Moschovakis, [Absolute lower bounds for uniform processes](https://www.math.ucla.edu/~ynm/nadalb.pdf#page=19),
+  draft of 25 January 2012, Conjecture 3.4. The quantifier is over a
+  positive rational coefficient and infinitely many first inputs.
+  See the [foundations note](FOUNDATIONS.md).
+* Yiannis N. Moschovakis, [Abstract Recursion and Intrinsic Complexity](https://doi.org/10.1017/9781108234238),
+  Lecture Notes in Logic 48, Cambridge University Press and ASL, 2019.
+  The [publisher's introduction](https://assets.cambridge.org/97811084/15583/excerpt/9781108415583_excerpt.pdf#page=2)
+  and the [author-hosted text](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf)
+  give the formulation. The printed pages in the latter have a six-page
+  offset in the PDF viewer.
+
+| Location in the book | Use in this project |
+| --- | --- |
+| [p. 2](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=8), [p. 4](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=10), [p. 188](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=194) | The Main Conjecture, the role of determinism and the discussion following Corollary 6C.7. |
+| [Chapter 2, pp. 60–61](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=66) and [Table 1, p. 75](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=81) | Recursive equations, evaluation and the two-stack machine. |
+| [p. 82](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=88) and [pp. 90–91](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=96) | Nondeterministic cost, input maps, finite register programs and their expressiveness. |
+| [pp. 85–86](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=91) and [p. 89](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=95) | Pratt's algorithm and Problems x2E.17–19 on successive Fibonacci numbers. This attribution is through the book. |
+| [p. 98](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=104) and [p. 99](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=105) | x2G.3 concerns a partial predicate. The marked-tree paper treats x2G.4 on a total pointed structure. The recursion paper treats x2G.6 on the pointed Euclidean structure. |
+| [Sections 4C–4F](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=142), [pp. 149–151](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=155) | Generated partial structures, the homomorphism test, Theorem 4F.1 and formulas (4F-3)–(4F-5). The best-uniform-process theorem is used only for the historical interpretation. |
+
+* Lou van den Dries and Yiannis N. Moschovakis,
+  [Arithmetic Complexity](https://doi.org/10.1145/1459010.1459012),
+  *ACM Transactions on Computational Logic* 10(1), Article 2 (2009).
+  The [author-hosted paper](https://www.math.ucla.edu/~ynm/papers/ac.pdf)
+  gives [Theorem 3.1](https://www.math.ucla.edu/~ynm/papers/ac.pdf#page=6),
+  the open problem at the end of Section 3 and the
+  [arithmetic depth conventions in Section 5](https://www.math.ucla.edu/~ynm/papers/ac.pdf#page=20).
+  The depth paper proves its stronger lower bound directly.
+* Jason Davies, [The Euclidean algorithm is not optimal among uniform processes](https://hexagonmath.org/2610.00604v1),
+  October 2026, version 1. Source for the prefix argument, the earlier
+  derivation bound, certificate consequences and program family.
+  The identifiers for the historical repository and Palomar comparison
+  are those in the preprint and the local Git history. The historical
+  registry comparison was not rerun in this project.
+
+## Arithmetic and storage
+
+* Jonathan P. Sorenson, [A Randomized Sublinear Time Parallel GCD Algorithm for the EREW PRAM](https://arxiv.org/pdf/0907.0718),
+  Sections 2–4. The packed-divisors paper compares the use of smooth
+  factors. It does not transfer a PRAM time estimate to remainder calls.
+* H. W. Lenstra Jr. and Carl Pomerance,
+  [Primality testing with Gaussian periods](https://math.dartmouth.edu/~carlp/aks040111.pdf#page=35),
+  version of 1 April 2011. Section 11 states the prime number theorem
+  for a fixed reduced residue class and [Lemma 11.1](https://math.dartmouth.edu/~carlp/aks040111.pdf#page=36)
+  gives the Brun–Titchmarsh bound for $x>q$. Both apply in the written
+  density argument for shifted primes in the quotient-chains paper.
+  The Lean last-operation restriction needs neither asymptotic result.
+* Ravi Sethi, [Complete Register Allocation Problems](https://doi.org/10.1137/0204020),
+  *SIAM Journal on Computing* 4 (1975), 226–248. Background on register
+  allocation. The hierarchy proof constructs and analyzes its own
+  finite computation graphs.
+* Jakob Nordström,
+  [New Wine into Old Wineskins](https://jakobnordstrom.se/docs/publications/PebblingSurveyTMP.pdf),
+  survey draft dated 25 March 2015. See Section 2,
+  [Proposition 2.5](https://jakobnordstrom.se/docs/publications/PebblingSurveyTMP.pdf#page=10)
+  on sliding and [Theorem 4.1](https://jakobnordstrom.se/docs/publications/PebblingSurveyTMP.pdf#page=14)
+  on complete binary trees. The proofs here specify whether an operation
+  may overwrite an operand and whether the inputs can be read again.
+
+## Enumeration and Airy estimates
+
+* Andrew Szymczak, [OEIS A255841](https://oeis.org/A255841), 2015.
+  The search paper identifies the tree sequence, gives its own
+  correspondence and checks the small cases independently.
+* Andrew Elvey Price, Wenjie Fang and Michael Wallner,
+  [Compacted binary trees admit a stretched exponential](https://doi.org/10.1016/j.jcta.2020.105306),
+  *Journal of Combinatorial Theory A* 177 (2021), 105306.
+  The [preprint](https://arxiv.org/abs/1908.11181) gives the
+  earlier order bounds in Theorem 1.1. [Lemma 4.5](https://arxiv.org/pdf/1908.11181v3#page=24)
+  compares continuation weights divided by height plus one at admissible
+  heights of the same parity.
+* The same authors, [Asymptotics of Minimal Deterministic Finite Automata Recognizing a Finite Binary Language](https://doi.org/10.4230/LIPIcs.AofA.2020.11),
+  AofA 2020, LIPIcs 159, article 11. Source for the finite-language
+  automaton comparison in the tree paper.
+* [Asymptotics of Relaxed k-Ary Trees](https://doi.org/10.4230/LIPIcs.AofA.2024.15),
+  Manosij Ghosh Dastidar and Michael Wallner, AofA 2024, LIPIcs 302, article 15.
+  The [preprint, equation (11)](https://arxiv.org/pdf/2404.08415#page=10)
+  states the higher-arity continuation inequality. The project paper
+  supplies the proof in its own normalization.
+* F. W. J. Olver, *Airy and Related Functions*, NIST Digital Library of
+  Mathematical Functions, [asymptotic expansions](https://dlmf.nist.gov/9.7)
+  and [zeros](https://dlmf.nist.gov/9.9). These are the analytic inputs
+  to the written proof. The symbolic script only checks coefficients
+  after imposing the Airy differential equation.
+
+## Cross-references inside the project
+
+The packed-divisors paper invokes Sections 3–6 of the
+[deterministic construction](../paper/seeded-gcd.pdf#page=9).
+Section 8 of that paper is the Euclidean optimality comparison used by
+[the certificate paper](../paper/remainder-certificates.pdf).
+The [histories paper](../paper/quotient-chains.pdf) refines Section 7
+of [packed divisors](../paper/packed-divisors.pdf).
+The direction of logical dependence is important. Only the earlier
+upper bound and graph cover enter the obstruction in the histories
+paper. The packed-divisors theorem is independent of the refinement.
+Likewise the [search paper](../paper/remainder-search.pdf) proves the
+finite cost formula without using the leading constants in the
+[tree paper](../paper/shared-subtrees.pdf).

@@ -1,0 +1,6 @@
+Verified both safe interval examples, including all scan values.
+short comparisons: 19683 (19659 left, 24 right)
+Checked 45 outer searches through level 5 (315 intervals) and through level 4 (495 intervals).
+forced false zeroes: 1, first reliable outer level: 7
+forced false zeroes: 2, first reliable outer level: 6
+forced false zeroes: 3, first reliable outer level: 5

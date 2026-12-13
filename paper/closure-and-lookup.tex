@@ -1,0 +1,493 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Double-logarithmic depth for gcd and finite tables},
+  pdfsubject={Integer closure, finite lookup terms and a quantitative Pell lower bound}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Double-logarithmic depth}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\emergencystretch=2em
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\iq}{\mathbin{\mathrm{div}}}
+\newcommand{\ceil}[1]{\left\lceil#1\right\rceil}
+\title{\bfseries Double-logarithmic depth\\for gcd and finite tables}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Start with $0,1,a,b$ and at each stage adjoin all sums,
+differences, integer quotients and remainders. We determine
+the order of the worst-case depth at which the greatest
+common divisor appears. Dividing the worst-case depth on inputs up to $N$ by
+$\log_2\log_2 N$, we obtain a lower limit of at least
+$1/\log_2 3$ and an upper limit of at most $1/\log_2\rho$, where
+$\rho^3=\rho^2+1$ and $\rho>1$. The same bounds hold for
+the arithmetic depth of a single term computing gcd on the
+whole square, when equality and selection add no arithmetic
+depth. The upper construction uses only addition and integer
+quotient and can generate the entire interval $[0,a]$.
+The lower bound uses the Pell inputs of van den Dries and
+Moschovakis with a different measure of the size of an
+affine form. We give Lean proofs of the quantitative bounds.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+
+\section{Two notions of depth}
+
+For integers $x,y$ put $x\iq y=\fl{x/y}$ for $y\ne0$,
+$x\iq 0=x$ and $x\rem y=x-y(x\iq y)$. Starting from
+$S_0(a,b)=\{0,1,a,b\}$, form $S_{j+1}(a,b)$ by adding to
+$S_j(a,b)$ all results of applying $+,-,\iq,\rem$ to pairs
+from $S_j(a,b)$. For natural $a,b$, let $g(a,b)$ be the
+least $j$ with $\gcd(a,b)\in S_j(a,b)$. The expression
+witnessing membership can depend on both inputs.
+
+Van den Dries and Moschovakis~\cite[Theorem~3.1]{ac} proved that
+$g(x+1,y)>\frac16\log_2\log_2 x$ when $x^2-2y^2=1$ and
+$x,y$ are positive with $y>2$. They asked whether $g(a,b)$
+can exceed a positive constant times $\log_2 a$ along a
+sequence with $a\to\infty$~\cite[end of Section~3]{ac}.
+The remainder construction of Davies~\cite{davies} answers
+that question negatively by giving an upper bound of order
+$\log a/\log\log a$, uniform in $b$. We close the gap in
+order of growth. We also increase the coefficient in the
+Pell lower bound.
+
+For a second measure, fix the positive square $[1,N]^2\cap\Z^2$
+and require a single term to work on it. The term may depend
+on $N$. In addition to arithmetic it may test equality and
+select between two results. Leaves $0,1$ and variables have
+arithmetic depth zero. An arithmetic operation adds one to
+the maximum of the depths of its arguments. Equality and
+selection take just the maximum, including the depth of the
+test~\cite[Section~5]{ac}. Thus the arithmetic depth ignores
+the number of logical steps. Write $T(N)$ for the minimum
+arithmetic depth of a term computing gcd on this square.
+
+Put
+\[
+ W(N)=\max_{1\le b\le a\le N} g(a,b),\qquad
+ H(N)=\ceil{\log_\rho\log_2 N},\qquad
+ \rho^3=\rho^2+1,\quad \rho>1 .
+\]
+The polynomial $r^3-r^2-1$ increases strictly on $(1,\infty)$
+and changes sign between $1.46557$ and $1.46558$.
+
+\begin{theorem}\label{thm:main}
+For all integers $N\ge4096$,
+\[
+ \log_3\!\left(\frac{\log_2 N}{12}\right)
+       < W(N) \le T(N) \le H(N)+6.
+\]
+For $a\ge2$ and every natural $b$, $g(a,b)\le H(a)+5$.
+The upper bounds hold with only addition and integer quotient
+as arithmetic operations.
+\end{theorem}
+
+At any fixed input, a term of arithmetic depth $j$ takes a value
+in $S_j$, by induction on its construction. In the conditional
+case use the selected branch. This proves $W(N)\le T(N)$.
+The lower and upper bounds have respective leading coefficients
+about $0.631$ and $1.813$ in units of $\log_2\log_2 N$.
+Neither the size of the term nor the ordinary depth of its
+conditionals is bounded here.
+
+\section{Constructing digits}\label{sec:digits}
+
+A unary term uses the variable $A$, constants $0,1$, addition
+and integer quotient. Its height counts arithmetic depth. We
+write $t(a)$ for the value when $A=a$. The starting point is
+the identity
+\begin{equation}\label{eq:inv}
+        a\iq (a\iq n)=n \qquad(0<n,\ n^2\le a).
+\end{equation}
+Indeed, $a=nq+r$ with $0\le r<n\le q$, so dividing by $q$
+gives $n$. Since $(a\iq b)\iq c=a\iq(bc)$ for positive
+$b,c$, this lets us multiply small factors using three
+quotients. To control the height we prepare one of the three
+quotients while constructing the factors.
+
+Define $e_0=e_1=e_2=1$, $e_{i+3}=e_{i+2}+e_i$ and
+$R_i=2^{e_i}$. Thus $R_{i+3}=R_{i+2}R_i$. The sequence
+is nondecreasing and $R_{i+1}\le R_i^2$ for all $i$.
+Moreover
+\begin{equation}\label{eq:capacity}
+                     \rho^i\le e_i\rho^2 .
+\end{equation}
+This holds for $i=0,1,2$ and follows for the remaining
+indices because the two sides obey the same recurrence.
+In particular $N<R_k^2$ for $k=H(N)+2$ and $N\ge2$, since
+$e_k\ge\rho^{H(N)}\ge\log_2 N$.
+
+\begin{lemma}\label{lem:digit}
+By height $i+2$ there are unary terms with the following properties.
+\begin{enumerate}
+\item For each $0\le n\le R_i$ one term has value $n$ on
+\emph{every} $a\ge n^2$.
+\item One term has value $a\iq R_{i+2}$ on every
+$a\ge R_{i+2}^2$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Induct simultaneously. For the first claim at $i=0,1,2$ use
+$0,1,1+1$. For the second at $i=0$ use $A\iq(1+1)$.
+Given both claims at $i$, divide the term for $a\iq R_{i+2}$
+by the digit term for $R_i$. This produces $a\iq R_{i+3}$
+by height $i+3$, valid for $a\ge R_{i+3}^2$.
+
+To prove the first claim at $i+3$ we need only consider
+$B=R_{i+2}<n\le B R_i$. Write $n=Bq+r$, where
+$1\le q\le R_i$ and $0\le r<B$. Use the expression
+\[
+                 \big(A\iq ((A\iq B)\iq q)\big)+r.
+\]
+Here $A\iq B$ denotes the term from the second claim at
+$i$. It and the term for $q$ have height at most $i+2$.
+Two more quotients recover $Bq$ by~\eqref{eq:inv}. The
+digit $r$ is ready by height $i+4$, so adding it gives the
+required height $i+5$. All the square conditions follow
+from $a\ge n^2$.
+\end{proof}
+
+If $0<a<R_k^2$ and $d\mid a$, at least one of $d$ and
+$a/d$ has square at most $a$. The lemma and at most one
+further quotient give $d$ at height $k+3$. Taking
+$d=\gcd(a,b)$ proves the pointwise bound in
+Theorem~\ref{thm:main}. The choice of $d$ depends on $b$.
+The resulting unary term reads only $a$.
+
+\section{Filling an interval}\label{sec:interval}
+
+\begin{proposition}\label{prop:interval}
+If $0\le m\le a<R_k^2$, a unary term of height at most $k+6$
+takes the value $m$ at $a$.
+\end{proposition}
+\begin{proof}
+We choose summands using $a$ and $m$ in advance. In the
+term itself the summands are added in order of increasing
+denominator scale. At step $i$, $0\le i\le k$, maintain a
+partial sum $p$ and a residual $n=m-p(a)\ge0$ with
+\[
+      \mathrm{height}(p)\le i+5,\qquad (n-1)R_i\le a .
+\]
+Start at $i=0$ with $p=A\iq(1+1)$ if $m\ge a\iq2$, and
+$p=0$ otherwise. Since $R_0=2$, both inequalities hold.
+
+If $n=0$, return $p$. If $n\ge1$ and $(n-1)^2\le a$,
+add the term for $n-1$ plus one as a final summand.
+Lemma~\ref{lem:digit} bounds its height by $k+3$.
+
+Otherwise $R_i\le n-1$, and $i<k$ since $R_k^2>a$.
+Advance to $i+1$ without changing $p$ or $n$ if the
+second inequality already holds there. If it fails, put
+\[
+       q=a\iq n,\quad d=q+1,\quad u=a\iq d,\quad r=n-u.
+\]
+We have $R_i\le d\le R_{i+1}$. Indeed
+$n(R_i-1)\le(n-1)R_i\le a$, while $(n-1)R_{i+1}>a$.
+Also $q<n$, so $q^2\le qn\le a$. The digit $q$ can be
+formed by height $i+3$. Thus $d$ and then $u$ are available
+by height $i+5$, and adding $u$ to $p$ costs at most one
+further level.
+
+Since $nd>a$, we have $r\ge1$. Rounding down gives
+\[
+         (r-1)d=nd-(u+1)d < nd-a\le n.
+\]
+Consequently
+\[
+ (r-1)R_{i+1}\le (r-1)R_i^2\le(n-1)R_i\le a .
+\]
+Use $r$ as the residual at step $i+1$. The construction
+must stop by step $k$. Only the offline choice of summands
+uses subtraction.
+\end{proof}
+
+\section{One term for a finite table}\label{sec:table}
+
+Let $S$ be a finite set of tuples of the same positive arity
+with coordinates in $[0,N]\cap\Z$. Take $N<R_k^2$.
+To select among separate terms for the outputs we need
+only a test that splits any nonsingleton subset of $S$.
+
+\begin{lemma}\label{lem:separator}
+For each $0\le n\le N$ there is an equality of unary terms,
+of arithmetic depth at most $k+4$, true at $n$ and false
+on every larger natural number.
+\end{lemma}
+\begin{proof}
+At zero use $A=0$. For $n>0$, write $s=\fl{\sqrt n}$,
+$n=sq+r$ with $0\le r<s$, and $u=s-1-r$. Test
+\[
+                     (A+u)\iq s=q .
+\]
+Here $s$ and $u$ denote digit terms valid for all $A\ge n$
+by Lemma~\ref{lem:digit}. Since $s\le q\le s+2$, its term
+is obtained by adding $0$, $1$ or $1+1$ to the term for $s$.
+The numerator is exactly $s(q+1)-1$ at $n$. Increasing
+$A$ by one or more raises the quotient. The two sides
+have height at most $k+4$ and $k+3$, respectively. The
+convention for division by zero makes the test total even
+on smaller inputs.
+\end{proof}
+
+Choose two distinct tuples and a coordinate on which they
+differ. Use the test for the smaller entry. Both parts of
+the split are strictly smaller, so we can recurse until
+each leaf holds a single tuple. At a leaf we may use any
+term that gives the correct output there. The depth of
+the resulting table is the maximum of the depths of all
+tests and leaf terms. An empty set needs only a constant.
+
+\begin{corollary}\label{cor:tables}
+On $S$, every function satisfying one of the following
+conditions is computed by a single term within the indicated
+arithmetic depth.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Output at each point & Depth at most\\
+\midrule
+Zero or one & $k+4$\\
+A divisor of a positive coordinate & $k+4$\\
+A natural number at most the largest coordinate & $k+6$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{corollary}
+\begin{proof}
+Use constant leaves, the divisor construction of
+Section~\ref{sec:digits}, or Proposition~\ref{prop:interval}.
+\end{proof}
+For the positive square choose $k=H(N)+2$ and select
+the gcd as a divisor of the first input. This proves
+the upper bound on $T(N)$ in Theorem~\ref{thm:main}.
+
+\section{Affine forms at Pell inputs}\label{sec:forms}
+
+Fix positive $x,y$ with $x^2=2y^2+1$, so $y\le x\le2y$.
+We analyze the stages starting from $x+1,y$. As in
+van den Dries and Moschovakis~\cite[Section~3]{ac}, a
+linear form in $x,y$ cannot be too small unless its
+coefficients are large. We keep the denominator in the
+coefficient bounds. This permits a cubic update of the
+height parameter.
+
+Say that an integer $z$ has a \emph{form of height at most
+$B$} if, for integers $d\ne0,p,q,c$,
+\begin{equation}\label{eq:form}
+  dz=px+qy+c,\qquad
+        |d|\max\{|d|,|p|,|q|,|c|\}\le B.
+\end{equation}
+In particular every integer of absolute value at most $B$
+has such a form when $B\ge1$. A direct triangle inequality
+gives
+\begin{equation}\label{eq:size}
+               d^2|z|\le4By.
+\end{equation}
+
+\begin{lemma}[Gap]\label{lem:gap}
+If $8B^2\le y$, then every $z$ with a form as
+in~\eqref{eq:form} satisfies
+\[
+                   |z|\le B \quad\text{or}\quad y\le6B|z|.
+\]
+\end{lemma}
+\begin{proof}
+When $p=q=0$ use the first alternative. Otherwise
+$2p^2-q^2$ is a nonzero integer. Put $w=|px-qy|$.
+The identity
+\[
+        (2p^2-q^2)y^2=(px+qy)(px-qy)-p^2
+\]
+gives $y^2\le |px+qy|w+p^2$. Now $|d|w\le3By$. Hence
+\[
+ y^2 \le (|d||z|+B)w+B^2
+       \le 3By|z|+3B^2 y+B^2
+       \le 3By|z|+\tfrac12 y^2.
+\]
+\end{proof}
+
+\begin{lemma}[Combination]\label{lem:combine}
+Suppose that $u,v$ have forms of height at most $B$ with
+denominators $d,e$ respectively. For any integer $t$ with
+$d^2|t|\le64B^2$, $u+tv$ has a form of height at most
+$128B^3$.
+\end{lemma}
+\begin{proof}
+Use denominator $de$. If $p,p'$ are corresponding
+numerators in the two forms, their new numerator is
+$ep+dtp'$. Thus
+\[
+ |de|\,|ep+dtp'|
+  \le e^2|d||p| + d^2|t|\,|e||p'|
+  \le B^2+64B^3.
+\]
+This works for the two linear coefficients and the
+constant. Also $d^2 e^2\le B^2$.
+\end{proof}
+
+\begin{proposition}\label{prop:height}
+Let $B_0=1$ and $B_{j+1}=128B_j^3$. If $8B_j^2\le y$,
+every value in $S_j(x+1,y)$ has a form of height at most
+$B_j$.
+\end{proposition}
+\begin{proof}
+The initial four values have height at most one. Consider
+one update with operands $u,v$ of height at most $B$, where
+$8B^2\le y$. Since the heights $B_j$ are nondecreasing,
+this suffices by induction. Sums and differences follow
+from Lemma~\ref{lem:combine} with $t=\pm1$. For $v=0$
+both quotient and remainder equal $u$. Otherwise put
+$Q=u\iq v$ and $r=u-vQ$. For either sign of $v$,
+$|r|<|v|$. Write $du=px+qy+c$ as in~\eqref{eq:form}.
+
+If $|v|\le B$, the remainder is small. For the quotient use
+\[
+                 (dv)Q=px+qy+(c-dr).
+\]
+The squared denominator is at most $B^3$. The two weighted
+linear coefficients are at most $B^2$ in absolute value
+and the weighted constant is bounded by
+$|dv|\,|c-dr|\le B^2+B^3$.
+
+If $|v|>B$, Lemma~\ref{lem:gap} gives $y\le6B|v|$.
+By~\eqref{eq:size},
+\[
+ d^2|Q||v|\le d^2|u|+d^2|v|
+       \le 4By+B|v| \le 25B^2|v|.
+\]
+We may take the quotient itself as a constant form, and
+Lemma~\ref{lem:combine} with $t=-Q$ gives the remainder.
+The factor $d^2$ on the left is exactly the one required
+when combining the forms. This is why the denominator
+weight in~\eqref{eq:form} is useful.
+\end{proof}
+
+\section{The missing value}\label{sec:missing}
+
+\begin{theorem}\label{thm:pell}
+For $j\ge0$ and $x^2-2y^2=1$ with $x,y$ positive,
+\[
+             y\ge 2\cdot128^{3^j}\quad\Longrightarrow\quad
+             g(x+1,y)>j.
+\]
+\end{theorem}
+\begin{proof}
+Write $a=x+1$, $D=\gcd(a,y)$. The identity
+$a^2=2y^2+2a$ gives $D^2\mid2a$ and $a\mid2y^2$.
+Consequently $a\mid 2\gcd(a^2,y^2)=2D^2$, and
+\begin{equation}\label{eq:gcd}
+                y/2\le D^2\le 2a\le6y .
+\end{equation}
+The recurrence in Proposition~\ref{prop:height} gives
+$128B_j^2=128^{3^j}$. The hypothesis is $y\ge256B_j^2$.
+If $D$ occurred by stage $j$, Proposition~\ref{prop:height}
+and Lemma~\ref{lem:gap} would give either $D\le B_j$ or
+$y\le6B_jD$. The lower bound in~\eqref{eq:gcd} excludes
+the first possibility. Squaring the second would give
+$y\le216B_j^2$, also impossible.
+\end{proof}
+
+Starting at $(3,2)$, the recurrence
+\[
+                 (x,y)\longmapsto(3x+4y,2x+3y)
+\]
+preserves $x^2-2y^2=1$ and increases $y$ by a factor
+between five and seven. For every integer $m\ge1$, the
+first solution so obtained with $y\ge m$ has $y\le7m$
+and $x+1\le15m$. Therefore $W(N)>j$ as soon as
+$N\ge30\cdot128^{3^j}$. For $N\ge4096$ take
+$j=\fl{\log_3(\log_2 N/12)}$. Then
+\[
+ 30\cdot128^{3^j}\le 2^{5+7\cdot3^j}
+        \le 2^{12\cdot3^j}\le N .
+\]
+Since $W(N)$ is integral, this proves the remaining
+inequality in Theorem~\ref{thm:main}.
+
+\section{Formal statements and finite checks}
+
+The Lean library uses the namespace
+\texttt{ShortGCD.ClosureDepth}. The following names omit
+that prefix. The upper construction is formalized in
+\texttt{ShortGCD/Depth/} using the unary arithmetic syntax
+\texttt{Expr} and decision trees \texttt{Lookup}.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration\\
+\midrule
+Recurrence and capacity & \texttt{Fast.root}, \texttt{Fast.budget\_spec}\\
+Lemma~\ref{lem:digit} and the divisor bound &
+\texttt{Fast.digit}, \texttt{Fast.divisor}\\
+Proposition~\ref{prop:interval} & \texttt{Fast.interval}, \texttt{Fast.interval\_mem}\\
+Lemma~\ref{lem:separator} & \texttt{Fast.separate}\\
+Corollary~\ref{cor:tables} &
+\texttt{Fast.divisors}, \texttt{Fast.bounded}, \texttt{Fast.predicates}\\
+Lemmas~\ref{lem:gap} and \ref{lem:combine} &
+\texttt{Pell.Form.gap}, \texttt{Pell.Form.blend}\\
+Proposition~\ref{prop:height} & \texttt{Pell.covers}\\
+Theorem~\ref{thm:pell} & \texttt{Pell.lower}\\
+Theorem~\ref{thm:main} &
+\texttt{pointwise\_bound}, \texttt{basic\_table}, \texttt{optima}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The digit and reciprocal statements are proved together in
+\texttt{Fast.digit\_and\_reciprocal}. The pointwise lower
+bound is for the full integer closure. The syntax \texttt{Term}
+allows arbitrary nesting of arithmetic and conditionals, including
+in both arguments of an equality test. Theorem \texttt{Term.mem\_stage}
+gives the induction in Section~1. Theorems \texttt{Lookup.lift\_value}
+and \texttt{Lookup.lift\_cost} embed the constructed trees into
+this language with unchanged values and arithmetic depth.
+The conversion to numerical leading coefficients is given in prose.
+
+Run these commands from the repository root.
+\begin{verbatim}
+./scripts/check.sh closure-and-lookup
+./scripts/replay.sh closure-and-lookup
+\end{verbatim}
+The finite check constructs all $33\,153$ interval terms
+for $0\le m\le a\le256$, tests a single gcd table on
+$[1,18]^2$ and enumerates the full signed stages $j=0,1,2,3$
+at the first Pell solutions above their respective thresholds.
+The last contains $4\,471$ distinct values. These examples
+are independent of the proof.
+
+\begin{thebibliography}{9}
+\bibitem{ac}
+L.~van den Dries and Y.~N.~Moschovakis.
+\href{https://www.math.ucla.edu/~ynm/papers/ac.pdf}{Arithmetic complexity}.
+\emph{ACM Transactions on Computational Logic} \textbf{10}(1)
+(2009), Article~2.
+\href{https://doi.org/10.1145/1459010.1459012}{doi:10.1145/1459010.1459012}.
+\bibitem{davies}
+J.~Davies.
+\emph{The Euclidean algorithm is not optimal among uniform processes}.
+Preprint, October 2026.
+\href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
+\end{thebibliography}
+\end{document}

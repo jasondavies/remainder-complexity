@@ -1,0 +1,13 @@
+cancellation witnesses: 5
+distinct divisor witnesses: 5
+dominant dividend: 11
+dominant divisor: 15389
+eliminated batches: 2187
+eliminated shared batches: 8
+groups with multiple quotients: 576
+inserted steps: 136824
+nonpositive inserted quotients: 1596
+productive prefixes: 93775
+quotient groups: 74507
+recurrence states: 131071
+subdivision parents: 1134

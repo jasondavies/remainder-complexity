@@ -1,0 +1,5 @@
+Checked 1890 parallel closures through depth 6 and 2995 serial chains through index 600.
+Replayed 527689 remainders on 1230 scaled Lucas pairs. The longest search used 25 passes.
+Reconstructed the eight return passes for Fibonacci index 466.
+Replayed 95772 remainders with restarts on 60 pairs with prefixes of up to 38 divisions.
+Checked verification and fallback on 106 additional pairs, including zero and equal arguments.

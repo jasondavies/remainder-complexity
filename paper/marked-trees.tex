@@ -1,0 +1,482 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Searching for a mark with one register},
+  pdfsubject={Nondeterminism, total functions and recursion on structures}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Searching for a mark with one register}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\words}{\{0,1\}^{*}}
+\newcommand{\wt}{\mathcal W}
+\newcommand{\bl}{\mathord{\ast}}
+\newcommand{\m}{\mathsf m}
+
+\newcommand{\eval}[1]{[\![#1]\!]}
+
+\newcommand{\tree}{\mathcal T}
+\newcommand{\A}{\mathbf A}
+\title{\bfseries Searching for a mark with one register}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+On a countable total pointed structure, a nondeterministic program
+with one register computes a total Boolean function which no
+deterministic register program computes. This answers Problem x2G.4
+of Moschovakis. The example consists of infinite binary trees, each
+with a single marked vertex of one of two colours. Deterministic
+search under a promise on the mark's address is possible exactly
+when the allowed set is contained in a finite union of languages
+$uv^*z$. A stack of saved register files does not enlarge this
+class. We give a proof and a Lean formalization.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:formal} specifies the scope of the formalization.
+
+\section{A total function}
+
+What is the colour of the unique marked vertex of an infinite binary
+tree? One can guess a finite route and read the colour upon arrival.
+For a deterministic search to work on every input it must be able to
+reach every possible position of the mark. This is a substantive
+requirement when the only operations on tree vertices are descent
+and return to the root.
+
+We use the model of \cite[\S\S2E--2G]{mosch}. A nondeterministic
+program computes a total function if, on every input, some run
+returns and all runs that return give the prescribed value. A run
+that continues forever contributes no answer. The distinction between
+totality of the function and termination of every run matters here.
+Problem x2G.3 in \cite[p.~98]{mosch} concerns a partial function
+on a forest of finite trees. The next problem asks for a separation
+on a total function over a total pointed structure.
+
+\begin{theorem}\label{thm:main}
+There is a countably infinite structure with two distinguished
+points and otherwise only unary primitives, all total, and a
+total unary Boolean function $f$ such that
+\begin{enumerate}
+\item a one-register program with at most two choices per step
+computes $f$ nondeterministically,
+\item no deterministic finite register program computes $f$.
+\end{enumerate}
+The second assertion still holds if deterministic programs may
+make recursive calls with a stack of saved register files.
+\end{theorem}
+
+Write $\wt=\words$ and $\epsilon$ for the empty word. Take the
+disjoint union
+\[
+ A=\{\bar 0,\bar 1\}\ \sqcup\
+ \{\,(w,b,s):w,s\in\wt,\ b\in\{0,1\}\,\}.
+\]
+The component $\tree_{w,b}$ has vertices $(w,b,s)$ with address $s$.
+Its root has address $\epsilon$. Its two child operations prepend
+bits. Thus the newest bit is on the left. The primitives on $\A$
+are the constants $\bar 0,\bar 1$, their two equality tests, and
+the five unary operations or predicates below, with $i=0,1$.
+\[
+\begin{aligned}
+  D_i(w,b,s)&=(w,b,is),  & D_i(\bar j)&=\bar j,\\
+  R(w,b,s)&=(w,b,\epsilon), & R(\bar j)&=\bar j,\\
+  M_i(w,b,s)&\ \Longleftrightarrow\ s=w\text{ and }b=i,
+       & M_i(\bar j)&=\mathrm{false}.
+\end{aligned}
+\]
+All these primitives are total. The two points and their equality
+tests witness pointedness. The vocabulary has no equality test
+between arbitrary vertices, no parent operation and no test for the
+last bit. We shall use only the four named predicates to observe a
+value. Put
+\[
+ f(\bar j)=0,\qquad f(w,b,s)=b.
+\]
+Here $0,1$ in the codomain denote the two truth values.
+
+\begin{proof}[Proof of the first assertion]
+Test the input register for each distinguished point and return
+false in either case. Otherwise apply $R$ to that register. From
+now on, return $i$ if $M_i$ holds. If neither test holds, choose
+$i\in\{0,1\}$, apply $D_i$ to the register and repeat.
+
+On $\tree_{w,b}$ the sequence of guesses spelling $w$ in reverse
+order reaches the mark. This includes the empty sequence when the
+root itself is marked. No operation changes the component and the
+only possible answer in it is $b$. There are no other successful
+branches. In particular a choice that leaves the path to the mark
+can continue forever.
+\end{proof}
+
+\section{What can a search see?}\label{sec:finite}
+
+It suffices to consider inputs at the roots. All values reached
+from a given root are distinguished points or vertices of the same
+tree. The information that a register holds $\bar 0$, holds $\bar 1$
+or holds a vertex can be kept in finite control. On the remaining
+addresses the whole observable part of the input is an oracle
+\[
+ \m_{w,b}(s)=
+ \begin{cases} b & s=w,\\ \bl & s\ne w. \end{cases}
+\]
+The symbol $\bl$ means that neither mark predicate holds. For the
+proof we also allow the oracle which answers $\bl$ everywhere.
+We need no hypothesis about termination on this fictitious input.
+
+Let $I$ be a finite set of registers. An address store is
+$r\in\wt^I$. A register containing a distinguished point may
+carry a dummy address. An \emph{expression} is a fixed word $u$
+or a pair $(u,i)$ where $i\in I$, with value
+\[
+ \eval{u}(r)=u,\qquad \eval{(u,i)}(r)=u r_i .
+\]
+A \emph{block} is a tuple of expressions, interpreted by simultaneous
+assignment. These expressions are closed under substitution of
+blocks. Indeed, the only variable, when present, is at the right end.
+Substituting for it merely concatenates two fixed words and retains
+at most one register index. We write $T r$ for the store obtained
+from a block $T$.
+
+For a fixed control state, when all answers are $\bl$, the program
+can ask a fixed finite set of such expressions and perform a fixed
+block. To see the relevance to ordinary register programs, expand
+each finite explicit term into elementary assignments and conditional
+tests. On a vertex the letter $D_i$ adds $i$ on the left, $R$
+erases the whole address, a copy keeps it, and constants change the
+finite information. Boolean subterms are evaluated by finitely many
+branches. This also implements the explicit input map and final
+output term of \cite[p.~90]{mosch}, with a finite number of extra
+registers initialized to distinguished points. In particular a test
+on a compound term poses no problem.
+
+Call $S\subseteq\wt$ \emph{thin} if
+\begin{equation}\label{eq:thin}
+   \forall u\in\wt\ \exists v\in\wt\qquad uv\wt\cap S=\varnothing.
+\end{equation}
+The cones here specify the \emph{left} end of a stored address.
+Every finite set is thin, by taking $v$ sufficiently long. So is
+every subset of a thin set. To avoid a finite union, first extend
+$u$ to avoid the first set, then extend the resulting word to avoid
+the second, and continue. All previous avoidances are preserved.
+
+We will prove a stronger property. Say that $S$ is \emph{covered} if
+there are finitely many triples $(u_i,v_i,z_i)$ of fixed words with
+\begin{equation}\label{eq:cover}
+     S\subseteq \bigcup_{i=1}^{k}\{u_i v_i^n z_i : n\in\N\}.
+\end{equation}
+Here $\N$ includes zero. In particular $v_i$ may be empty. The
+condition is containment. There is no effectiveness or regularity
+assumption on $S$ itself.
+
+\begin{lemma}\label{lem:size}
+A set covered by $k$ triples contains at most $k$ words of each
+length. For all sufficiently large $m$, none of its elements
+contains the contiguous block $0^m1^m$.
+\end{lemma}
+\begin{proof}
+When $v_i\ne\epsilon$ the length determines $n$. When $v_i=\epsilon$
+the triple produces just one word.
+
+For a triple $(u,v,z)$ take $m>|u|+|v|+|z|$. If $v$ is empty the
+claim follows from length. Otherwise put $d=|v|>0$. Suppose
+$uv^n z=x0^m1^m y$. Numbering positions from zero, the bits at
+\[
+      |x|+m-d\qquad\text{and}\qquad |x|+m
+\]
+are respectively zero and one. Both positions lie in the middle
+part $v^n$ since the first is past the initial $u$ and the second
+precedes the final $z$. Their difference is exactly its period
+$d$, a contradiction. Take $m$ large enough for all the triples.
+\end{proof}
+
+In particular a covered set is thin. One may append the missing
+block to any prescribed beginning. It also misses a whole subtree
+of descendants inside every subtree, since one may equally well
+prepend that block. Both statements are useful because our convention
+reverses the order in which bits along a path are stored.
+
+\section{Deterministic search without a stack}\label{sec:orbit}
+
+\begin{lemma}[Repetition of an assignment]\label{lem:repeat}
+For any fixed block $T$, initial store $r$ and expression $e$, the
+set of words $\eval{e}(T^n r)$ for $n\ge0$ is covered.
+\end{lemma}
+
+\begin{proof}
+Follow the source of a register backwards through $T$. Include a
+dummy source $\bot$ whose value is always $\epsilon$ for expressions
+with no register. Each source $j$ has a successor $\sigma(j)$ and
+a fixed word $c_j$ such that
+\[
+       (T r)_j=c_j r_{\sigma(j)},\qquad
+       c_{\bot}=\epsilon,\quad \sigma(\bot)=\bot.
+\]
+Write $\eval{e}(r)=u r_{j_0}$. With $j_{i+1}=\sigma(j_i)$ we have
+\[
+    \eval{e}(T^n r)=u c_{j_0}\cdots c_{j_{n-1}}r_{j_n}.
+\]
+The source sequence has a finite initial segment and a cycle.
+The initial segment contributes finitely many exceptional words.
+After that segment, each whole turn around the cycle contributes
+the same block $v$. There are only finitely many final partial
+turns together with their terminal words $r_{j_n}$. This gives
+\eqref{eq:cover}.
+\end{proof}
+
+\begin{lemma}[Finite control]\label{lem:orbit}
+Suppose a finite control has a fixed successor at each state,
+a fixed block for updating its store, and a finite set of expressions
+to probe before the update. On a trajectory starting at a fixed
+state and store, all addresses probed, even over infinitely many
+steps, form a covered set.
+\end{lemma}
+\begin{proof}
+The control sequence is ultimately periodic. A finite initial
+segment causes only finitely many probes. At the start of a period
+let the store be $r$. Compose the blocks through one period to
+obtain a single block $T$. Substitution turns each probe made at
+any phase of the period into an expression in the store at its
+start. There are finitely many such expressions. Apply
+Lemma~\ref{lem:repeat} to each one on the stores $T^n r$.
+\end{proof}
+
+For a deterministic program $P$ write
+\[
+   S_P=\{w\in\wt:\ P(w,b,\epsilon)\text{ returns }b
+                         \text{ for both } b=0,1\}.
+\]
+If $P$ has no stack, run it from the root with the always blank
+oracle, making a halt absorbing. The control includes the finite
+register information described in Section~\ref{sec:finite}.
+Lemma~\ref{lem:orbit} covers the set of all inspected addresses.
+Outside that set the two oracles $\m_{w,0}$ and $\m_{w,1}$ yield
+identical computations, whether these halt or diverge. Therefore
+$S_P$ is covered. By Lemma~\ref{lem:size} it cannot contain all
+$2^n$ addresses of length $n$ for large $n$. This proves the
+finite-register assertion of Theorem~\ref{thm:main}.
+
+The use of a fictitious oracle avoids a timing assumption. A
+program required to halt on every actual input may search forever
+on the blank tree. An argument bounding only the length of finite
+blank computations would leave this case open.
+
+
+\section{Allowing recursive calls}\label{sec:calls}
+
+We give the machine finite control and allow it to consult the oracle
+on all current register addresses at once. The instruction determined
+by the control and these answers may do any of the following.
+\begin{enumerate}
+\item Return a finite exit label and the current store.
+\item Jump to a new state after applying a block.
+\item Save the old store and invoke a state with a block of
+arguments. On return, use the exit label to choose a continuation
+state and a block in the saved and returned stores jointly. Run
+the continuation with that block as input and return its result.
+\end{enumerate}
+An exit label can record a Boolean result and the kinds of all
+return registers. This implements the ordinary register file with
+its distinguished points, since a restored register has the kind
+saved for that register. The returned Boolean is decoded by a fixed
+function of the exit label.
+
+This model also implements deterministic recursive equations as in
+\cite[\S\S2A, 2C]{mosch}. For clarity, allocate local slots for the
+arguments and for the subterm occurrences in a body. There is a
+finite maximum over all bodies and the head. Evaluate arguments
+in a fixed order, recording intermediate values in their slots.
+A conditional evaluates its test and only the chosen arm.
+A function invocation saves the current slots, copies evaluated
+arguments into the designated slots of the callee, and starts its
+body. The return copies a designated result slot into the slot for
+the invocation and restores the other local values. Finite control
+handles Boolean results and the location to resume. Induction on
+a terminating evaluation gives a run returning the same answer.
+This direction suffices for the lower bound. The model provides
+no addressable memory besides the registers of the current call.
+
+\begin{theorem}[Uniformity away from a covered set]\label{thm:stack}
+For a fixed deterministic machine of this kind and a fixed starting
+state and store there is a covered set $C$ of addresses with the
+following property. On all oracles blank on $C$, the machine either
+diverges on all of them or returns the same exit label and store
+on all of them.
+\end{theorem}
+
+\begin{proof}
+Assign cost one to a return. A jump costs one plus the cost of its
+successor. A call costs one plus the costs of its invocation and
+continuation. Thus both child computations of a successful call
+have strictly smaller cost.
+
+Call a state $a$ \emph{summarizable} if there exist a finite list
+$E$ of expressions, an exit label $d$ and a block $T$ such that
+for \emph{every} initial store $r$ and oracle blank at
+$\{\eval{e}(r):e\in E\}$, the computation from $(a,r)$ returns
+$(d,T r)$. We use this definition only to reason about computations.
+The machine need not detect which states have the property. If its
+initial state has it, evaluate $E$ on the fixed initial store.
+That finite set works as $C$.
+
+For each remaining state $a$ we will choose another such state
+$a'$, a block $U_a$ and a finite list $E_a$ with this property.
+Whenever the oracle is blank on the probes $E_a$ at $r$, success
+from $(a,r)$ implies success of strictly smaller cost from
+$(a',U_a r)$. To make the choice, include probes of all current
+registers in $E_a$ and examine the instruction for all blank answers.
+
+\emph{Return.} This would itself supply a summary with the
+identity output block, so it cannot occur.
+
+\emph{Jump.} If the successor had a summary, substitute the jump
+block into its probes and its output block. Together with the current
+probes this gives a summary for $a$. Hence the successor has no
+summary. Choose it with the jump block.
+
+\emph{Call.} If the callee has no summary, choose it with the
+argument block. Otherwise select a summary for the callee. Pull its
+probes back through the argument block and add them to $E_a$.
+Its return label is now fixed, and the returned store is given by
+a block in $r$. The continuation state is therefore fixed and the
+continuation store is a block in $r$ by substitution, even if it
+mixes saved and returned values. If the continuation also had a
+summary, a second substitution would give one for $a$. Choose the
+continuation and its block. Determinism ensures that the summarized
+return agrees with the intermediate return in any successful
+computation.
+
+These choices give the finite control of Lemma~\ref{lem:orbit}
+on the states with no summary. Begin with the specified state
+and store. Let $C$ consist of the addresses of all the chosen
+probes on this infinite trajectory. It is covered. If an oracle
+blank on $C$ allowed a successful computation, each successive
+state on the trajectory would admit a successful computation of
+strictly smaller cost. This contradicts well-foundedness of
+the natural numbers.
+\end{proof}
+
+For $w\notin C$ the two possible marks at $w$ are both blank on
+$C$. Hence $S_P\subseteq C$ also in the stack model. This proves
+the last assertion of Theorem~\ref{thm:main}. In particular even
+ordinary deterministic recursive equations cannot compute $f$
+on this structure.
+
+\section{The exact promise condition}\label{sec:promise}
+
+For $S\subseteq\wt$, require correctness on the two distinguished
+points and on \emph{every vertex} of each tree $\tree_{w,b}$ with
+$w\in S$ and either colour. Outside the promise there is no
+requirement.
+
+\begin{theorem}\label{thm:class}
+The following conditions are equivalent.
+\begin{enumerate}
+\item A deterministic finite register program meets the promise.
+\item A deterministic program with a stack as in
+Section~\ref{sec:calls} meets the promise.
+\item $S$ satisfies \eqref{eq:cover}.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+The first condition implies the second. Under the second we have
+$S\subseteq S_P$ since every promised root must give the right
+answer for both colours. Theorem~\ref{thm:stack} gives the third.
+
+Suppose we have a cover by $k$ triples. Test for the distinguished
+points first, and otherwise go to the root. In round $n$ maintain
+two vertices per triple at addresses
+\[
+       v_i^n z_i,\qquad u_i v_i^n z_i.
+\]
+Round zero uses only fixed paths from the root. Test the second
+vertex of every pair and return the colour on a hit. If none hits,
+copy the first vertex of each pair to the second. Prepend $v_i$ to
+the first and $u_i v_i$ to the second. Each fixed prefix is
+implemented by a fixed list of child operations in reverse order.
+The copies and walks can be done one pair at a time. This restores
+the invariant for round $n+1$. Under the promise some finite round
+succeeds, and any hit gives the correct colour. If the cover is
+empty, the only promised inputs are the distinguished points.
+\end{proof}
+
+For example, a promise that the mark has the same number of zeroes
+as ones, in that order, $S=\{0^n1^n:n\ge0\}$, allows at most one address
+of each length. Yet no deterministic program meets it. By
+Lemma~\ref{lem:size}, for each deterministic program every
+sufficiently long member of $S$ fails for at least one colour.
+This illustrates
+why a bound on the number of words at each length alone is
+insufficient.
+
+\section{Formal statements and scope}\label{sec:formal}
+
+The development is in \texttt{ShortGCD/Choice/}. The Lean
+namespace is \texttt{ShortGCD.Choice}. The following statements
+give entry points for independent review.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Content\\
+\midrule
+\texttt{Guess.primitive}, \texttt{Guess.computes} & Two choices and exact output relation\\
+\texttt{block\_covered}, \texttt{Control.cover} & Repeated updates and finite control\\
+\texttt{Machine.insensitive} & Uniformity outside a covered set\\
+\texttt{simulate} & From the pointed structure to address queries\\
+\texttt{Covered.width\_of\_cover}, \texttt{Covered.excludes} & Width and missing blocks\\
+\texttt{bounded}, \texttt{sparse} & Width bound and omitted cones\\
+\texttt{separation} & The two sides of Theorem~\ref{thm:main}\\
+\texttt{Scan.sufficient}, \texttt{classification} & Both directions of Theorem~\ref{thm:class}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The file \texttt{Structure.lean} gives the domain, total operations,
+register instructions and convergence semantics. A \texttt{View}
+packages the four unary tests. A finite table on views can be
+implemented by testing them in sequence. The lower bound permits
+simultaneous assignments and recursive calls in this model.
+The translations from the book's unrestricted explicit terms and
+from its recursive equation syntax are the elementary compilations
+given in Sections~\ref{sec:finite} and~\ref{sec:calls}. The Lean
+proof starts at the register instructions. The particular
+one-register program uses only single assignments.
+The explicit missing blocks in Lemma~\ref{lem:size} and the
+example $\{0^n1^n:n\ge0\}$ are formalized as \texttt{forbidden}
+and \texttt{border\_impossible} in \texttt{Forbidden.lean}.
+
+In the project root, run \texttt{./scripts/check.sh marked-trees} to check the proofs.
+For independent replays run \texttt{./scripts/replay.sh marked-trees}.
+
+\begin{thebibliography}{9}
+\bibitem{mosch} Y.~N. Moschovakis.
+\emph{Abstract Recursion and Intrinsic Complexity}.
+Cambridge University Press, 2019.
+\href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf}{Author-hosted text}.
+See pp.~82, 90--91, 95--99, in particular Problem x2G.4.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,182 @@
+# Remainder complexity
+
+**How much work is needed to compute a greatest common divisor when the only arithmetic operation is remainder?**
+
+[Main Conjecture paper](paper/seeded-gcd.pdf) · [Packed divisors](paper/packed-divisors.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
+
+This repository contains 15 research manuscripts, a shared Lean 4 library
+and reproducible computations. The papers are drafts for independent review.
+[Coverage](docs/COVERAGE.md) distinguishes results proved in Lean,
+arguments completed in the text and results that have a written proof only.
+[Sources](docs/SOURCES.md) gives the editions, problem numbers and
+bibliographic checks. [Provenance](docs/PROVENANCE.md) records the
+relationship to the earlier uniform-process project and the use of AI.
+
+## Two different upper bounds
+
+**A deterministic algorithm.** The [Main Conjecture](https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=8)
+asks for a positive logarithmic lower bound on infinitely many inputs
+for every gcd algorithm in the specified model. The
+[deterministic paper](paper/seeded-gcd.pdf) gives a counterexample.
+One fixed finite program computes the gcd on all natural inputs in either
+order. For positive inputs write $g=\gcd(a,b)$ and let $L$ be the bit
+length of $\min(a,b)/g$. The worst-case **instruction count** is
+
+$$
+O\left(\frac{L}{\log_2(2+L)}\right).
+$$
+
+This includes choosing operands, failed trials, tests and halting. The
+program gets no size parameter. For $a>b\ge1$ the count is $o(\log a)$
+uniformly in $b$, so no fixed positive multiple of $\log a$ can be
+exceeded on infinitely many such pairs. Each instruction costs one
+regardless of operand size. The constants in this existence proof are large.
+
+For a short statement start with [Primitive.FastGCD](ShortGCD/Primitive.lean).
+There are just three instructions, a partial remainder assignment,
+a branch on zero and a return. Scratch registers may initially be
+undefined. Read [the proof](ShortGCD/Acceleration/Primitive.lean),
+[the recursive refutation](ShortGCD/Acceleration/Main.lean) and
+[the transition bounds](ShortGCD/Acceleration/Transitions.lean).
+The [proof guide](paper/deterministic-proof.md) explains how one program
+attains all the rates at once.
+
+**Unrestricted generation.** Let $G(a,b)$ be the least number of remainder
+calls needed to generate $g$. Each call can use any two earlier values
+with a positive divisor. The only initial values are $a,b$ and an input
+can already be the answer. The choice of calls may depend on the pair.
+[Packed divisors](paper/packed-divisors.pdf) proves the stronger bound
+
+$$
+G(a,b)=O\left(\frac{L\log\log L}{(\log L)^2}\right)
+\qquad (L\to\infty).
+$$
+
+The proof finds coefficients with a large common factor and recovers
+that factor by evaluating a polynomial on packed integers. See the
+[integer rate inequalities](ShortGCD/Packed/Rate.lean).
+The cost of finding the short derivation in one deterministic program
+at this rate remains open.
+
+## What the counts tell us
+
+For every sufficiently large $N$ a single graph with
+$k=O(N\log\log N/(\log N)^2)$ calls is **optimal** on
+$2^{2N-o(N)}$ coprime pairs $2^{N-1}\le b<a<2^N$. Every call there
+produces a new positive value. Consequently a per-graph hit bound
+
+$$
+2^{(2-\delta)N+O(k\log(k+2))}, \qquad \delta>0,
+$$
+
+is false. The [Lean proof](ShortGCD/Packed/Hits.lean) counts the
+graphs including both operand indices. Even when one chooses an
+arbitrary probability distribution on the coprime pairs, some graph
+is optimal on mass $2^{-o(N)}$ or more. The [moment supplement](docs/MOMENTS.md)
+gives the consequence for distributional lower-bound arguments.
+
+The [joint count](paper/quotient-chains.pdf) bounds the inputs admitting a
+cheap forward history and a cheap backward description by divisor ranks
+on the same cut. On some short successful graphs every such joint
+description is expensive. The [relative slope argument](paper/lower-bounds.pdf)
+does give an unrestricted lower bound. For every sufficiently large
+$a$, almost every $1\le b<a$ requires more than
+$(5/\log_2(5/2)-\varepsilon)\log_2\log_2 a$ calls, for each fixed
+$\varepsilon>0$. **A matching unrestricted lower bound remains open.**
+The stronger restricted results below specify which operand choices
+or storage rules they use.
+
+## Manuscripts
+
+Each TeX source contains its own bibliography and builds in isolation.
+Use the [per-paper commands](docs/VERIFICATION.md#per-paper-commands)
+to check a single development.
+
+| Paper | Main question or result |
+| --- | --- |
+| [Deterministic sublogarithmic gcd by remainders](paper/seeded-gcd.pdf) · [TeX](paper/seeded-gcd.tex) | One algorithm including unsuccessful searches, tested against the Main Conjecture. |
+| [Shorter remainder derivations by extracting small prime factors](paper/packed-divisors.pdf) · [TeX](paper/packed-divisors.tex) | The shorter unrestricted upper bound, large hit sets and arbitrary input weights. |
+| [Sublogarithmic gcd with a fixed number of registers](paper/fixed-register-gcd.pdf) · [TeX](paper/fixed-register-gcd.tex) | One nondeterministic program under minimum convergent cost, including an all-branches-terminate variant. |
+| [The exact cost of certifying a greatest common divisor](paper/remainder-certificates.pdf) · [TeX](paper/remainder-certificates.tex) | Pointwise classification, equality with decision costs and exact register effects. |
+| [A deterministic remainder algorithm for Fibonacci and Lucas pairs](paper/lucas-gcd.pdf) · [TeX](paper/lucas-gcd.tex) | Logarithmic time in the index and sharp generation thresholds on Fibonacci pairs. |
+| [The cost of finding a short remainder computation](paper/remainder-search.pdf) · [TeX](paper/remainder-search.tex) | Exact minimax comparison cost and a factor approaching two for zero tests. |
+| [Leading constants for trees with shared subtrees](paper/shared-subtrees.pdf) · [TeX](paper/shared-subtrees.tex) | Airy asymptotics for the search counts. Written proof with symbolic checks. |
+| [Recursion is stronger than iteration over remainders](paper/recursion-over-remainders.pdf) · [TeX](paper/recursion-over-remainders.tex) | Separation already for binary input, with an exact space bound for the example. |
+| [Searching for a mark with one register](paper/marked-trees.pdf) · [TeX](paper/marked-trees.tex) | One-register nondeterminism and the precise languages of deterministically searchable addresses. |
+| [An exact register hierarchy for generating a gcd](paper/register-hierarchy.pdf) · [TeX](paper/register-hierarchy.tex) | Simultaneous exact minima on either side of each register threshold. |
+| [Counting short remainder derivations by relative slopes](paper/lower-bounds.pdf) · [TeX](paper/lower-bounds.tex) | An unrestricted almost-all lower bound for each large first input and a stronger recency result. |
+| [Double-logarithmic depth for gcd and finite tables](paper/closure-and-lookup.pdf) · [TeX](paper/closure-and-lookup.tex) | Matching orders of growth for parallel closure and the arithmetic depth of one gcd table. |
+| [A square-root logarithmic lower bound for six remainder moves](paper/six-moves.pdf) · [TeX](paper/six-moves.tex) | A lower bound for two fixed inputs and one changing modulus. |
+| [Counting remainder programs by histories and divisor ranks](paper/quotient-chains.pdf) · [TeX](paper/quotient-chains.tex) | A joint count at arbitrary cuts and graphs on which every short description is expensive. |
+| [Two-register remainder generation with and without reloads](paper/two-register-generation.pdf) · [TeX](paper/two-register-generation.tex) | An almost-all lower bound with reloading, and exact examples of how much a reload saves. |
+
+## Reading the library
+
+All Lean names are under `ShortGCD`. [ShortGCD.lean](ShortGCD.lean)
+imports the whole development. The [theorem index](docs/THEOREMS.md)
+links to every explicit theorem and lemma, including private helpers.
+The [claim map](docs/CLAIMS.md) gives the PDF page, TeX statement and
+verification status for each numbered result. The [dependency map](docs/DEPENDENCIES.md)
+lists the verification roots and all direct module imports.
+
+The mathematical dependencies are easier to follow by question.
+
+* **Can the gcd be generated?** The [foundations](docs/FOUNDATIONS.md)
+  define derivations, certificates, programs and the earlier prefix
+  construction. The deterministic and fixed-register papers develop
+  arithmetic on differences. Packed divisors uses that arithmetic for
+  generation. The weighted and joint counting obstructions use its
+  resulting cover by short graphs.
+* **Can a program certify or find it?** [Exact certificates](paper/exact-certificates.md)
+  explains the role of tests for one. For $a>b>0$ and $\ell$ Euclidean
+  divisions through the last exact division, the zero-test certificate
+  costs $\min(\ell,G+2)$. [Optimal paths](paper/optimal-paths.md)
+  discusses where Euclid attains the pointwise minimum. Search counts
+  all possible computations of a given size. The tree paper studies the
+  asymptotics of those counts separately.
+* **Which resources matter?** The hierarchy and two-register papers count
+  generation under live storage constraints. The recursion and marked-tree
+  papers address Problems x2G.6 and x2G.4 in the
+  [book](https://doi.org/10.1017/9781108234238). Arithmetic depth for finite
+  tables uses a different collection of primitives and a maximum over
+  parallel computations. The [radix note](paper/closure-and-lookup.md)
+  supplies an introductory construction.
+* **What do lower bounds require?** The notes on [relative slopes](paper/remainder-lower-bound.md),
+  [three recent values](paper/three-recent-values.md) and [quotient chains](paper/quotient-chains.md)
+  give further estimates, examples and limitations of the counts.
+  The papers state the current theorems and their precise hypotheses.
+
+## Reproduction
+
+With [elan](https://lean-lang.org/install/), Bash, Git, Python 3.10+
+and pdfLaTeX installed, run
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r requirements-checks.txt
+lake exe cache get
+./scripts/check.sh
+./scripts/replay.sh
+```
+
+For the central results alone, after setting up Lean and the dependencies,
+
+```sh
+./scripts/check.sh seeded-gcd --only lean
+./scripts/check.sh packed-divisors --only lean
+./scripts/replay.sh seeded-gcd --highlights
+./scripts/replay.sh packed-divisors
+```
+
+The full check audits every project constant, checks the selected axiom
+transcript, rebuilds the indexes in memory, reruns the computational checks
+and compiles the papers. The replay command additionally checks the
+selected exported proofs with the Lean kernel, NanoDa and con-ron.
+See [verification](docs/VERIFICATION.md) for exact PDF comparison,
+standalone checkout tests, prerequisites and the scope of each check.
+
+## License
+
+[Apache License 2.0](LICENSE). The historical research release remains
+in its [original repository](https://github.com/jasondavies/euclid-uniform-processes/tree/v1.0).

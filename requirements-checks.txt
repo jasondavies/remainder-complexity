@@ -1,0 +1,3 @@
+# Only the symbolic expansion in scripts/check_airy.py uses these packages.
+sympy==1.14.0
+mpmath==1.3.0

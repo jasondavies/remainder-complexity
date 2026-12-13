@@ -1,0 +1,743 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Leading constants for trees with shared subtrees},
+  pdfsubject={Asymptotic enumeration of relaxed, compacted and unordered trees}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Leading constants for trees with shared subtrees}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+
+\newcommand{\Ai}{\operatorname{Ai}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\Ht}{\mathcal H}
+\newcommand{\profile}{\mathcal A}
+\newcommand{\pairing}[2]{\langle #1,#2\rangle}
+\newcommand{\ind}[1]{\mathbf 1_{\{#1\}}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\upto}{\le}
+
+\title{\bfseries Leading constants for trees\\with shared subtrees}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove the existence of positive leading constants in the
+Airy asymptotics for relaxed and compacted binary trees. The
+proof extends to every fixed arity, to minimal deterministic
+automata for finite languages and to unordered full binary trees
+counted by distinct subtrees. In the last case, with $n$ distinct
+internal subtrees, the count is asymptotic to
+$c\,n!\,2^n n\exp(3a_1 n^{1/3})$, where $a_1$ is the largest zero of
+$\Ai$ and $c>0$. This determines the growth of the exact search
+cost for short gcd computations.
+
+We pair a single approximate Airy profile with the exact number of
+weighted continuations to the endpoint. The relative errors of
+these pairings are summable. A second argument transfers the
+leading constant under changes to the number of local pointer
+choices, including changes that alter the polynomial exponent.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. The analytic arguments are written proofs. The accompanying
+code checks finite counts and symbolic identities.
+
+\section{Results}\label{sec:results}
+
+Elvey Price, Fang and Wallner \cite[Theorem 1.1]{epfw} established
+two-sided estimates up to constant factors for relaxed and compacted
+binary trees. Immediately after that theorem they asked whether the
+two normalized counts converge to positive constants. They also
+obtained asymptotic bounds for minimal automata recognizing finite
+binary languages \cite{dfa}. Ghosh Dastidar and Wallner \cite{gw}
+proved the corresponding order of growth for relaxed $k$-ary trees
+and gave recurrences for compacted trees and automata. We prove
+asymptotic equivalents. Our use of the term \emph{leading constant}
+means a positive finite limit. We give limit representations without
+evaluating these constants in closed form.
+
+Fix $k\ge2$ and write $m=k-1$. Let $a_1$ be the largest real zero
+of the Airy function $\Ai$, so $a_1\approx-2.3381$. Set
+\begin{equation}\label{eq:scale}
+ \profile_k(n)=(n!)^m\left(\frac{k^k}{m^m}\right)^n
+ n^{(2m+1)/3}\exp\left(3a_1(kmn/2)^{1/3}\right).
+\end{equation}
+We count the following objects up to isomorphism.
+\begin{itemize}
+\item A relaxed $k$-ary tree is a finite rooted acyclic directed
+graph with one sink. All vertices are reachable from the root.
+Each of the $n$ nonsink vertices has an ordered list of $k$
+successors. Repetitions are allowed. Write $R_{k,n}$ for its count.
+\item A compacted tree has different successor lists at distinct
+nonsink vertices. This is the graph obtained by sharing equal
+rooted subtrees of an ordered full $k$-ary tree. Write $C_{k,n}$
+for its count.
+\item Write $D_{k,n}$ for the number of complete minimal deterministic
+automata on a fixed $k$-letter alphabet accepting a finite language
+with $n+1$ states, including the dead state.
+\item Write $M_n$ for the number of unordered full binary trees with
+exactly $n$ distinct rooted subtrees at internal vertices. Including
+the leaf brings this to $n+1$ distinct subtrees. The sequence starts
+$1,2,6,25,137$ at $n=1$ \cite{oeis}.
+\end{itemize}
+
+\begin{theorem}\label{thm:main}
+There are positive finite constants $r_k,c_k,d_k,u$ such that,
+as $n\to\infty$ with $k$ fixed,
+\begin{align*}
+ R_{k,n}&\sim r_k\,\profile_k(n),\\
+ C_{k,n}&\sim c_k\,\profile_k(n)\,n^{-\ind{k=2}/4},\\
+ D_{k,n}&\sim d_k\,2^n\profile_k(n)\,n^{-\ind{k=2}/8},\\
+ M_n&\sim u\,2^{-n}\profile_2(n).
+\end{align*}
+\end{theorem}
+
+The binary powers of $n$ in the first three lines are $1$, $3/4$
+and $7/8$, respectively. For larger arity the local restrictions
+in the second and third lines change only the leading constant after
+accounting for the $2^n$ state colors. The unordered count is
+particularly sensitive to repeated children. Simply dividing the
+ordered compacted count by $2^n$ would give the wrong power of $n$.
+
+The proof has two parts. Sections~\ref{sec:path}--\ref{sec:limit}
+treat the relaxed count. They use the weighted path representation,
+Airy scaling and endpoint monotonicity of \cite{epfw,gw}. In
+addition we use monotonicity in the terminal time and a summable
+error estimate after pairing with the continuation weights.
+Sections~\ref{sec:change}--\ref{sec:applications} use a second
+indexing of the same paths to handle all three remaining counts.
+
+\section{Postorder paths}\label{sec:path}
+
+Explore the graph in depth-first order, processing children from
+left to right. Write $U$ for a visit to the sink or to a previously
+completed vertex, and $V$ for completion of a new nonsink vertex.
+Every $U$ names its target. No active ancestor can be a target
+because the graph is acyclic.
+
+Equivalently start with an empty stack. A $U$ pushes a reference
+to the sink or one completed vertex. A $V$ pops the last $k$
+references, makes them the successors of a new vertex in their
+push order and pushes that vertex. The stack remains positive after
+the first symbol and ends at length one. These conditions suffice
+for valid reconstruction. In particular, every completed vertex
+reaches the final expression as a subexpression. Expanding each
+vertex only at its first visit recovers the original traversal,
+since a reference points only to an earlier completion.
+
+There are $n$ letters $V$ and $mn+1$ letters $U$. The first $U$
+has just the sink as a possible target. Delete it and plot the
+remaining stack length minus one. This gives a path with steps
+$+1,-m$, staying nonnegative and ending at zero at time $kn$.
+An up step after $j$ down steps has $j+1$ choices of target.
+This is the decorated path construction of \cite{epfw,gw}.
+
+At time $s$, write $\Ht_s=\{0\le h\le s:h\equiv s\bmod k\}$ for
+the possible heights. For $h\in\Ht_s$ put
+\[
+              l=(ms+h)/k,\qquad j=(s-h)/k .
+\]
+These are the counts of up and down steps. Multiply the number of
+decorated prefixes at $(s,h)$ by $(m^2)^l/l!$ and denote the result
+by $v_s(h)$. Then $v_0(0)=1$ and
+\begin{align}
+   v_s(h)&=(A_s v_{s-1})(h)
+        =w_s(h)v_{s-1}(h-1)+v_{s-1}(h+m),\label{eq:forward}\\
+   w_s(h)&=\frac{m^2(s-h+k)}{ms+h}
+          =m-\frac{k(h-m)}{s+h/m}.\label{eq:weight}
+\end{align}
+Terms outside the previous height set vanish. The up coefficient is
+$m^2(j+1)/l$ whenever that step is possible. In particular,
+\begin{equation}\label{eq:end}
+            R_{k,n}=\frac{(mn)!}{m^{2mn}}v_{kn}(0).
+\end{equation}
+
+\section{Continuations and two monotonicities}\label{sec:cont}
+
+Let $P_{s,n}(h)$ be the sum of weights of continuations from
+$(s,h)$ to $(kn,0)$ under \eqref{eq:forward}. The terminal vector
+is the indicator of zero. We have
+\[
+  P_{s,n}=A_{s+1}^{\,t}P_{s+1,n},\qquad
+  \pairing{v_s}{P_{s,n}}=v_{kn}(0).
+\]
+In particular the lowest height $h_s=s\bmod k$ has positive
+continuation weight whenever $s\le kn$.
+
+\begin{lemma}\label{lem:tail}
+For fixed $s,n$, $P_{s,n}(h)/(h+1)$ is nonincreasing on $\Ht_s$.
+For fixed $s,h$, the quotient
+$P_{s,n}(h)/P_{s,n}(h_s)$ is nondecreasing with $n$ and has a
+finite limit.
+\end{lemma}
+\begin{proof}
+The first property is the continuation estimate of
+\cite[Lemma 4.5]{epfw} and its extension in \cite{gw}. Here is a
+proof with the present normalization. In a backwards step divide
+by $h+1$ and express the result as a positive combination of the
+next ratios at $h-m$ and $h+1$, omitting a negative height.
+The coefficient sum is
+\[
+ B(h)=\frac{(h-m+1)_++(h+2)w_{s+1}(h+1)}{h+1}.
+\]
+For $h<m-1$ it is at least $k$. For $h\ge m-1$ it is
+\[
+ k-k\frac{(h+1-m)(h+2)}{(h+1)(s+1+(h+1)/m)}.
+\]
+This is nonincreasing, since the numerator of the subtracted
+fraction after canceling $h+1$ is $y+1-m-m/y$ with $y=h+1$,
+whose derivative is at least one and whose value is at most $y$.
+Two successive admissible heights $h,h+k$ have a common neighbor
+$h+1$. All neighbors of the first are at most this height and all
+neighbors of the second are at least it. The coefficient sums and
+backwards induction prove the first assertion.
+
+For the second assertion, order two nonnegative vectors by
+$f\preceq g$ if
+\[
+       f(i)g(j)\ge f(j)g(i) \qquad(i<j).
+\]
+Any nonnegative matrix with nonnegative minors of order two
+preserves this relation. Expanding the desired difference for any
+two rows gives a sum over pairs of columns of the corresponding
+minors times the displayed differences. Each backward matrix
+$A_{s+1}^{\,t}$ has this property by the same neighbor ordering.
+At time $kn$ the terminal point mass at zero precedes the
+continuation vector for terminal time $k(n+1)$. Propagating the
+relation back proves monotonicity in $n$. The first assertion bounds
+the quotient by $(h+1)/(h_s+1)$.
+\end{proof}
+
+\section{A summable error for the Airy profile}\label{sec:profile}
+
+Put
+\[
+  \lambda=(2/m)^{1/3},\quad \nu=a_1/\lambda,\quad
+  b=(7m+1)/6,\quad f(x)=\Ai(a_1+\lambda x).
+\]
+Thus $f(0)=0$, $f'(0)>0$, $f(x)>0$ for $x>0$, and
+\[
+          Lf=0,\qquad L=\tfrac m2\partial_x^2-(x+\nu).
+\]
+The function and each of its fixed-order derivatives decay faster
+than $e^{-cx}$ for every fixed $c>0$ at $+\infty$. These facts
+follow from the Airy equation, its zeros and the standard asymptotic
+expansions \cite{dlmf}.
+
+For $s\ge1$ write $\delta=s^{-1/3}$, $x=(h+1)\delta$ and define
+\begin{align*}
+ D_s&= k^s s^b\exp(3\nu s^{1/3}),\\
+ G(x)&=-\frac{(m+3)x^2/2+(m-1)\nu x}{3m},\\
+ K(x)&=\tfrac12G(x)^2+\frac{9m+2}{6m}x,\\
+ F(\delta,x)&=(1+\delta G(x)+\delta^2 K(x)) f(x),\\
+ u_s(h)&=D_s F(\delta,x).
+\end{align*}
+The multiplier of $f$ is at least $1/2$ on the entire half line.
+The scale and the first correction reflect the Airy approximation
+in \cite{epfw,gw}. The second correction controls the error also
+at the first few heights, where $f(x)$ is small.
+
+\begin{lemma}\label{lem:res}
+For constants $C,c>0$ depending only on $k$,
+\[
+ \big|u_s(h)-(A_su_{s-1})(h)\big|
+       \le C D_s\delta^4\min(x,1)e^{-cx}
+\]
+uniformly for $h\in\Ht_s$ and all sufficiently large $s$.
+\end{lemma}
+
+\begin{proof}
+Put $\delta'=\delta(1-\delta^3)^{-1/3}$ and
+$x_z=(x+z\delta)(1-\delta^3)^{-1/3}$. On dividing the forward
+difference by $kD_{s-1}$, the expression to estimate, up to sign, is
+\begin{equation}\label{eq:difference}
+ \frac{w_s(h)F(\delta',x_{-1})+F(\delta',x_m)}{k}
+                   -\frac{D_s}{kD_{s-1}}F(\delta,x).
+\end{equation}
+At $h=0$ the first term in the numerator vanishes as required.
+At $h=s$ the extra term $F(\delta',x_m)$ has to be omitted. Here
+$x\ge s^{2/3}$, so it can be absorbed in $O(\delta^5 e^{-cx})$.
+
+For transparency we give the expansion. We have
+\begin{align*}
+ w_s(h)&=m-kx\delta^2+k^2\delta^3+(k/m)x^2\delta^4
+                     +O((1+x)^3\delta^5),\\
+ \frac{D_s}{kD_{s-1}}&=1+\nu\delta^2+b\delta^3+
+                                \tfrac12\nu^2\delta^4+O(\delta^5).
+\end{align*}
+The first line follows by writing the subtracted term of
+\eqref{eq:weight} as $k(x-k\delta)\delta^2/(1+(x-\delta)\delta^2/m)$.
+The denominator is at least one. In the average over $z=-1,m$
+with weights $m/k,1/k$ the first four moments are
+$0,m,m(m-1),m(m^2-m+1)$. Taylor expansion of
+\eqref{eq:difference} therefore gives, with $g=Gf$,
+\begin{align}
+ &\delta^2 LF+\delta^3 JF+\delta^4\left(
+  \frac{m(m^2-m+1)}{24}f^{(4)}+\frac g3-\frac x2 f''
+        -kf'+\left(\frac{x^2}{m}-\frac{\nu^2}{2}\right)f\right)
+         +O(\delta^5 e^{-cx}),\label{eq:expansion}\\
+ &\hspace{10mm} J=\frac{m(m-1)}6\partial_x^3
+                    +\frac43 x\partial_x+k-b .\notag
+\end{align}
+In this formula $F$ and its $x$-derivatives are taken at $(\delta,x)$.
+The change from $\delta$ to $\delta'$ gives the term $g/3$.
+For uniformity, expand in a parameter running from zero to $\delta$
+with $x$ fixed. The shifted arguments remain nonnegative and at
+least $x-\delta$. Through five derivatives all factors outside
+the Airy function and its derivatives are polynomially bounded in
+$1+x$, uniformly for $\delta\le1/2$. The decay of these derivatives
+thus proves the indicated uniform remainder.
+
+The second and third order coefficients vanish by $Lf=0$ and
+$Lg+Jf=0$. For the latter identity use
+$f'''=2(f+(x+\nu)f')/m$ and $L(Gf)=mG'f'+mG''f/2$.
+The fourth order coefficient is
+\[
+ \frac{f(x)}{18m}
+ \left(-2m^2(x+\nu)^2-2m(3x+\nu)^2-2\nu^2+4\nu x+3x^2\right).
+\]
+In particular the $f'$ term has canceled. The independent symbolic
+check in Section~\ref{sec:checks} verifies this polynomial identity.
+Since $x\ge\delta$, the error $O(\delta^5 e^{-cx})$ also satisfies
+the desired bound. Finally $kD_{s-1}/D_s$ stays bounded.
+\end{proof}
+
+\section{Existence of the leading constant}\label{sec:limit}
+
+The profile estimate is absolute, and its relative version need
+not hold at large heights. The endpoint functional supplies the
+needed uniform relative bound.
+
+\begin{lemma}\label{lem:pair}
+For all sufficiently large $s\le kn$,
+\[
+ \left|\pairing{u_s-A_su_{s-1}}{P_{s,n}}\right|
+        \le C s^{-4/3}\pairing{u_s}{P_{s,n}}
+\]
+with $C$ independent of $n$.
+\end{lemma}
+\begin{proof}
+For $x\le1$, $f(x)\ge c_0 x$ for some $c_0>0$. Hence
+Lemma~\ref{lem:res} gives the bound term by term. For $x>1$ let
+$B$ be the maximum of $P_{s,n}(h)/(h+1)$ in this range, or zero
+if the range is empty. The sum of the absolute errors there,
+weighted by $P_{s,n}$, is bounded by
+\[
+  C D_s\delta^4 B\sum_{h\ge0}(h+1)e^{-c(h+1)\delta}
+       \le C' D_s\delta^4 B\delta^{-2}.
+\]
+By Lemma~\ref{lem:tail}, at each height with $1/2\le x\le1$
+the continuation weight is at least $B(h+1)$. There are at least
+$c_1/\delta$ such heights for large $s$, and $F$ is bounded below
+there by a positive constant. Consequently
+$\pairing{u_s}{P_{s,n}}\ge c_2 D_s B\delta^{-2}$, as required.
+\end{proof}
+
+\begin{proof}[Proof of the relaxed estimate in Theorem~\ref{thm:main}]
+Define
+\[
+       B_s(n)=\frac{\pairing{u_s}{P_{s,n}}}
+                        {\pairing{v_s}{P_{s,n}}},\qquad 1\le s\le kn .
+\]
+For every fixed $s$ this quotient converges to some $B_s^*\in(0,\infty)$
+as $n\to\infty$. Indeed we may divide both finite sums by
+$P_{s,n}(h_s)$ and apply Lemma~\ref{lem:tail}. The terms at $h_s$
+are strictly positive. The denominator before this division equals
+$v_{kn}(0)$ for every $s$.
+
+By transposition and Lemma~\ref{lem:pair},
+\[
+       |B_s(n)-B_{s-1}(n)|\le C s^{-4/3}B_s(n).
+\]
+Taking logarithms, for large $s$ the successive differences are
+bounded in absolute value by $2C s^{-4/3}$, uniformly in $n$.
+These estimates pass to $B_s^*$. They imply that $B_s^*$ has a
+positive finite limit $B^*$, and
+\[
+       \frac{u_{kn}(0)}{v_{kn}(0)}=B_{kn}(n)\longrightarrow B^*.
+\]
+Indeed the difference between the logarithms at indices $kn$ and
+any fixed sufficiently large $s$ is at most $C's^{-1/3}$.
+One can first let $n$ grow and then let $s$ grow.
+
+Now $u_{kn}(0)\sim f'(0)D_{kn}(kn)^{-1/3}$. By
+\eqref{eq:end} and Stirling's formula,
+\[
+        R_{k,n}\sim r_k\profile_k(n),\qquad
+        r_k=\frac{f'(0)}{B^*}\,k^{b-1/3}\sqrt m\,(2\pi)^{(1-m)/2}.
+\]
+Here $3\nu(kn)^{1/3}=3a_1(kmn/2)^{1/3}$ and
+$b-1/3+(1-m)/2=(2m+1)/3$.
+\end{proof}
+
+\section{Changing the pointer counts}\label{sec:change}
+
+Return to the full postorder word, including the first $U$. Let
+$t_i$ be the number of consecutive $U$'s immediately before the
+$i$-th $V$. Denote by $\mathcal P_n$ the sequences of nonnegative
+integers $t_1,\ldots,t_n$ for which
+\begin{equation}\label{eq:valid}
+   H_0=-1,\qquad H_i=H_{i-1}+t_i-m\ge0\quad(1\le i\le n),
+              \qquad H_n=0 .
+\end{equation}
+Thus $H_i+1$ is the stack size after the $i$-th completion.
+Each $U$ in block $i$ has $i$ choices in a relaxed tree, so
+\[
+ R_{k,n}=\sum_{t\in\mathcal P_n}\prod_{i=1}^n i^{t_i}.
+\]
+We shall change the weights by a product of local factors.
+
+Let $\Prob$ be the product law of independent geometric variables
+$t_i$ with
+\[
+       \Prob(t_i=t)=k^{-1}\rho^t,\qquad \rho=m/k,\qquad t\ge0 .
+\]
+Their mean is $m$. Write $\mu_n$ for the probability on
+$\mathcal P_n$ proportional to $\prod_i i^{t_i}$. With
+$\alpha_i=i/(i+1)$, summation by parts gives
+\[
+ \prod_{i=1}^n i^{t_i}=(n!)^m\prod_{i=1}^n\alpha_i^{H_i}.
+\]
+All paths in $\mathcal P_n$ have $\sum_i t_i=mn+1$. Thus
+\begin{equation}\label{eq:measure}
+ \frac{d\mu_n}{d\Prob}=\frac{\ind{t\in\mathcal P_n}}{Z_n}
+               \prod_{i=1}^n\alpha_i^{H_i},\qquad
+ Z_n=\rho\left(\frac{m^m}{k^k}\right)^n\frac{R_{k,n}}{(n!)^m}.
+\end{equation}
+In particular $Z_n^{-1}\le\exp(C n^{1/3})$ by the relaxed estimate.
+Only this one-sided bound will be used in this section.
+
+\begin{lemma}\label{lem:prefix}
+For every fixed $j$, the law of the first $j$ variables under
+$\mu_n$ converges as $n\to\infty$. For $j\le n$ its density with
+respect to the independent law is bounded by
+\begin{equation}\label{eq:dom}
+ \ind{H_1,\ldots,H_j\ge0}\,
+ \frac{H_j+1}{Z_j}\prod_{i=1}^j\alpha_i^{H_i}.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $h\ge0$ let $T_{j,n}(h)$ be the remaining weighted probability
+of a valid continuation from $H_j=h$ to $H_n=0$. It includes only
+the factors with indices larger than $j$. At $j=n$ it is the point
+mass at zero. The backwards kernel at step $i$ is
+\[
+  K_i(h,l)=\frac1k\rho^{l-h+m}\alpha_i^l
+               \ind{l\ge\max(0,h-m)},\qquad h,l\ge0.
+\]
+It has nonnegative minors of order two, since after positive row and
+column scalings each row is the indicator of a final interval with
+nondecreasing lower endpoint. As in Lemma~\ref{lem:tail},
+$T_{j,n}(h)/T_{j,n}(0)$ increases weakly with $n$. Only finitely
+many heights can reach zero in the remaining steps.
+
+We claim that $T_{j,n}(h)/(h+1)$ decreases weakly with $h$.
+Assume this at step $i$. For $h\ge m$ the next backwards ratio is
+an average of $\alpha_i^lT_{i,n}(l)/(l+1)$ over $l\ge h-m$ with
+weights proportional to $(l+1)\rho^l$. Indeed the unweighted
+transition before the $\alpha_i^l$ factor has mean $h$ for the
+next height. Increasing the truncation point decreases the average.
+For $0\le h\le m$, the threshold is zero. The dependence on $h$
+is then proportional to $\rho^{-h}/(h+1)$, nonincreasing through
+$h=m$. This proves the claim by backward induction.
+
+The density of the prefix is its validity indicator times its
+product of area factors times $T_{j,n}(H_j)/Z_n$. Restricting
+to $H_j=0$ gives $Z_n\ge Z_j T_{j,n}(0)$, proving
+\eqref{eq:dom}. To see convergence divide the unnormalized weights
+by $T_{j,n}(0)$. They converge pointwise and are dominated by the
+integrable bound $1+\sum_{i\le j}t_i$ on valid prefixes. Their
+normalizing constants stay at least $Z_j$.
+\end{proof}
+
+\begin{theorem}[Transfer of a leading constant]\label{thm:transfer}
+Let $f_i(t)>0$ and suppose that, uniformly in $t\ge0$ as
+$i\to\infty$,
+\begin{equation}\label{eq:local}
+       \log f_i(t)=\frac{a(t)}{i}+O\left(\frac{1+t}{i^2}\right),
+       \qquad |a(t)|\le C(1+t).
+\end{equation}
+Suppose also that for every fixed $j$ and some fixed $q>1$ the
+bound in \eqref{eq:dom} is integrable against
+$\prod_{i\le j}(f_i(t_i)^q+f_i(t_i)^{-q})$ under $\Prob$.
+Set $\beta=\E_{\Prob}a(t_1)$. There is a constant $c_f\in(0,\infty)$
+such that
+\[
+   \sum_{t\in\mathcal P_n}\prod_{i=1}^n i^{t_i}f_i(t_i)
+                      \sim c_f\,n^\beta R_{k,n}.
+\]
+\end{theorem}
+
+\begin{proof}
+Center the logarithms by setting $Y_i=\log f_i(t_i)-\beta/i$.
+There are constants $C,\eta>0$ such that for all sufficiently
+large $i$ and $|z|\le\eta i$,
+\begin{equation}\label{eq:mgf}
+          \log \E_{\Prob}e^{zY_i}\le C(|z|+z^2)/i^2 .
+\end{equation}
+Indeed $|\E_{\Prob}Y_i|=O(i^{-2})$ and $|Y_i|\le C'(1+t_i)/i$.
+Use $e^w\le 1+w+w^2e^{|w|}/2$ and choose $\eta$ small enough for
+the second moment with the exponential factor under the geometric
+law.
+
+Consider any block $l\le i\le j$ with $l\le j<2l$ and $j\le n$.
+Put $S=\sum_{i=l}^jY_i$. By \eqref{eq:dom}, on dropping all area
+factors and applying Cauchy--Schwarz,
+\[
+ \E_{\mu_n} e^{zS}
+ \le Z_j^{-1}
+ \left(\E_{\Prob}(1+\textstyle\sum_{i\le j}t_i)^2\right)^{1/2}
+ \left(\E_{\Prob}e^{2zS}\right)^{1/2}.
+\]
+The first square root is $O(j+1)$. Independence and
+\eqref{eq:mgf} bound the logarithm of the second by
+$C(|z|+z^2)/l$ for $2|z|\le\eta l$. Taking $z=\pm l^{2/3}$ gives
+\begin{equation}\label{eq:block}
+                   \|e^{\pm S}\|_{L^{l^{2/3}}(\mu_n)}
+                          \le\exp(C l^{-1/3})
+\end{equation}
+uniformly over all sufficiently large blocks, including a truncated
+last block.
+
+Here are details of the infinite product step. Write
+$X_{a,b}=\exp(\sum_{i=a}^bY_i)$, with empty products equal to one.
+Choose $1<p<q$ and a power of two $L$ so large that
+\[
+      1/q+\sum_{l=L,2L,4L,\ldots}l^{-2/3}\le1/p .
+\]
+By the integrability hypothesis and Lemma~\ref{lem:prefix}, the
+initial product through $L-1$ and its reciprocal have bounded
+$L^q(\mu_n)$ norms for $n\ge L$. Hölder's inequality applied to
+the subsequent dyadic blocks using \eqref{eq:block} gives a uniform
+$L^p(\mu_n)$ bound for both $X_{1,j}$ and its reciprocal for
+$L\le j\le n$.
+
+For a power of two $J\ge L$ and any fixed $r\ge2$, once $J$ is
+large enough the same block argument gives
+\[
+         \|X_{J,n}^{\pm1}\|_{L^r(\mu_n)}\le\exp(C J^{-1/3}).
+\]
+Cauchy--Schwarz gives
+$\E_{\mu_n}X_{J,n}\ge1/\E_{\mu_n}X_{J,n}^{-1}$.
+Using $r=2$ therefore gives $\E_{\mu_n}|X_{J,n}-1|^2\to0$
+uniformly for $n\ge J$. Interpolating with a fixed
+$r>\max(2,p/(p-1))$ yields convergence to one in $L^{p/(p-1)}$.
+Consequently
+\[
+ \sup_{n\ge J}\left|\E_{\mu_n}X_{1,n}-\E_{\mu_n}X_{1,J-1}\right|
+          \longrightarrow0.
+\]
+For fixed $J$ the second expectation has a limit by
+Lemma~\ref{lem:prefix} and the integrability hypothesis. This proves
+convergence of the first. The reciprocal bound makes its limit
+strictly positive. Finally
+$\exp(\sum_{i=1}^n\beta/i)\sim e^{\beta\gamma} n^\beta$ with
+Euler's constant $\gamma$, giving the stated equivalent.
+\end{proof}
+
+\section{Applications of the transfer theorem}\label{sec:applications}
+
+\subsection{Ordered compacted trees}
+
+At completion $i$, if $t_i<k$, at least one child is a newly
+completed vertex. More precisely one of the operands is vertex
+$i-1$, the last completion before the current run of pointers.
+No previous successor list could have contained it. When $t_i\ge k$,
+the last $k$ pointers may form any of $i^k$ lists, except the
+$i-1$ different lists already used. The earlier pointers in the
+block are unrestricted. Thus we should take
+\[
+               f_i(t)=1-\frac{i-1}{i^k}\ind{t\ge k}.
+\]
+These factors are uniformly bounded away from zero. For $k\ge3$
+we have $a(t)=0$ in \eqref{eq:local}. For $k=2$ we have
+$a(t)=-\ind{t\ge2}$, with mean $-1/4$ under the geometric law.
+Theorem~\ref{thm:transfer} proves the compacted estimate.
+
+\subsection{Minimal automata}
+
+The dead state is rejecting and all its transitions point to itself.
+Outside that state a complete minimal automaton for a finite language
+is acyclic. Indeed a reachable cycle with access to acceptance gives
+infinitely many accepted words. All states without such access have
+the empty right language and are identified. Conversely, on such a
+reachable acyclic graph, minimality amounts to distinguishing the
+pairs consisting of the acceptance bit and the ordered transition
+list at every state, including the dead state. Induct on the
+postorder construction. The bit records membership of the empty
+word, and the successor languages record every first-letter
+quotient. Distinct languages among earlier states thus distinguish
+the new state from them whenever these data differ.
+
+Allow two colors at every new vertex. When $t_i\ge k$, precisely
+$i$ of the $2i^k$ choices reproduce an earlier state, including
+the dead state. When $t_i<k$, none can do so. After factoring
+out $2^n$ the local factor is
+\[
+              f_i(t)=1-\frac{1}{2i^{k-1}}\ind{t\ge k}.
+\]
+Now $\beta=-1/8$ when $k=2$ and zero otherwise. This gives the
+third estimate of Theorem~\ref{thm:main}.
+
+\subsection{Unordered binary trees}
+
+A useful change of alphabet eliminates repeated children. Use two
+named inputs $X,Y$ and form unordered pairs of \emph{unequal}
+expressions. A tree leaf gives $Y$. At a node with identical
+children encoded by $d$, use the pair $\{X,d\}$. At any other
+internal node take the pair of its two child codes. The output can
+never be $X$, so the substitution has a unique inverse for every
+expression other than $X$. It preserves the number of distinct
+internal subtrees. In particular every nontrivial expression uses
+both inputs. We shall count these expressions at size $n\ge1$.
+
+After sharing all equal expressions, independently order the two
+children at each of the $n$ internal vertices. This gives exactly
+$2^n$ distinct ordered graphs per expression. Indeed an automorphism
+fixing the two inputs preserves the unordered expression at every
+vertex by induction. Each such expression occurs at only one
+vertex, so there is no nontrivial automorphism. The ordered graphs
+are characterized by having two input symbols, unequal successors
+and no repeated \emph{unordered} successor pair.
+
+Traverse these ordered graphs as before, using the full word with
+its first $U$. There are now $i+1$ targets available for a pointer
+in block $i$. Let $b_i(t)$ count the choices in a block of length
+$t$. If $t=0$ the two stack entries being combined are distinct.
+In fact the top was just created by the preceding $V$ and is absent
+from every earlier entry. If $t=1$, the pointer must avoid that
+newest vertex. In both cases no earlier pair used it. For $t\ge2$
+the last two pointers must be distinct and avoid both orders of
+each of the $i-1$ used pairs. This gives
+\begin{equation}\label{eq:unordered}
+ b_i(t)=
+ \begin{cases}
+       1 & t=0,\\
+       i & t=1,\\
+       (i^2-i+2)(i+1)^{t-2} & t\ge2 .
+ \end{cases}
+ \qquad
+    2^n M_n=\sum_{t\in\mathcal P_n}\prod_{i=1}^n b_i(t_i).
+\end{equation}
+The number of admissible choices depends only on the block and
+its index, even though the forbidden lists themselves depend on
+earlier choices.
+
+For $f_i(t)=b_i(t)/i^t$ we obtain
+\[
+  \log f_i(t)=\frac{(t-3)\ind{t\ge2}}{i}
+                   +O((1+t)/i^2).
+\]
+For the geometric variable of mean one,
+$\E(t\mid t\ge2)=3$, so $\beta=0$. To check integrability, the
+reciprocals are uniformly bounded and
+$f_i(t)\le(1+1/i)^t$. On valid prefixes $H_i\ge t_i-2$.
+For $q=3/2$ the product of the area factor and $f_i(t_i)^q$
+is bounded by $4(\sqrt2)^{t_i}$, integrable even with a polynomial
+factor. The transfer theorem proves the last line of
+Theorem~\ref{thm:main}.
+
+\subsection{Short remainder computations}
+
+In the search problem of \cite{search}, start with two positive
+inputs. Each call computes the remainder of two previously obtained
+values with a positive divisor. Suppose some sequence of at most
+$n$ calls produces their gcd. The optimal deterministic worst-case
+number of queries with free comparisons is
+$W_n=\sum_{j=1}^n M_j$. These are exactly the two-generator terms
+above, sharing equal subexpressions. With zero tests alone, the
+least bound over all total deterministic recursive gcd programs
+is asymptotic to $2W_n$ \cite{search}.
+
+Every expression at size $n$ can be paired with any of its $n+1$
+proper subexpressions to produce a different expression at size
+$n+1$. The larger subexpression recovers the original. Hence
+$M_{n+1}\ge(n+1)M_n$ and $W_n/M_n=1+O(1/n)$. We obtain
+\[
+                  W_n\sim u\,n!\,2^n n\exp(3a_1 n^{1/3}).
+\]
+The search result is parameterized by the length of a shortest
+generation. It makes no comparison between that length and the
+input bit length.
+
+\section{Reproducible checks}\label{sec:checks}
+
+The path formulas give an algorithm using $O(n^2)$ integer
+operations for each fixed arity. For block $i$, keep the array
+of counts by stack length. Multiply its generating polynomial by
+the series for the pointer choices. For relaxed and compacted
+trees and for automata these series are, respectively,
+\[
+      \frac1{1-iz},\qquad
+      \frac{1-(i-1)z^k}{1-iz},\qquad
+      \frac{2-iz^k}{1-iz}.
+\]
+For the ordered versions of the unequal-child expressions the
+series from \eqref{eq:unordered} is
+\[
+                \frac{1-z-2(i-1)z^2}{1-(i+1)z}.
+\]
+Each multiplication uses a linear recurrence on coefficients.
+Shift the stack length down by $m$, discarding nonpositive lengths
+and those above $m(n-i)+1$. Retain the entry at length one.
+The last formula requires division by $2^i$ for the unordered count.
+
+From the project root, the following commands run independent
+finite checks.
+\begin{verbatim}
+python3 scripts/check_search.py
+python3 scripts/check_airy.py
+\end{verbatim}
+The first compares with direct term enumeration through size eight
+and graph enumeration for small arities and sizes. The second uses
+SymPy to expand \eqref{eq:difference} through order four modulo
+the Airy differential equation. The analytic remainder estimates
+and the limiting arguments require the proofs above.
+
+\begin{thebibliography}{9}
+\bibitem{epfw} A. Elvey Price, W. Fang and M. Wallner.
+\href{https://arxiv.org/abs/1908.11181}{Compacted binary trees admit a stretched exponential}.
+\emph{J. Combin. Theory Ser. A} \textbf{177} (2021), 105306.
+\bibitem{dfa} A. Elvey Price, W. Fang and M. Wallner.
+\href{https://doi.org/10.4230/LIPIcs.AofA.2020.11}{Asymptotics of minimal deterministic finite automata recognizing a finite binary language}.
+\emph{AofA 2020}, LIPIcs \textbf{159}, 11:1--11:13.
+\bibitem{gw} M. Ghosh Dastidar and M. Wallner.
+\href{https://doi.org/10.4230/LIPIcs.AofA.2024.15}{Asymptotics of relaxed $k$-ary trees}.
+\emph{AofA 2024}, LIPIcs \textbf{302}, article 15.
+\bibitem{oeis} A. Szymczak.
+\href{https://oeis.org/A255841}{Sequence A255841}.
+The On-Line Encyclopedia of Integer Sequences, 2015.
+\bibitem{dlmf} F. W. J. Olver.
+Airy and related functions. \emph{NIST Digital Library of Mathematical
+Functions}, Chapter 9,
+\href{https://dlmf.nist.gov/9.7}{\S9.7} and
+\href{https://dlmf.nist.gov/9.9}{\S9.9}.
+\bibitem{search} The \texttt{remainder-complexity} project.
+\emph{The cost of finding a short remainder computation}.
+Companion research draft, \texttt{paper/remainder-search.tex}.
+\end{thebibliography}
+\end{document}

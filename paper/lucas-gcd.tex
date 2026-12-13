@@ -1,0 +1,799 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={A deterministic remainder algorithm for Fibonacci and Lucas pairs},
+  pdfsubject={Exact generation costs and a uniform deterministic search}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Remainders on Fibonacci and Lucas pairs}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fr}[1]{\left\{#1\right\}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\bitlen}{\operatorname{bits}}
+\newcommand{\Jump}{\operatorname{jump}}
+\newcommand{\Pass}{\operatorname{pass}}
+\newcommand{\Fold}{\operatorname{fold}}
+\newcommand{\proj}{\operatorname{project}}
+\newcommand{\back}{\operatorname{back}}
+\newcommand{\turn}{\mathcal E}
+\newcommand{\clo}{\mathcal S}
+\newcommand{\unit}{\eta}
+\title{\bfseries A deterministic remainder algorithm\\for Fibonacci and Lucas pairs}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+One fixed deterministic program computes the gcd in $O(\log(N+1))$
+instructions on consecutive terms $gU_N,gU_{N-1}$ of any sequence
+$U_0=0$, $U_1=1$, $U_{i+2}=cU_{i+1}+U_i$, with $c,g$ positive
+integers. Only the two input numbers are supplied. The program
+uses remainders, zero tests and a fixed number of registers.
+It retains a general sublogarithmic bound on all inputs and
+pays only $O(j)$ extra when the pair occurs after $j$ Euclidean
+divisions.
+
+We determine the least positive value obtainable in each parallel
+round up to a sharp index threshold. One serial chain attains the
+minimum. For Fibonacci inputs the gcd is obtainable in $d$
+remainder calls exactly when $N\le \lceil 2^{d+1}/3\rceil+2$.
+Unlimited parallelism gives the same threshold. These results
+and the deterministic program are formalized in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:checks} gives the formal statements and
+the scope of the verification.
+
+\section{Two problems on the same inputs}\label{sec:results}
+
+How quickly can remainders reach the gcd of consecutive Fibonacci
+numbers? In a result of Pratt, a nondeterministic program has
+a successful computation on $F_N,F_{N-1}$ using $O(\log N)$
+remainders \cite[pp.~85--86, 89, 188]{mosch}. The proof uses the
+reflection of Fibonacci indices modulo a Fibonacci number. We use
+the same identity to study two questions. How few calls suffice
+with complete freedom to choose the operands? Can a deterministic
+program discover the operands and verify the answer within the
+same order of time? The second question includes the cost of
+every test and every unsuccessful attempt.
+
+Fix integers $c,g,N\ge1$. We write
+\[
+ U_0=0,\qquad U_1=1,\qquad U_{i+2}=cU_{i+1}+U_i,\qquad
+ P_i=(U_i,U_{i-1})\quad(i\ge1).
+\]
+These Lucas sequences of the first kind include the Fibonacci
+numbers for $c=1$ and the Pell numbers for $c=2$. The gcd of
+$gP_N$ is $g$. All logarithms are binary, and
+$\bitlen(x)=1+\fl{\log x}$ for $x\ge1$, with $\bitlen(0)=1$.
+
+\paragraph{The cost of generating a value.}
+Let $G(a,b)$ be the least number of calls that produce $\gcd(a,b)$,
+starting with $a,b$ and retaining all values. Each call adjoins
+$x\rem y$ for any two available values with $y>0$. To measure
+depth, put $\clo_0=\{a,b\}$ and
+\[
+  \clo_{d+1}=\clo_d\cup\{x\rem y:x,y\in\clo_d,\ y>0\}.
+\]
+Every serial computation of at most $d$ calls stays in $\clo_d$.
+Define
+\[
+  p_d=\cl{2^{d+1}/3}, \qquad
+  \unit_c=\begin{cases}2&c=1,\\1&c>1.\end{cases}
+\]
+Thus $p_d$ begins $1,2,3,6,11,22,43,\dots$, and $\unit_c$ is
+the last index at which $U_i=1$.
+
+\begin{theorem}[Serial and parallel generation]\label{thm:exact}
+On input $(a,b)=gP_N$ the following hold.
+\begin{enumerate}[label=(\roman*)]
+\item If $N>p_d$, the least positive member of $\clo_d$ is
+$gU_{N-p_d}$. It can be obtained with at most $d$ serial calls.
+\item If $g\in\clo_d$, then $N\le p_d+\unit_c$. At
+$N=p_d+\unit_c$ both $G(a,b)$ and the least parallel depth
+are exactly $d$.
+\item If $N\le p_d+\unit_c$, then $G(a,b)\le d+1$.
+For Fibonacci inputs we have the exact equivalences
+\[
+ G(gF_N,gF_{N-1})\le d
+ \quad\Longleftrightarrow\quad g\in\clo_d
+ \quad\Longleftrightarrow\quad N\le p_d+2 .
+\]
+\end{enumerate}
+\end{theorem}
+
+\paragraph{The cost of finding and checking the answer.}
+A program is a fixed finite table. Each instruction either takes a
+remainder and jumps, branches on a zero test, or halts with the
+contents of a register. The first two registers hold the inputs.
+All other registers may start undefined. Reading an undefined
+value or using a zero divisor fails. Every instruction costs one.
+Write $\turn(x,y)=(y,x\rem y)$ for $y>0$ and $\turn(x,0)=(x,0)$.
+
+\begin{theorem}[One deterministic program]\label{thm:upper}
+There is a single such program computing the gcd of all natural
+inputs $a,b$ in either order. Its time is $O(1+\ell)$ where $\ell$
+counts Euclidean divisions on the sorted pair, including the last
+exact one. For positive inputs put
+$L=\bitlen(\min(a,b)/\gcd(a,b))$. Its time is also $O(L/\bitlen(L))$.
+In addition, whenever
+\begin{equation}\label{eq:suffix}
+  \turn^j(\max(a,b),\min(a,b))=gP_N,
+\end{equation}
+its time is $O(j+\bitlen(N))$. All constants are absolute.
+The same estimates hold for the total number of transitions of
+a fixed deterministic tail-recursive program with bounded stacks.
+\end{theorem}
+
+The program receives none of $c,g,N,j$ or the input lengths.
+With $j=0$, Theorem~\ref{thm:exact} gives the matching
+$\Omega(\log N)$ bound even for an individual successful run,
+since the returned value must be generated. The general time
+guarantees use the program of \cite{seeded}. Its large constants
+are unnecessary for the specialized search in Sections~\ref{sec:fold}
+and~\ref{sec:search}. That search can be combined directly with
+ordinary Euclid.
+
+\section{The least positive value in a round}\label{sec:bound}
+
+We may set $g=1$, since scaling both inputs by $g>0$ scales
+every remainder by $g$. Write $A=U_N$ and $B=U_{N-1}$.
+The addition and determinant identities are
+\begin{align}
+ U_{i+m}&=U_{i+1}U_m+U_iU_{m-1} && (m\ge1),\label{eq:add}\\
+ U_iU_{m-1}-U_{i-1}U_m&=(-1)^{i+1}U_{m-i} && (m\ge i\ge1).\label{eq:det}
+\end{align}
+The first follows by induction on $m$. In the second, reducing
+both $i$ and $m$ by one reverses the sign, and $i=1$ is immediate.
+Put $f(i)=2i$ for odd $i$ and $f(i)=2i-1$ for even $i$. Then
+$p_0=1$, $p_{d+1}=f(p_d)$, as one sees by keeping track of
+$3p_d-2^{d+1}$, which is $1$ for odd $p_d$ and $2$ for even $p_d$.
+
+\begin{lemma}[Signed coefficient bound]\label{lem:band}
+Suppose $d\ge1$, $i=p_d$ and $N\ge i+2$. Each $x\in\clo_d$ is at
+most $A$ and admits a representation
+\[
+ x=\alpha A+\beta B,\qquad \alpha,\beta\in\Z,\qquad
+ w_x=(-1)^{i+1}\beta
+\]
+such that
+\begin{equation}\label{eq:band}
+ -U_i\le w_x<U_{i+1},\qquad w_x\le U_i\quad\text{if $i$ is even}.
+\end{equation}
+Every positive such $x$ satisfies $x\ge U_{N-i}$.
+\end{lemma}
+
+\begin{proof}
+Write $m=N-i$ and set
+\[
+   C=U_{i+1},\quad D=U_i,\quad E=U_{i-1},\qquad
+   X=U_m,\quad Y=U_{m-1},\quad Z=U_{m+1}.
+\]
+Here $C=cD+E>D$. By \eqref{eq:add} we have $A=CX+DY$,
+$B=DX+EY$. Writing $h=\alpha C+\beta D$, $k=\alpha D+\beta E$
+and applying \eqref{eq:det} at $m=i+1$ gives
+\[
+     x=hX+kY,\qquad Dh-Ck=w_x.
+\]
+For $x>0$ and $|w_x|<C$, a negative $k$ forces $h>0$ and
+$w_x\ge C$. Likewise $h\le0$ would force $k>0$ and $w_x\le-C$.
+Hence $h\ge1$, $k\ge0$, proving the last assertion.
+
+For $x\ge0$ the two sides of the coefficient bound give
+\begin{align}
+  w_x<C &\quad\Longrightarrow\quad w_x X\le Dx, \label{eq:up}\\
+  w_x\ge-D &\quad\Longrightarrow\quad -w_x Z\le Dx. \label{eq:down}
+\end{align}
+For \eqref{eq:up}, $k<0$ would force $h\ge0$ and $w_x\ge C$.
+Thus $k\ge0$, which suffices. For \eqref{eq:down} we need only
+consider $w_x<0$. Then $k\ge1$, and
+$D(h+1)\ge Ck\ge cD+E>cD$, so $h\ge c$ and $x\ge Z$.
+In the complementary representation of $A-x$ the signed coefficient
+is $-w_x$. Hence \eqref{eq:up} applies to the complement under
+\eqref{eq:band}, and \eqref{eq:down} also applies to it when $i$ is even.
+
+For $d=1$ the only values are $0,A,B,A-cB$. Their signed
+coefficients at $i=2$ are $0,0,-1,c$. For the induction step
+assume $N\ge f(i)+2$, so $m>i$. A value at the next round is
+$z=x-qy$ with $x,y\in\clo_d$, $q\ge0$ an integer, $qy\le x$.
+This includes retention by taking $q=0$. The parity changes, so
+the new signed coefficient is $w'=q w_y-w_x$. By \eqref{eq:up}
+applied to $y$ and $A-x$,
+\begin{equation}\label{eq:prod}
+     w'X\le D(qy+A-x)\le DA.
+\end{equation}
+To round this inequality, use
+\begin{equation}\label{eq:round}
+ DA=U_{2i}X+(-1)^{i+1}D U_{m-i},\qquad 0<D U_{m-i}<X.
+\end{equation}
+Indeed $U_{2i}=D(C+E)$ and $DY-EX=(-1)^{i+1}U_{m-i}$.
+The strict bound follows from $X\ge C U_{m-i}$.
+
+If $i$ is even, \eqref{eq:round} gives $w'<U_{2i}$.
+Applying \eqref{eq:down} to the same two values gives
+$-w'Z\le DA$. By \eqref{eq:det}, $DX-EZ=-U_{m+1-i}<0$, hence
+\[
+    DA=D(DZ+EX)\le(D^2+E^2)Z=U_{2i-1}Z .
+\]
+This is \eqref{eq:band} at $2i-1$.
+
+If $i$ is odd, $i\ge3$. We claim $-w'X\le DA$ as well. First,
+$3(C-1)\le DC$ since $D\ge3$ except for $c=1,i=3$, when
+$(D,C)=(2,3)$. Thus $3w_x X\le DA$. Also $3X\le2Z$, since
+$Z=cX+Y$ and for $c=1$ we have $X\le2Y$. By \eqref{eq:down},
+$-3w_y X\le 2Dy$, including the easy case $w_y\ge0$. Consequently
+\[
+    -3w'X\le DA+2Dqy\le3DA.
+\]
+Together with \eqref{eq:prod} and \eqref{eq:round} this implies
+$|w'|\le U_{2i}$, giving \eqref{eq:band} at $2i$.
+\end{proof}
+
+For $N>p_d$ this proves the lower bound of
+Theorem~\ref{thm:exact}(i). The omitted cases $d=0$ and $N=p_d+1$
+follow from the two inputs and the trivial lower bound $1$,
+respectively. The asymmetry of \eqref{eq:band} matters.
+For even $i$ the small negative correction in \eqref{eq:round}
+is what makes the new shift $2i-1$.
+
+\section{Attaining the bound and filling the gaps}\label{sec:cover}
+
+The reflection and translation rules modulo $U_m$, $m\ge1$, are
+\begin{align}
+ U_{m+k}&\equiv(-1)^{k+1}U_{m-k} && (0\le k\le m),\label{eq:reflect}\\
+ U_{2m+i}&\equiv(-1)^m U_i &&(i\ge0).\label{eq:period}
+\end{align}
+The reflection formula holds at $k=0,1$. For the next step use
+$U_{m-k}=cU_{m-k-1}+U_{m-k-2}$ and the recurrence on the
+left. For the translation, reflection gives $U_{2m}\equiv0$
+and $U_{2m-1}\equiv(-1)^m$. Thus $U_{2m+1}\equiv(-1)^m$
+and the rest follows by recurrence.
+
+Call $i$ the shift of $U_{N-i}$. Given shifts $j<i$ with $i-j$
+odd and $2i-j<N$, use the earlier value as dividend to obtain
+\begin{equation}\label{eq:step}
+  U_{N-j}\rem U_{N-i}=U_{N-(2i-j)} .
+\end{equation}
+If the right side equals the divisor, retain that divisor instead.
+This convention covers the repeated $1$ in the Fibonacci sequence.
+Equation~\eqref{eq:step} follows from \eqref{eq:reflect} with
+$m=N-i$, $k=i-j$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+For (i), start from shift $1$. At shift $i$ take $j=0$ for odd $i$
+and $j=1$ for even $i$. The new shift is $f(i)$. The two original
+dividends therefore alternate, and $d$ calls suffice for $p_d<N$.
+This proves (i) together with Lemma~\ref{lem:band}.
+Part (ii) follows since $U_{N-p_d}>1$ for $N>p_d+\unit_c$
+and $p_d$ increases strictly.
+
+For (iii) we first show that $d$ calls suffice for every target
+\[
+       3\le t\le p_d,\qquad t<N,\qquad t\equiv p_d\pmod2 .
+\]
+In at most two ordinary divisions we have shifts $0,1,2,3$,
+using retention if necessary. This proves the claim at $d=2$.
+For $t\ge4$ choose $i$ from $\cl{t/2},\cl{t/2}+1$ with parity
+opposite to $t$. Then $3\le i<t$ and $i\le p_{d-1}$ because
+$t\le2p_{d-1}$ and $i$ has the parity of $p_{d-1}$.
+Inductively obtain $i$ while retaining the first four values.
+Apply \eqref{eq:step} with $j=2i-t\in\{0,1,2,3\}$ to reach $t$.
+
+If $5\le N\le p_d+2$, one of $N-1,N-2$ has the required parity
+and is at most $p_d$. This gives $1$ or $c$ in at most $d$ calls.
+For $N\le3$ one such value is given, and for $N=4$ the first
+division gives $c$ with $d\ge1$. When $c>1$ an original term of
+odd index has remainder $1$ modulo $c$, so one extra call always
+suffices. When $c=1$ both values are already $1$. Restoring the
+factor $g$ proves (iii).
+\end{proof}
+
+For example, at depth $5$ the sharp Fibonacci index is $24$.
+The shifts $1,2,3,6,11,22$ reach $F_2$. At $N=25$ even the
+complete parallel closure through that depth has minimum positive
+value $F_3=2$. For $c>1$ the extra call in (iii) is sometimes
+necessary. For $c=2$ and $N=6$, the inputs are $70,29$. The
+first two rounds give positive sets $\{70,29,12\}$ and
+$\{70,29,12,10,5\}$. No remainder of the latter values is $1$,
+although $6\le p_3+1$. The next round gives $1$ by
+$5\rem(12\rem 5)$.
+
+\paragraph{Generation and certification.}
+The intrinsic costs in \cite{mosch} count remainder facts in
+generated diagrams. For coprime inputs with an additional test for
+one, generation of $1$ suffices to certify both coprimeness and
+gcd. Every image preserving the facts must send that value to $1$,
+and the gcd of the input images divides it. Conversely a certificate
+of coprimeness must reach $1$, since otherwise doubling the inputs
+and every generated value preserves all facts. A gcd certificate
+must reach its output by definition. The first generation of each
+new positive value costs one fact. Thus for the unscaled Fibonacci
+pair with $N\ge2$ both intrinsic costs with the one-test equal
+the least $d$ such that $N\le p_d+2$.
+
+With zero tests alone there is an exact pointwise answer as well.
+By \cite{cert} the least number of remainder facts on distinct
+positive inputs is $\min(\ell,G+2)$, where $\ell$ counts ordinary
+divisions through the final exact division. Every correct recursive
+program needs at least this many calls on every successful run.
+For each pair a total deterministic program attains equality on that
+pair. The program can depend on the pair.
+
+For $gP_N$ in the Fibonacci case, $N\ge3$, we have $\ell=N-2$.
+Consequently the minimum is at most $d$ precisely when
+\[
+  N\le d+2 \quad\text{or}\quad
+  \bigl(d\ge2\ \text{and}\ N\le p_{d-2}+2\bigr).
+\]
+For $g>1$ this also gives both intrinsic costs with a one-test.
+In general $\ell\ge G+1$, so for all $c$ a correct zero-test
+computation on $gP_N$ with $N\ge3$ in $d$ calls must satisfy
+$N\le\cl{2^d/3}+\unit_c$ by Theorem~\ref{thm:exact}.
+
+\section{A fixed operation that reduces an unknown index}\label{sec:fold}
+
+We turn to Theorem~\ref{thm:upper}. The serial chain above
+chooses its operands using the index. In the deterministic
+search all indices are proof variables. Only the values are stored.
+We first describe how two pairs at known relative positions can
+reduce a third value whose position is unknown.
+
+In formulas for the program let $x\rem0=x$, implemented by testing
+the divisor before a remainder instruction. Two numbers are equal
+exactly when each divides the other, using this convention even at
+zero. To test $x\le y$, accept $x=0$ and otherwise test
+$y\rem x\ne y$. All the formulas use a fixed number of primitive
+instructions, and all commute with multiplication of the data by a
+positive factor. We again take $g=1$ in the proofs.
+
+For $z>0$ define $\back(z,w)$ to be $z\rem w$ if this is positive,
+and $w$ otherwise. For a pair $(a,b)$ set $x=a\rem z$, $y=b\rem z$
+and take
+\[
+ \proj((a,b),z)=
+ \begin{cases}
+ z & x=y=0,\\
+ \back(z,x) & y=0<x,\\
+ y & 0<y<x,\\
+ \back(z,y) & 0<y,\ x\le y.
+ \end{cases}
+\]
+For $m>0$, let $\rho_m(j)$ be the distance from $j$ to the nearest
+multiple of $2m$.
+
+\begin{lemma}[Projection]\label{lem:projection}
+For $m\ge1$ and $j\ge0$, $\proj(P_{j+1},U_m)$ is a term $U_s$
+with $1\le s\le\max(1,\rho_m(j))$.
+\end{lemma}
+
+\begin{proof}
+Set $z=U_m$. If $z=1$ the output is $1$. Suppose $z>1$.
+For $1\le i<m$ we have $0<U_i<z$.
+We use two observations about $\back$.
+\begin{enumerate}[label=(\alph*)]
+\item On $w=U_i$ with $i=1$ or $i=m-1$ the output is a
+positive term of index at most $i$, by ordinary Euclidean division.
+\item On $w=z-U_i$ the same conclusion holds for every $1\le i<m$.
+If $2U_i<z$ then $z\rem w=U_i$, and equality $2U_i=z$ causes
+$\back$ to return $w=U_i$. If $2U_i>z$, necessarily $c=1$ and
+$m=i+1$, with $i\ge2$. Then $w=U_{i-1}$ and
+$z\rem w=U_i\rem U_{i-1}$. Apply (a) to this adjacent pair.
+\end{enumerate}
+
+Put $i=\rho_m(j)$. By \eqref{eq:period} and \eqref{eq:reflect},
+the two residues $(x,y)$, written modulo $z$, have one of the forms
+\[
+   (\sigma U_{i+1},\sigma U_i) \quad(0\le i<m),
+   \qquad (-\sigma U_{i-1},\sigma U_i) \quad(1\le i\le m),
+   \quad \sigma\in\{1,-1\}.
+\]
+The first occurs for $0\le j\bmod 2m<m$ and the second for
+$m\le j\bmod 2m<2m$. At $i=0$ or $m$, $y=0$ and $x$ is the
+residue of $\pm U_1$ or $\pm U_{m-1}$, respectively. Apply
+(a) or (b).
+
+For $0<i<m$ and negative sign, $y=z-U_i$ and $x\le y$ in both
+forms, using $U_{i-1}+U_i\le z$. The rule applies (b).
+For positive sign $y=U_i$. When $2\le i<m-1$ the first form gives
+$x=U_{i+1}>y$, and the second gives $x=z-U_{i-1}>y$.
+In all other cases returning $y$ or applying (a) works.
+\end{proof}
+
+Write $\Fold(A,B,z)=\min(\proj(A,z),\proj(B,z))$.
+We say that $z$ has index at most $s$ if $z=U_m$ for some
+$1\le m\le s$.
+
+\begin{lemma}[One reduction]\label{lem:fold}
+If $z$ has index at most $s$, then
+$\Fold(P_{j+k+1},P_{j+1},z)$ has index at most
+\begin{equation}\label{eq:fold}
+       \max\left(1,\fl{\frac{\max(k,2s-k)}{2}}\right)
+       \qquad (j,k\ge0).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $z=U_m$ we have
+$2\min(\rho_m(j),\rho_m(j+k))\le\max(k,2m-k)$.
+If $k\ge2m$ this follows from $\rho_m\le m$.
+Otherwise the two points on a circle of circumference $2m$
+cut it into arcs of lengths $k$ and $2m-k$. Zero lies on one of
+them and its nearer endpoint is at distance at most half that
+arc's length. Apply Lemma~\ref{lem:projection} to both pairs and
+use monotonicity of the sequence.
+\end{proof}
+
+\section{Finding the pairs and returning without a stack}\label{sec:search}
+
+We build a sequence of increasing gaps and recover the earlier
+ones on the way back. The main difficulty is knowing when it is
+safe to increase a gap. We can test this on the data themselves.
+
+\subsection{A test for a single jump}
+
+For $A=(a,b)$ and $P=(p,q)$ compute
+\[
+ x=a\rem p,\qquad y=b\rem p,\qquad z=p\rem x,\qquad w=y\rem z .
+\]
+Put $\Jump(A,P)=(z,w)$ and let $\Pass(A,P)$ mean that
+$q<x$, $y<q$ and $w>0$.
+
+\begin{lemma}[Boundary test]\label{lem:probe}
+Let $k\ge4$ be even, $2n\ge3k+4$, $A=P_n$ and $P=P_{n-k}$.
+If the test passes, then $n\ge2k+2$ and the jump gives $P_{n-2k}$.
+If it fails, $n\le2k+2$. Whenever $n>2k$ the first component
+of the jump is $U_{n-2k}$, even if the test fails.
+\end{lemma}
+
+\begin{proof}
+Write $m=n-k$, so $p=U_m$ and $q=U_{m-1}$.
+For $m\ge5$ we will use
+\begin{equation}\label{eq:gap}
+    U_i+q<p\quad(0\le i<m-2),
+\end{equation}
+which follows from $U_i<U_{m-2}$ and $c\ge1$.
+
+Suppose $n>2k$ and put $r=m-k\ge1$. Now $m\ge5$ and
+\eqref{eq:reflect} gives $x=p-U_r$, $y=U_{r+1}$.
+By \eqref{eq:gap}, $x>q$, and $y<q$. Also $x>U_r$,
+so $z=U_r$ and $w=U_{r+1}\rem U_r$. For $r\ge3$ this is
+$U_{r-1}>0$. At $r=2$ it is $1\rem c$, so acceptance still
+gives $P_2$. At $r=1$ the last test fails.
+
+At $n=2k$ we have $x=0$. Finally suppose $n<2k$.
+Write $n=2m+r$ with $r>0$. Then $m-r=2n-3k\ge4$,
+so $m\ge5$ and $r+2\le m$.
+By \eqref{eq:period}, if $m$ is even then $x=U_r\le q$.
+If $m$ is odd then either $r=1$ and $y=w=0$, or
+$y=p-U_{r-1}>q$ by \eqref{eq:gap}. The test always fails.
+\end{proof}
+
+\subsection{Four pairs suffice}
+
+Use four pairs $A,B,D,E$ and a scalar $z$. These nine values
+persist between passes. Scratch registers for fixed expressions
+are additional. In the outward direction $z=0$. The invariant is
+\begin{equation}\label{eq:out}
+ (A,B,D,E)=(P_N,P_{N-v},P_{N-u},P_{N-u-v}),\qquad
+ N\ge2u+v+2 .
+\end{equation}
+The gaps start at $(u,v)=(4,2)$ and grow by
+$(u,v)\mapsto(u+v,u)$. Throughout, $u,v$ are even and
+$2\le v<u\le2v$. The program stores neither gap.
+
+First try ten ordinary divisions on a copy of the input, with
+$\turn$ keeping a finished pair fixed. If the second component
+vanishes, return the first. Otherwise $N\ge12$, since $\turn$
+decreases the index by one above index $3$ and from indices
+$3,2,1$ reaches $(1,0)$ in at most $2,1,0$ steps respectively.
+Thus shifts $0,2,4,6$ obtained by ordinary divisions give
+\eqref{eq:out}.
+
+In one outward pass compute $W=\Jump(B,E)$ and require
+\begin{equation}\label{eq:tests}
+   \Pass(B,E),\qquad\Pass(A,E),\qquad
+   \Pass(E,W),\qquad\Pass(D,W).
+\end{equation}
+If all tests pass, replace $(A,B,D,E)$ by $(A,D,E,W)$ and
+repeat. Otherwise leave the pairs in place, set $z=W_1$ and
+begin the return.
+
+\begin{lemma}\label{lem:out}
+A successful pass maintains \eqref{eq:out} for the new gaps.
+A failed pass gives $z=U_{N-2u-v}$ with $2\le N-2u-v\le u+v+2$.
+\end{lemma}
+\begin{proof}
+The successive values of $n,k$ in Lemma~\ref{lem:probe} and the
+corresponding boundary for $N$ are
+\[
+\begin{array}{cccr}
+\toprule
+\text{test} & n & k & \text{boundary}\\
+\midrule
+ (B,E)& N-v &u     &2u+v+2\\
+ (A,E)& N   &u+v   &2u+2v+2\\
+ (E,W)& N-u-v &u   &3u+v+2\\
+ (D,W)& N-u   &u+v &3u+2v+2\\
+\bottomrule
+\end{array}
+\]
+Success gives a lower bound by the displayed number and failure an
+upper bound. The first two tests have $2n\ge3k+4$ by
+\eqref{eq:out} and $u\ge v$. Success in the first gives
+$W=P_{N-2u-v}$, and success in the second supplies
+$2n\ge3k+4$ for the third since $u\le2v$. Success in the third
+supplies it for the fourth since $v\le u$. Thus all four successes
+give exactly the room needed for the new gaps. If a test fails,
+$N\le3u+2v+2$. The first jump always has $n>2k$, which proves
+the assertion about $z$.
+\end{proof}
+
+\subsection{Reconstructing the previous gaps}
+
+On the return, ignore $B$. With an active index $t$, initially
+$N$, the invariant becomes
+\begin{equation}\label{eq:back}
+ (A,D,E)=(P_t,P_{t-u},P_{t-u-v}),\qquad
+ t\ge2u+v+2,\qquad z\ \text{has index at most }u+v+2.
+\end{equation}
+Compute $z'=\Fold(A,E,z)$ once. Using $k=u+v$ in
+\eqref{eq:fold} shows that $z'$ has index at most
+$(u+v+4)/2\le u+2$.
+
+The first component of $\turn^4(A)$ equals that of $D$ exactly at
+the initial gaps $(4,2)$, by strict increase of the terms at
+these indices. If equality holds, the index of $z'$ is at most
+$6$. Return
+\[
+   \Fold\big(A,\turn^3(A),\,\Fold(A,\turn^6(A),z')\big).
+\]
+The gaps $6$ and $3$ in \eqref{eq:fold} give successive index
+bounds $3$ and $1$, so the result is $1$.
+
+Otherwise update simultaneously by
+\[
+     (A,D,E,z)\ \gets\ (D,E,\Jump(A,D),z').
+\]
+The jump gives $P_{t-2u}$ since $t>2u+2$.
+The new active index is $t-u$ and the earlier gaps are
+$(v,u-v)$. Indeed the offsets from $t-u$ are now $0,v,u$.
+We have $t-u\ge u+v+2$ and $v+(u-v)+2=u+2$.
+This recovers \eqref{eq:back} without remembering the outward
+path.
+
+\begin{proposition}\label{prop:passes}
+On every $gP_N$ the search returns $g$ in at most
+$4\bitlen(N)$ passes, excluding initialization and the output
+pass. Every pass has constant cost.
+\end{proposition}
+\begin{proof}
+After $h$ successful outward passes $2^h\le uv$, since the product
+at least doubles. By \eqref{eq:out}, $uv<N^2$. Hence an outward
+pass must eventually fail and $h<2\bitlen(N)$. The single failed
+pass and $h$ return updates give a total of $2h+1$ passes.
+All assignments involve fixed expressions, and multiplication by
+$g$ preserves every test and scales each output.
+\end{proof}
+
+\paragraph{Example.}
+For the Fibonacci pair of index $466$, the last outward gaps
+are $(110,68)$. The failed pass gives $z=F_{178}$. The successive
+return passes, including the output pass, have the following
+indices. None of the numbers in this table is needed as a counter.
+\[
+\begin{array}{lrrrrrrrr}
+\toprule
+ t &466&356&288&246&220&204&194&188\\
+ u &110&68&42&26&16&10&6&4\\
+ v &68&42&26&16&10&6&4&2\\
+ \text{index of }z' &69&31&23&15&9&5&3&1\\
+\bottomrule
+\end{array}
+\]
+
+\section{Restarting on suffixes and checking answers}\label{sec:combine}
+
+The specialized search need not recognize inputs of the form $gP_N$.
+In particular its formal stopping condition is untrusted on other
+inputs. We use its output expression as a candidate at every pass,
+evaluating all remainders with the guard of Section~\ref{sec:fold}.
+The early output on a finished pair takes precedence. Otherwise
+the output expression is the final three reductions of
+Section~\ref{sec:search}, whether or not the initial gaps have
+been recovered.
+
+\paragraph{Checking a candidate.}
+Every expression built from the inputs by remainders and conditional
+selection is divisible by their gcd. Thus a candidate is correct
+exactly when it divides both inputs. This includes zero by the
+guarded convention. Given two searches, each with fixed
+initialization, update and output expressions, test the two
+candidates on each pass. Halt on either success and otherwise
+advance both searches. If one search offers the gcd within $m$
+passes the combined program costs $O(m+1)$ instructions. No
+correctness assumption on the other search is needed. In
+particular an ordinary Euclidean walk gives an all-input fallback.
+
+\paragraph{A clock from Euclidean divisions.}
+Start with the sorted original pair $R=(\max(a,b),\min(a,b))$.
+Keep a walk $X$ which advances from $R$ by $\turn$ on every tick.
+If $X_2=0$, offer $X_1$. Otherwise we want fresh searches on
+$\turn^d(R)$ for $d=0,1,3,7,\ldots$, each with $d+1$ opportunities
+to offer an answer. We can do this without storing $d$.
+
+At the start of a search put $Y=R$, save $b_*=X_2$, and initialize
+the search at $X$. After each offer, advance $X$ by one division.
+If $Y_2=b_*$, start afresh at the new $X$. Otherwise advance
+$Y$ by one division and make one update of the search.
+Whenever $b_*>0$, the second components of the Euclidean walk
+strictly decrease up to $b_*$. Thus a search begun at $d$ has
+opportunities at $d,d+1,\ldots,2d$ and the next begins at $2d+1$,
+unless the walk has already finished.
+
+Under \eqref{eq:suffix}, every position after $j$ is also of
+the form $gP_{N'}$, $1\le N'\le N$. This follows directly from
+the recurrence, including $\turn(P_3)=P_1$ when $c=1$.
+Put $m=j+4\bitlen(N)$ and choose the first scheduled $d\ge m$.
+Then $d\le2m$. If the walk has not finished at $d$,
+Proposition~\ref{prop:passes} supplies the gcd at some tick
+$d+i$ with $i\le m\le d$, unless the walk itself supplies it
+earlier. In either case the gcd appears by tick $3m$.
+
+\begin{proof}[Conclusion of the proof of Theorem~\ref{thm:upper}]
+Combine this restarted search with the general deterministic
+calculation of \cite{seeded}. Both have fixed expressions for
+their initial states, simultaneous updates and outputs. The latter
+calculation offers the gcd within both of its general time bounds.
+The checking argument therefore gives all three estimates at once.
+
+For clarity, implementing a simultaneous update takes a fixed
+amount of scratch space for subexpressions and a second copy of
+the finite tuple. Every intermediate zero divisor is guarded.
+Copies can be removed by encoding in the finite control the
+physical slot for each logical register. Initially the work
+registers can all refer to the first input. A copy just changes
+the map, with an unconditional jump implemented by a branch with
+identical destinations. A new remainder can overwrite a slot
+unused by the other names, after reading both operands. Thus the
+table needs only the three stated instructions.
+
+Alternatively, translate the register program before copy removal
+to one recursive symbol per line, with the tuple of $k$ register
+values as its arguments. Each assignment and branch is a tail
+call and each halt returns an expression. By the transition count
+in \cite{seeded}, both stacks together have length at most
+$2k+4$, and multiplying the register time by $k+7$ bounds all
+machine transitions, including the evaluation of arguments.
+\end{proof}
+
+\section{A bound for arbitrary partial quotients}\label{sec:general}
+
+A related coefficient argument works even when the quotients
+vary. We give the dependence on their maximum explicitly.
+
+\begin{theorem}\label{thm:quotients}
+Suppose $a\ge b>0$ and all ordinary Euclidean quotients, including
+the last, are at most $Q$. For every positive $x\in\clo_d$,
+\[
+                        a\le (Q+3)^{2^d} x .
+\]
+In particular when $a>\gcd(a,b)$, producing the gcd requires at
+least $\log_2\log_{Q+3}(a/\gcd(a,b))$ parallel rounds.
+\end{theorem}
+
+\begin{proof}
+First suppose $x=ha+kb>0$ with $h,k\in\Z$ and $|k|\le H$,
+$H\ge1$. At successive Euclidean pairs $(u,v)$ keep
+\[
+   a=Cu+Bv,\qquad x=h'u+k'v,\qquad |Bh'-Ck'|\le H .
+\]
+Initially $(C,B)=(1,0)$, $(h',k')=(h,k)$.
+While $v>0$ and $C\le H$, advance by one Euclidean division
+of quotient $q$, replacing the coefficient pairs by
+$(qC+B,C)$ and $(qh'+k',h')$. The determinant changes sign.
+We maintain $B\le C$, $C\le(Q+1)H$ and $B\le H$. At $v=0$
+we have $x\ge u$. If $C>H$, positivity forces $h'\ge1$ and
+$k'\ge0$ just as in Lemma~\ref{lem:band}, so again $x\ge u$.
+Thus
+\[
+                       a\le (Q+2)H x.
+\]
+
+Start with $H=1$ bounding the absolute coefficient of $b$.
+In any round where the bound is $H$, all dividends are at most
+$a$ and each positive divisor is at least $a/((Q+2)H)$.
+A new quotient is at most $(Q+2)H$, so the absolute coefficient
+of $b$ in the remainder is at most
+$H+(Q+2)H^2\le(Q+3)H^2$. Hence after $d$ rounds we may take
+$(Q+3)H=(Q+3)^{2^d}$. Applying the preceding inequality proves
+the claim.
+\end{proof}
+
+\section{Scope and verification}\label{sec:checks}
+
+The proofs are in the \texttt{ShortGCD} namespace. Within
+\texttt{ShortGCD/Lucas/} the following files give entry points.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Statement or role\\
+\midrule
+\texttt{Band.lean}, \texttt{Frontier.lean} & Coefficient bound and exact shifts\\
+\texttt{Attainment.lean} & \texttt{frontier}, \texttt{sharp} in Theorem~\ref{thm:exact}\\
+\texttt{Cover.lean} & \texttt{near}, \texttt{fibonacci\_exact}\\
+\texttt{Optimal.lean} & Intrinsic costs and arbitrary recursive evaluations\\
+\texttt{Certificates.lean} & Exact certification on scaled Fibonacci pairs\\
+\texttt{Projection.lean}, \texttt{Fold.lean} & Extraction and reduction of an unknown term\\
+\texttt{Probe.lean}, \texttt{Strides.lean} & Boundary tests and recovery of the previous gaps\\
+\texttt{Search.lean}, \texttt{Circuit.lean} & Data invariants and \texttt{Circuit.returns}\\
+\texttt{Restart.lean}, \texttt{Upper.lean} & Restart schedule and the uniform time bound\\
+\texttt{Main.lean} & \texttt{Lucas.primitive} and \texttt{Lucas.recursive}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Theorem~\ref{thm:quotients} is \texttt{Continuants.parallel\_bound}
+in \texttt{ShortGCD/QuotientDepth.lean}. In the same source tree,
+\texttt{Deterministic/Combine.lean} proves the general result on
+combining searches, and \texttt{Acceleration/Combine.lean} combines
+a search with the uniform algorithm. The standalone register
+semantics are in \texttt{Primitive.lean}.
+
+Run \texttt{./scripts/check.sh lucas-gcd} for the proofs and
+\texttt{./scripts/replay.sh lucas-gcd} to replay selected
+dependency closures. The finite check
+\texttt{python3 scripts/check\_lucas.py} independently generates
+chains and parallel closures. It also records the tests and
+remainders of the specialized search and replays them on rescaled
+inputs. It uses the ordinary walk as a fallback. The proof of
+the full general bound is in Lean.
+
+The deterministic algorithm attains the optimal order of growth on
+Fibonacci pairs. The exact costs in Section~3 allow a different
+choice of calls for each input. For $c>1$ it remains to determine
+the generation cost at every index.
+
+\begin{thebibliography}{9}
+\bibitem{cert} The \texttt{remainder-complexity} project.
+\emph{The exact cost of certifying a greatest common divisor}.
+Companion research draft, \texttt{paper/remainder-certificates.tex}.
+\bibitem{mosch} Y.~N. Moschovakis.
+\emph{Abstract Recursion and Intrinsic Complexity}. Cambridge
+University Press, 2019.
+\href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf}{Author-hosted text}.
+\bibitem{seeded} The \texttt{remainder-complexity} project.
+\emph{Deterministic sublogarithmic gcd by remainders}.
+Companion research draft.
+\texttt{paper/seeded-gcd.tex}.
+\end{thebibliography}
+\end{document}

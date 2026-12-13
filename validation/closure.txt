@@ -1,0 +1,7 @@
+Checked 33153 interval terms and 1466 divisor terms through 256.
+Checked 76 digit terms on three anchors each and 13 reciprocal terms.
+Checked 257 separating tests and one gcd table of arithmetic depth 7 on 324 pairs.
+Pell stage 0 on 9-bit y has 4 values and omits the gcd.
+Pell stage 1 on 24-bit y has 19 values and omits the gcd.
+Pell stage 2 on 65-bit y has 150 values and omits the gcd.
+Pell stage 3 on 192-bit y has 4471 values and omits the gcd.

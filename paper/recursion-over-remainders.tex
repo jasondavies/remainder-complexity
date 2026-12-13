@@ -1,0 +1,656 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Recursion is stronger than iteration over remainders},
+  pdfsubject={The pointed Euclidean structure and exact register space}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Recursion over remainders}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\A}{\mathbf A}
+\newcommand{\n}[2]{\langle #1,#2\rangle}
+\newcommand{\dep}{\operatorname{depth}}
+\newcommand{\bit}{\operatorname{bit}}
+\newcommand{\pair}{\operatorname{pair}}
+\newcommand{\choosein}{\operatorname{pick}}
+\newcommand{\len}{\ell}
+\newcommand{\zero}{\mathrm{eq}_0}
+\newcommand{\one}{\mathrm{eq}_1}
+\newcommand{\card}[1]{\lvert#1\rvert}
+\newcommand{\scope}{\mathcal S}
+\newcommand{\clk}{\operatorname{clock}}
+\title{\bfseries Recursion is stronger than iteration\\over remainders}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A single recursive equation using only remainder and the zero
+test defines a total function of two natural numbers that no
+tail-recursive program computes, even with order and any finite
+set of numerical constants. This answers Problem x2G.6 of
+Moschovakis in the negative. The same separation holds for a
+Boolean test and for a function that always returns one of its
+inputs. Two arguments are necessary in the pointed Euclidean
+structure.
+
+The numerical example has an exact storage cost. On inputs
+requiring $L$ Euclidean divisions, the worst case needs
+$\lfloor L/2\rfloor+1$ simultaneously stored values, even with
+arbitrary choices of instructions, recomputation and input
+reloads. From $L=3$ on, arbitrarily large coprime inputs
+attain the bound. The proofs are formalized in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. See Section~\ref{sec:lean} for the precise formal statements.
+
+\section{The question and the answer}
+
+The pointed Euclidean structure is
+\[
+    \A=(\N,\mathrm{rem},\zero,\one,0,1).
+\]
+Here $x\rem y$ is the least nonnegative remainder for $y>0$,
+undefined at $y=0$. The predicates test equality with $0$ and
+$1$. The natural numbers include zero. Problem x2G.6 of
+Moschovakis \cite[p.~99]{mosch} asks whether every recursive
+function in $\A$ is tail recursive. In this structure the values
+obtainable from two arguments by arbitrary remainders form a
+finite set. The question is whether a fixed finite number of
+them in storage always suffices.
+
+\begin{theorem}[Separation]\label{thm:main}
+In $\A$ there are a total binary numerical function $H$, a total
+binary predicate $P$, and a total binary function $J$ satisfying
+$J(a,b)\in\{a,b\}$ with the following properties.
+\begin{enumerate}
+\item Each is recursive using only remainder and the zero test.
+A single recursive body of arity four suffices for all three.
+\item None is tail recursive, even after adding order and any
+finite set of numerical constants. Each proposed iteration fails
+on arbitrarily large, strictly ordered coprime inputs.
+\item Every unary recursive function in $\A$, including partial
+functions, is already expressible without recursion.
+\end{enumerate}
+\end{theorem}
+
+The distinction between iteration and unrestricted recursive
+calls is central in the examples reviewed in \cite[\S2G]{mosch}.
+For remainders we can force a prescribed finite computation
+graph on actual natural numbers. The key is to make a finite
+table of values closed under \emph{all} future divisions. Merely
+forcing the first million operations would give no obstruction to
+a sufficiently patient iteration.
+
+Here and below an explicit term is built by composition and
+conditional branching without recursive calls. Tail recursion
+has the form \cite[(2B-8)--(2B-9)]{mosch}
+\begin{equation}\label{eq:iteration}
+\begin{aligned}
+  E(a,b)&=p(\operatorname{input}(a,b)),\\
+  p(r)&=\begin{cases}
+    \operatorname{out}(r) & \operatorname{test}(r),\\
+    p(\sigma(r)) & \text{otherwise}.
+  \end{cases}
+\end{aligned}
+\end{equation}
+The register tuple $r$ has fixed finite length. All four maps
+are explicit and can be partial. Only finite computations ending
+in an output give a value. On pointed structures this definition
+also captures ordinary finite register programs
+\cite[Proposition 2F.1]{mosch}. We give the argument directly for
+\eqref{eq:iteration} so that nested terms, simultaneous updates
+and arbitrary explicit initializations are included.
+
+\section{One recursive equation}\label{sec:program}
+
+Write $M(x,y)$ for the guarded remainder, equal to $x$ for
+$y=0$ and $x\rem y$ otherwise. This is an explicit term. Define
+\begin{align}
+ F(x,y,u,v)
+  &=
+  \begin{cases}
+    z & v=0,\\
+    z & r=0,\\
+    M\big(F(x,z,r,s),F(y,z,r,s)\big)& \text{otherwise},
+  \end{cases}\label{eq:F}\\
+ z&=M(x,y),\qquad r=M(u,v),\qquad s=M(v,r).\nonumber
+\end{align}
+The three names on the last line are abbreviations for terms.
+They can be expanded at every occurrence. Now set
+\begin{equation}\label{eq:heads}
+\begin{aligned}
+ H(a,b)&=F(a,b,M(a,b),M(b,M(a,b))),\\
+ P(a,b)&\ \Longleftrightarrow\ M(a,H(a,b))=0,\\
+ J(a,b)&=\begin{cases}a & P(a,b),\\ b & \text{otherwise}.\end{cases}
+\end{aligned}
+\end{equation}
+The body in \eqref{eq:F} does not need a numerical constant.
+Every recursive call has fourth argument $s<r<v$. The decrease
+holds whenever the last arm is taken. This proves totality,
+including on zero inputs.
+
+Let $\len(u,v)$ count Euclidean divisions with $u$ as the first
+dividend, through the exact division. Thus
+\[
+   \len(u,0)=0,\qquad
+   \len(u,v)=1+\len(v,u\rem v)\quad(v>0).
+\]
+Both recursive calls advance the pair $(u,v)$ by two divisions.
+The base cases correspond exactly to lengths zero and one.
+Consequently the height of the recursion in $F$ equals
+$\lfloor\len(u,v)/2\rfloor$. For $L=\len(a,b)\ge2$ the
+initialization of $H$ has already taken two divisions. Its
+height and data calculation are therefore
+\begin{equation}\label{eq:height}
+\begin{aligned}
+ h&=\lfloor L/2\rfloor-1,\qquad H(a,b)=C_h(a,b),\\
+ C_0(x,y)&=M(x,y),\\
+ C_{t+1}(x,y)&=M\big(C_t(x,z),C_t(y,z)\big),\qquad z=M(x,y).
+\end{aligned}
+\end{equation}
+In particular the two inputs supply both the data and the depth
+of the calculation. No length parameter is passed to the program.
+For $L=1$ and $b>0$ we have $H(a,b)=0$.
+
+\section{A precise storage question}\label{sec:capacity}
+
+Fix $B\ge1$. A position is the set of distinct stored numbers,
+initially empty. One move may introduce at most one new value
+and discard arbitrary old values. A new value is either input,
+any integer in $[0,B]$, or $M(x,y)$ for two values present
+before the move. Overwriting a divisor or a dividend is permitted.
+There is no charge for control, and no restriction on how a
+sequence of moves is chosen. In particular the choice can depend
+on complete knowledge of the inputs. The cost of a sequence is
+the maximum size of a position. Let $s_B(a,b)$ be the least
+cost for reaching a position containing $H(a,b)$.
+
+\begin{theorem}[Sharp storage]\label{thm:exact}
+For every $B\ge1$, every lower cutoff $A\ge0$, and every $L\ge1$,
+\[
+  \max_{\substack{a>b>A\\ \len(a,b)=L}}s_B(a,b)
+       =\lfloor L/2\rfloor+1.
+\]
+For $L\ge3$ the maximum is unchanged if both inputs are required
+to be coprime to one another.
+\end{theorem}
+
+\begin{proof}[Proof of sufficiency]
+With two free positions one can reconstruct the data pair of
+any specified recursive call. Reload $a,b$ and retrace the path
+from the root. Each descent replaces just one member of the pair
+by $M(x,y)$, with the order of the two live values recorded in the
+choice of moves.
+
+Induct on the height $t$ of a call. Two free positions suffice at
+a leaf. With $t+2$ free positions, compute the left child, retain
+just its result and use the remaining $t+1$ positions to compute
+the right child. Then combine the results. This argument preserves
+any set of previously saved values, and collisions of numerical
+values can only reduce the space used. Equation~\eqref{eq:height}
+gives the bound. At length one simply load zero.
+\end{proof}
+
+The numerical theorem already implies that $H$ is outside tail
+recursion. Each fixed iteration uses bounded storage. We shall
+justify this point also for the predicates and selectors after
+proving the lower bound.
+
+
+\section{Closed tables of remainders}\label{sec:tables}
+
+Use two input codes $0,1$ and the pairing function
+\begin{equation}\label{eq:pair}
+ \n{i}{j}=2+
+ \begin{cases}
+    j^2+i & i<j,\\
+    i^2+i+j & i\ge j .
+ \end{cases}
+\end{equation}
+For $\max(i,j)=m$, the offsets from $m^2+2$ run once through
+$0,\ldots,2m$. Thus the pairing is injective. It is strictly
+increasing in each variable separately and exceeds both arguments.
+Only pairs with $i<j$ will be used for divisions. The diagonal
+will supply convenient bounds on their codes.
+
+\begin{lemma}[Finite table]\label{lem:crt}
+Given $N,B\ge1$ and a code $d\ge0$, there are pairwise coprime
+positive integers
+\[
+          E_0>E_1>\cdots>E_N>B
+\]
+such that, for $0\le i<j\le N$,
+\begin{equation}\label{eq:table}
+ E_i\rem E_j=
+ \begin{cases}
+    E_{\n{i}{j}} & \n{i}{j}\le N\text{ and }\n{i}{j}\ne d,\\
+    1 & \text{otherwise}.
+ \end{cases}
+\end{equation}
+Also $E_i\equiv1\pmod m$ for all $1\le m\le B$.
+We use $d=0$ for a table without an exception.
+\end{lemma}
+
+\begin{proof}
+Add a final modulus $D=(B+1)!$. Choose the $E_i$ in reverse
+order. When choosing $E_i$, require residue one modulo $D$ and
+prescribe the residues in \eqref{eq:table} modulo all previously
+chosen $E_j$. The desired residue is either one or a previously
+chosen $E_k$ with $k>j$. Thus it is positive, less than $E_j$,
+and relatively prime to $E_j$. By induction all moduli are
+pairwise coprime, so the Chinese remainder theorem supplies an
+arbitrarily large solution. Choose it larger than all the moduli.
+It is coprime to them and satisfies all the required congruences.
+The extra modulus ensures the assertion about small divisors.
+\end{proof}
+
+Start the storage calculation on $(E_0,E_1)$. Induction on moves
+shows that every live value is in $[0,B]$ or is one of the
+$E_i$. For example, a small positive divisor gives a small
+remainder, and a small dividend divided by any $E_j$ is copied.
+On two large values a reversal of the strict order copies the
+dividend, and equal arguments give zero. Therefore a \emph{new}
+large value different from the inputs can only be produced by a
+strict division in \eqref{eq:table}. Overflow of the table gives
+one, a fact which makes this invariant independent of time.
+
+Project each position to the set of indices of its live large
+values. These are the rules of a pebble game. One can discard
+arbitrary pebbles, place at most one new pebble, and place a new
+pebble on a code $c>1$ only in the presence of the two operands
+$i,j$ for which $c=\n{i}{j}$. The inputs can be reloaded. The
+projection cannot increase the size of a position. Uniqueness of
+the two operands follows from injectivity in \eqref{eq:pair}.
+
+\section{The tree of returned values}\label{sec:tree}
+
+Define the code of a data calculation by
+\begin{align}
+ R_0(i,j)&=\n{i}{j},\label{eq:root}\\
+ R_{t+1}(i,j)&=\n{R_t(i,z)}{R_t(j,z)},\qquad z=\n{i}{j}.\nonumber
+\end{align}
+Let $\scope_t(i,j)$ be the set of return codes of all calls in
+this tree, including the root and the leaves. It contains no
+extra entries for constructing arguments. Throughout, $i<j$.
+The two new argument pairs are strictly ordered because
+$z>j$. The two return codes are strictly ordered as well. Indeed
+$R_t$ inherits strict increase in each coordinate by induction
+from \eqref{eq:pair}. In particular
+\[
+       R_t(i,z)<R_t(j,z).
+\]
+This order of codes gives the correct order of numerical
+operands since the $E_i$ decrease.
+
+For a code $c>1$, follow the second coordinate in
+\eqref{eq:pair} repeatedly until reaching $0$ or $1$. Call this
+the right-operand chain, including $c$ itself, and denote the
+number of steps by $\dep(c)$. Thus
+$\dep(\n{i}{j})=\dep(j)+1$ and $\dep(0)=\dep(1)=0$.
+
+\begin{lemma}\label{lem:disjoint}
+The right-operand chain of every member of $\scope_t(i,j)$
+contains $\n{i}{j}$. The two sets
+$\scope_t(i,z)$ and $\scope_t(j,z)$ are disjoint for $i\ne j$.
+Also
+\begin{align}
+  \dep(R_t(i,j))&=\dep(j)+2t+1,\label{eq:depth}\\
+  \dep(c)&\ge \dep(j)+t+1\quad(c\in\scope_t(i,j)).\nonumber
+\end{align}
+\end{lemma}
+
+\begin{proof}
+At height zero the chain assertion is immediate. In either child
+the chain passes through a code whose second operand is $z$.
+For the parent's return, first follow the right child. This proves
+the assertion by induction. A common member of the two child sets
+would have both $\n{i}{z}$ and $\n{j}{z}$ on its chain. They have
+the same depth and are distinct, whereas the depth decreases by
+one at each step. The depth formulas follow directly from
+\eqref{eq:root}, since passing to a child increases the depth of
+the second argument by one and combining the children adds
+another step.
+\end{proof}
+
+For illustration, the two input codes give $z=3$. The return codes
+at height one are $11=\n{0}{3}$ and $12=\n{1}{3}$ at the leaves,
+and $157=\n{11}{12}$ at the root. The two leaves use a common
+argument. Charging arbitrary argument computations as if they
+were disjoint would therefore be unjustified.
+
+\begin{lemma}[The cut before a leaf]\label{lem:peak}
+Suppose $\dep(i)\le\dep(j)$. In any interval of pebble positions
+starting with no member of $\scope_t(i,j)$ and ending with
+$R_t(i,j)$ present, some position before the end contains at least
+$t$ members of $\scope_t(i,j)$ and two distinct further codes of
+depth at most $\dep(j)+t$.
+\end{lemma}
+\begin{proof}
+At height zero, immediately before the first placement of
+$\n{i}{j}$ both $i$ and $j$ are present. For the induction step
+write $t=s+1$ and let
+\[
+          U=\scope_s(i,z),\qquad V=\scope_s(j,z).
+\]
+Before the first placement of the root the two child roots
+are simultaneously present. Consider the interval from the
+original start through that position. Take the last position
+empty of $U$ and the last position empty of $V$. Both exist.
+They are distinct. Otherwise the very next move would introduce
+a new member of each disjoint set, contrary to the one-placement
+rule.
+
+Start at the later of the two empty positions. From there to the
+simultaneous presence of the child roots the other set remains
+represented, \emph{including at this new start}. Apply the
+induction hypothesis to the child whose set was empty there.
+At its witnessing position we have $s$ of its return codes, at
+least one return code of the other child, and two distinct
+operands of depth at most
+$\dep(z)+s=\dep(j)+t$. Neither operand can be any return code
+of the whole tree, by Lemma~\ref{lem:disjoint}. This yields the
+claim even when the witnessing position is the new start.
+\end{proof}
+
+It follows that reaching $R_h(0,1)$ from the inputs requires
+$h+2$ simultaneous pebbles. The argument allows all possible
+recomputations. The last-empty-position argument is related to
+the standard black pebbling bound on binary trees with sliding,
+as reviewed in \cite[Proposition 2.5 and Theorem 4.1]{nord}.
+Here the extra charge comes from the operands just before a
+leaf is created.
+
+
+\section{Synchronizing the two calculations}\label{sec:clock}
+
+We must ensure that the clock pair in \eqref{eq:F} sets the
+desired height and that all data divisions are realized. Put
+\[
+ q_0=0,\quad q_1=1,\quad q_{s+2}=\n{q_s}{q_{s+1}},
+ \qquad K_0=1,\quad K_{s+1}=\n{K_s}{K_s}.
+\]
+The $q_s$ increase strictly and
+\begin{equation}\label{eq:sandwich}
+       q_{s+1}\le K_s<q_{s+2}.
+\end{equation}
+The first inequality follows from monotonicity. For the second,
+$K_0=1<3=q_2$. If $K_s<q_{s+2}$, then
+\[
+  K_{s+1}=(K_s+1)^2+1
+     <q_{s+2}^2+q_{s+1}+2=q_{s+3}.
+\]
+Also $R_h(0,1)\le K_{2h+1}$. In fact, if both arguments have
+codes at most $K_t$, forming their pair gives at most $K_{t+1}$.
+One application at each descent, one at the leaf and one at each
+return give the stated bound.
+
+\begin{lemma}\label{lem:off}
+For $h\ge1$ no $q_s$ is $R_h(0,1)$.
+\end{lemma}
+\begin{proof}
+Let $z=\n{0}{1}$ and let $u=R_{h-1}(0,z)$ and
+$v=R_{h-1}(1,z)$. If $\n{u}{v}=q_s$, then $u,v$ are successive
+$q$'s. Since $u>1$, the right-operand chain of $v$ must contain
+$u$. By Lemma~\ref{lem:disjoint} it would then contain both
+$\n{0}{z}$ and $\n{1}{z}$, which have the same depth.
+\end{proof}
+
+Fix $h\ge0$, take $T=2h+1$ and set $N=K_T$. Apply
+Lemma~\ref{lem:crt} with a bound at least $\max(A,B,1)$.
+The inputs are $a=E_0$ and $b=E_1$. We use two choices of the
+exception.
+
+\paragraph{Odd length.}
+With $d=0$, Euclid successively generates the labels with
+indices $q_2,\ldots,q_{T+1}$. The next remainder is one by
+\eqref{eq:sandwich}. The following division is exact. Hence
+$\len(a,b)=T+2=2h+3$. Every data operation in \eqref{eq:height}
+has its code at most $N$, so induction in \eqref{eq:root} gives
+\begin{equation}\label{eq:ordinary}
+             H(a,b)=E_{R_h(0,1)}.
+\end{equation}
+Here it is essential that each pair of codes used for a division
+is strictly increasing, as checked in Section~\ref{sec:tree}.
+
+\paragraph{Even length.}
+For $h\ge1$, take $d=q_{2h+2}$. This forces one instead of the
+last label of the preceding computation. The earlier $q_s$
+are distinct from $d$. Thus $\len(a,b)=2h+2$, and
+\eqref{eq:height} still uses height $h$.
+
+Now $\dep(q_{s+1})=s$, so the exceptional code has depth $2h+1$.
+The root has the same depth, but differs from $d$ by
+Lemma~\ref{lem:off}. All proper data operations have smaller
+depth. To see this, a call at level $j$ below the root has second
+argument of depth $j$, hence return depth
+$j+2(h-j)+1$. Its argument-forming operation has depth $j+1$.
+For $h\ge1$ only the top return reaches $2h+1$.
+Consequently \eqref{eq:ordinary} holds here too.
+
+\begin{proof}[Completion of Theorem~\ref{thm:exact}]
+For each $L\ge3$ one of these two choices applies. Projection
+to the pebble game and Lemma~\ref{lem:peak} give the lower
+bound $h+2=\lfloor L/2\rfloor+1$. The inputs are coprime and
+can be made arbitrarily large.
+
+For $L=2$ use $(3g,2g)$ with $g>\max(A,B)$. The result is $g$.
+With one live value every possible remainder uses the same
+number twice, so only an input or a small value is available.
+For $L=1$ at least one slot is necessary to hold the answer
+and $(2g,g)$ has this length. The restriction $L\ge3$ for the
+coprime version is sharp, since at length two on coprime
+inputs $H=1$.
+\end{proof}
+
+
+\section{A Boolean test and a selector}\label{sec:twins}
+
+The numerical separation might suggest that the problem with
+iteration is solely the size of the computation needed to produce
+one special number. To see the obstruction to making a decision,
+we vary just one entry of the abstract table.
+
+Fix $k\ge1$, a bound $B$ on the constants and a cutoff $A$.
+Take the odd-length construction with $h=k$. Put $d=R_h(0,1)$.
+Use one ordinary table $E$ and one table $E'$ with exception $d$,
+both with labels above $\max(A,B,1)$. These are separate applications
+of Lemma~\ref{lem:crt}. The actual integers may all change.
+The index tables agree except at the one operand pair coding $d$.
+By Lemma~\ref{lem:off} the clock is unaffected. Every proper
+operand code below $d$ is smaller than $d$, so the data calculation
+on the second table agrees by index up to the last combination.
+We obtain
+\[
+\begin{array}{c|ccc}
+ (a,b) & H(a,b) & P(a,b) & J(a,b)\\
+ \midrule
+ (E_0,E_1)&E_d&\mathrm{false}& E_1\\
+ (E'_0,E'_1)&1&\mathrm{true}& E'_0 .
+\end{array}
+\]
+In the first row $E_d>1$ is coprime to $E_0$. In the second row
+division by one gives zero.
+
+\begin{lemma}[Agreement]\label{lem:agree}
+Match each small number to itself, and $E_i$ to $E'_i$.
+The correspondence preserves order, equality and all available
+constant tests. It also preserves the result of any remainder
+whose operands are simultaneously attainable with $k$ slots in
+the first table.
+\end{lemma}
+\begin{proof}
+Both sequences are strictly decreasing and lie above the small
+numbers. A small dividend divided by a large value is unchanged.
+For a large dividend and a small positive divisor $m$ the answer
+is $1\rem m$ in both tables. Two large arguments with equal or
+reversed indices give a zero or a copy. A zero divisor is
+recognized on both sides.
+
+Only the exceptional pair remains. If both its operands were
+simultaneously available one could make the division, discarding
+everything else, and store $E_d$ within $k$ slots. This contradicts
+Lemma~\ref{lem:peak}, which requires $h+2$.
+\end{proof}
+
+\begin{proof}[Completion of the separation]
+Consider any iteration \eqref{eq:iteration} with parameters in
+$[0,B]$. Represent Boolean values by zero and one. A test for
+order followed by two arms suffices for all our tests, including
+nested Boolean conditionals. Numerical terms are built from
+variables, literals, partial remainder and these branches.
+Use $m$ for the arity of $p$ and $S$ for the greatest number of
+nodes in any one constituent term of the four explicit maps.
+A bound on the number of live values during an iteration is
+\begin{equation}\label{eq:width}
+                    k=2+2m+S .
+\end{equation}
+Indeed a term $e$ can be evaluated keeping its initial data and
+using at most its number of nodes as extra slots. At a remainder,
+preserve the first result while evaluating the second. At a
+branch, discard the temporary test values before computing the
+chosen arm. The old arguments remain live while all $m$ new
+arguments are formed. Afterwards one can discard the old arguments.
+The two original inputs suffice at initialization. No storage
+from earlier rounds is needed.
+
+Theorem~\ref{thm:exact} now excludes $H$ by taking an input
+requiring more than $k$ live values. For the other two functions,
+use Lemma~\ref{lem:agree} with this $k$. By induction on explicit
+terms each successful term evaluation in the first computation
+can be reproduced with matching data in the second. The storage
+bound applies to all intermediates, including test operands. By
+induction on the number of rounds, a successful computation on
+the first pair therefore has a successful matching computation on
+the second. The two required Boolean values differ. The two
+required selector values also fail to match because the first has
+index one and the second has index zero. Since $A$ was arbitrary,
+the failure occurs on arbitrarily large inputs.
+
+This proof uses successful runs in one direction only. For the
+numerical function even a nondeterministic choice of instructions
+cannot help in bounded space. For the other two functions, the
+same agreement argument applies to finite register programs with
+nondeterministic choice if every successful run must be correct.
+It suffices to replay the choices of a successful run on the
+first input.
+\end{proof}
+
+\section{Why two arguments are necessary}\label{sec:unary}
+
+On a single input $x$ in the stated pointed structure $\A$, the
+only available values are $0,1,x$. For any $x,y>1$ the map
+$0\mapsto0$, $1\mapsto1$, $x\mapsto y$ preserves this entire
+partial structure. Consequently every successful recursive
+computation on $x$ transports to one on $y$, with the same
+choices of branches and corresponding values. Formally one
+inducts on the finite evaluation derivation. At an internal call,
+first transport the evaluations of the arguments, then transport
+the chosen body in the resulting environments.
+
+For numerical output, use $0,1,2$ as representatives of the
+three input classes. At each representative where there is a
+successful run, select the constant or input variable giving
+the answer. Where there is no successful run, select
+$0\rem 0$, an undefined term. The transport in both directions
+and single-valuedness prove that this selection works throughout
+the corresponding class. A conditional with the tests $\zero$
+and $\one$ assembles the three pieces. Boolean outputs can be
+treated by the same argument or by their numerical encoding.
+This proves the unary assertion of Theorem~\ref{thm:main},
+even allowing programs with many possible runs and a single-valued
+graph. Nullary functions need only the two constants or an
+undefined term. The arity threshold here is for $\A$ with its
+two specified constants.
+
+\section{Formal verification and scope}\label{sec:lean}
+
+The namespace is \texttt{ShortGCD.Space}. All files in the table
+are under \texttt{ShortGCD/Space/}. The entry points depend on
+the common recursive syntax and on the Chinese remainder theorem
+construction in \texttt{ShortGCD/Search/Diagram.lean}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Files & Main statements or definitions\\
+\midrule
+\texttt{Function.lean}, \texttt{Clock.lean} &
+ \texttt{Program.total}, \texttt{off\_chain}, \texttt{Table.ordinary}\\
+\texttt{Table.lean}, \texttt{Live.lean} &
+ \texttt{table}, \texttt{Table.walk}, \texttt{inaccessible}\\
+\texttt{Pebbles.lean}, \texttt{Tree.lean} &
+ \texttt{Needs.join}, \texttt{tree\_disjoint}, \texttt{binary}\\
+\texttt{Depth.lean}, \texttt{Peak.lean} &
+ \texttt{depth\_root}, \texttt{before}, \texttt{peak}\\
+\texttt{Upper.lean}, \texttt{Levels.lean} &
+ \texttt{sufficient}, \texttt{extremal}\\
+\texttt{Exact.lean} & \texttt{exact}, \texttt{coprime\_exact}\\
+\texttt{Agreement.lean} & \texttt{Agreement}, \texttt{twins}\\
+\texttt{Explicit.lean}, \texttt{Iteration.lean} &
+ \texttt{Agreement.tuple}, \texttt{Iteration.Returns.transport}\\
+\texttt{Separation.lean} & \texttt{separation}, \texttt{selection}, \texttt{boolean}\\
+\texttt{Unary.lean} & \texttt{Unary.explicit}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The statements in \texttt{Separation.lean} use a single-body
+recursive program with two input variables, and explicit terms
+with partial remainder for the iteration. A predicate is represented
+on the recursive side by a final zero test and on the iterative side
+by its characteristic function. Lean's width bound uses a sum of
+term-size bounds in place of the common maximum in
+\eqref{eq:width}. The parameter for small numbers in \texttt{Live}
+is $B-1$, so the available numbers are exactly $0,\dots,B$.
+The numerical lower bound permits arbitrary choices of moves.
+The formal Boolean and selector lower bounds use deterministic
+iteration. The remark on replaying nondeterministic choices
+is an additional consequence in the register formulation.
+
+For the unary theorem the formal environment is $(x,0,1)$.
+Constants in a recursive body may be passed through as extra
+arguments. A test for one first excludes zero, then tests whether
+$1\rem x$ is zero. Thus both named tests and both constants
+are available in the common recursive syntax. The claim about
+all unary programs uses these encodings of the pointed vocabulary.
+
+The proofs can be built with \texttt{./scripts/check.sh recursion-over-remainders}.
+For independent replays of the principal statements run
+\texttt{./scripts/replay.sh recursion-over-remainders}.
+
+\begin{thebibliography}{9}
+\bibitem{mosch} Y.~N. Moschovakis.
+\emph{Abstract Recursion and Intrinsic Complexity}.
+Cambridge University Press, 2019.
+\href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf}{Author-hosted text}.
+See pp.~60--61, 90--91 and 99.
+\bibitem{nord} J.~Nordstr\"om.
+\href{https://jakobnordstrom.se/docs/publications/PebblingSurveyTMP.pdf}{\emph{New
+Wine into Old Wineskins: A Survey of Some Pebbling Classics
+with Supplemental Results}}. Draft of 25 March 2015.
+\end{thebibliography}
+\end{document}

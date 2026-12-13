@@ -1,0 +1,17 @@
+For each budget, the counts give gcd hits / grid points in J.
+k=1  words of cost k=2  97 0/23  120 3/30  503 0/123  840 4/206  1009 0/246
+k=2  words of cost k=6  97 2/23  120 8/30  503 0/123  840 16/206  1009 1/246
+k=3  words of cost k=18  97 7/23  120 17/30  503 10/123  840 54/206  1009 17/246
+k=4  words of cost k=52  97 19/23  120 28/30  503 41/123  840 136/206  1009 100/246
+k=5  words of cost k=152  97 23/23  120 30/30  503 100/123  840 190/206  1009 214/246
+k=6  words of cost k=444  97 23/23  120 30/30  503 123/123  840 205/206  1009 246/246
+crossing cells = 4128
+expanded word runs = 423272
+gcd hits lost by final-only tests = 44740
+graph and input pairs = 79680
+hits before undefined calls = 1805
+large product hits = 5987
+singleton cells = 4
+small product hits = 7888
+transfer bounds = 4845
+unrestricted graphs = 576

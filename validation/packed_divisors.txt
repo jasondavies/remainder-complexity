@@ -1,0 +1,9 @@
+Replayed 12446 remainders from clock and data entries. Dividend choices 234 and 9, 20 stored reads at 4 clock indices.
+Packed polynomial extraction checked 36 inputs, including zero and every divisor of 6.
+Covered all 2248 reduced grids for T=6, L=128 with 5 multipliers.
+Checked 1381 small-denominator and 189 multiplier contractions, 250 uses of the second input and 33 nonzero companion indices in 1000 cleanups.
+Opposite dominance gave 62 nonzero determinant multiples.
+4 bits: exact BFS on 18 ordered coprime pairs. A 1-call graph is optimal on 7.
+5 bits: exact BFS on 82 ordered coprime pairs. A 3-call graph is optimal on 26.
+6 bits: exact BFS on 306 ordered coprime pairs. A 3-call graph is optimal on 94.
+7 bits: exact BFS on 1251 ordered coprime pairs. A 3-call graph is optimal on 323.

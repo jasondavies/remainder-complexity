@@ -1,0 +1,606 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={A square-root logarithmic lower bound for six remainder moves},
+  pdfsubject={From real quotient histories to integer grids with composite denominators}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Six remainder moves}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\capc}{\operatorname{cap}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\HH}{\mathcal H}
+\emergencystretch=2em
+\title{\bfseries A square-root logarithmic lower bound\\for six remainder moves}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+Consider a computation with two fixed positive inputs and one
+changing modulus. In each move it may reduce either input modulo
+the current modulus, then use the residue to reduce the modulus or
+the other residue. We count primitive remainders and allow the word
+of moves to depend arbitrarily on the input. On two explicit
+intervals, almost all numerators on every large denominator $a$
+require more than $c\sqrt{\log a}$ calls to obtain the gcd, for
+every $0<c<1/\sqrt{2\log 35}$. This holds even among coprime
+numerators. We bound hits on any set of prescribed targets by
+combining a real-variable estimate with a count of the first
+crossings of a quotient product. The full grid bound and its
+asymptotic consequences are formalized in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+
+\section{The model and the bound}
+
+How few remainders suffice to obtain a gcd if the entire
+computation may be chosen with knowledge of the inputs?
+The unrestricted question allows both arguments of each call to be
+arbitrary earlier values~\cite{davies,packed}. Here we study a
+restriction that still allows both inputs to be reused at every step.
+The restriction differs from a bound on the number of registers.
+Only certain updates of the stored values are allowed.
+
+Fix integers $a>b>1$ and write $x\rem y=x-\fl{x/y}y$ for $x\ge0$
+and $y>0$. The originals $a,b$ stay available. Start at $h=b$.
+Given the current $h$, abbreviate $U=a\rem h$ and $V=b\rem h$.
+A move evaluates just the calls listed below, in order. It replaces
+$h$ by the last output and forgets the temporary results.
+\begin{center}
+\begin{tabular}{cllc}
+\toprule
+Move & First calls & Last call & Cost\\
+\midrule
+$A$ & & $U$ & 1\\
+$B$ & & $V$ & 1\\
+$C$ & $U$ & $h\rem U$ & 2\\
+$D$ & $V$ & $h\rem V$ & 2\\
+$E$ & $U,V$ & $V\rem U$ & 3\\
+$F$ & $V,U$ & $U\rem V$ & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+A zero divisor ends the execution. A word hits a target set $T$
+if any defined call, including an intermediate call, returns an
+element of $T$. The rest of the word may fail. We charge the
+sum of the costs of the letters in the chosen word. Allowing a stop
+immediately at a hit gives the same minimum over words. Indeed, a hit
+during the first one or two calls of a longer move can be obtained by
+replacing that move with $A$ or $B$.
+
+Let $\log$ denote the natural logarithm. Set
+\[
+ J=[4/11,3/7]\cup[4/7,3/4],\qquad
+ P_a=\{b:1<b<a,\ b/a\in J\},\qquad
+ P_a^*=\{b\in P_a:\gcd(a,b)=1\}.
+\]
+Write $\HH(a,k,T)$ for the set of $b\in P_a$ on which some word of
+cost between $1$ and $k$ hits $T$. Let $D_a$ be the set of positive
+proper divisors of $a$. Since $J$ contains no reciprocal of an integer,
+neither input is the gcd on $P_a$, and every successful computation
+hits $D_a$.
+
+\begin{theorem}\label{thm:main}
+Suppose $c,d>0$, $\theta\ge0$ and
+\begin{equation}\label{eq:slack}
+                 2c(c\log 35+d)+\theta<1 .
+\end{equation}
+Fix $C\ge1$. For every sufficiently large integer $a$, simultaneously
+for all $T\subseteq\{1,\ldots,a-1\}$ with $2+|T|\le C a^\theta$,
+\begin{equation}\label{eq:decay}
+  |\HH(a,\fl{c\sqrt{\log a}},T)|
+                  \le 2a\exp(-d\sqrt{\log a}).
+\end{equation}
+For $T=D_a$ the same conclusion holds whenever
+$2c(c\log 35+d)<1$.
+\end{theorem}
+
+\begin{corollary}\label{cor:main}
+For every $0<c<1/\sqrt{2\log 35}$ and $k=\fl{c\sqrt{\log a}}$,
+\[
+ |\HH(a,k,D_a)|=o(|P_a^*|),\qquad |P_a|\ge a/5\quad(a\ge100).
+\]
+In particular, for every sufficiently large $a$ there are coprime
+pairs on this grid that defeat all words in the budget.
+\end{corollary}
+
+The theorem bounds a union over words. Thus the method of choosing the
+word is immaterial. A computation that saves an old modulus for later
+use, or combines results of independent computations, can leave this
+language. Neither the theorem nor the argument below gives this rate for
+unrestricted derivations.
+
+\section{From real histories to integer targets}\label{sec:grid}
+
+The first step applies to an arbitrary fixed sequence $S$ of $j$
+remainder calls, each using any two earlier entries. We index the two
+inputs before the calls. On real inputs $(1,t)$ with $0<t<1$, a
+defined prefix with quotients $q_1,\ldots,q_i$ has weight
+$M_i=\prod_{\ell\le i}(1+q_\ell)$, with $M_0=1$.
+Let $R(S,X)$ be the set of $t$ at which some defined prefix has
+weight greater than $X$. For positive integers $X$ put
+\[
+ B_j(X)=\#\{(q_1,\ldots,q_j)\in\N^j:M_j\le X\},
+ \qquad \N=\{0,1,\ldots\}.
+\]
+Zero padding shows $B_i(X)\le B_j(X)$ for $i\le j$.
+Volume denotes Lebesgue measure.
+
+\begin{lemma}[Grid transfer]\label{lem:transfer}
+Let $I\subseteq(0,1)$ be a union of $m$ pairwise disjoint intervals
+with arbitrary endpoint conventions. For $a>0$ and
+$T\subseteq\{1,\ldots,a-1\}$, the number of $1<b<a$ with $b/a\in I$
+on which $S$ hits $T$ is at most
+\begin{equation}\label{eq:transfer}
+  a\vol(I\cap R(S,X))+(m+|T|)j B_j(X).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+At $t=b/a$ the real values are exactly the integer values divided by
+$a$, including zeros, up to the end of the defined execution.
+With the quotient history fixed, every entry is an integer-affine
+function $u+vt$. On the integer grid the corresponding entry is
+$ua+vb$. If this equals $z$ with $0<z<a$, then $v\ne0$ since
+$a\nmid z$. A hitting prefix of weight at most $X$ thus determines
+$b$ once we specify its length, its quotients and $z$. These hits
+account for at most $|T|j B_j(X)$ points.
+
+For the remaining hits, record the first crossing of $X$. Fix the
+$i<j$ preceding quotients, with $M_i\le X$. For each earlier call
+with dividend $x$, divisor $y$ and quotient $q$ the constraints are
+\[
+             y>0,\qquad qy\le x <(q+1)y .
+\]
+For the next call the crossing constraints are simply
+\[
+             y>0,\qquad \fl{X/M_i}y\le x .
+\]
+They are affine inequalities in $t$, so their intersection with $(0,1)$
+is an interval, possibly empty or a singleton. The crossing intervals
+are disjoint because execution, including the first crossing, is unique.
+There are at most $jB_j(X)$ of them. Intersecting with $I$ gives at most
+$mjB_j(X)$ intervals in total. An interval of length $\ell$ contains
+at most $a\ell+1$ points of the grid. Summing proves~\eqref{eq:transfer}.
+\end{proof}
+
+For $X\ge2$ and $j\ge1$ we will use
+\begin{equation}\label{eq:rankin}
+                B_j(X)\le X\big[e(1+\log X/j)\big]^j .
+\end{equation}
+Indeed, take $s=1+j/\log X$ and majorize the indicator of $M_j\le X$
+by $(X/M_j)^s$. The sum of $n^{-s}$ over $n\ge1$ is at most
+$1+1/(s-1)$ by integration. This proves~\eqref{eq:rankin}.
+The transfer lemma leaves a real-variable problem. We now solve that
+problem for the six moves.
+
+\section{A cover of the positive moduli}\label{sec:cover}
+
+Scale the originals to $(1,t)$ and start at $h=t$. For this part
+only, keep words whose moves all have positive final outputs. For
+$w$ of cost $j$ let $S_w(\delta)$ consist of the $t\in J$ where
+this positive execution ends with $h<\delta$. For the empty word
+the output is $t$. Denote the set of words of cost $j$ by $\W_j$.
+Our goal is the bound
+\begin{equation}\label{eq:small}
+   F_j(\delta):=\sum_{w\in\W_j}\vol S_w(\delta)
+                         \le 35^j\sqrt{\delta}\qquad(\delta>0).
+\end{equation}
+
+A positive first move must be $A$ or $C$. Each subsequent positive
+output is strictly smaller than the current modulus. With
+$f(t)=1\rem t$, after the first move all actual positive moduli satisfy
+\begin{equation}\label{eq:safe}
+             t\in J,\qquad 0<h<t,\qquad h\le f(t).
+\end{equation}
+We call such points admissible. The restriction to $J$ is used
+in controlling the two cross-residue moves $E,F$.
+
+\subsection{Inverse cells}
+
+A cell consists of
+\[
+ t=\alpha+\beta h,\quad 0<h\le L,\qquad
+ \alpha=P/Q,\quad \beta=\epsilon/Q,\quad
+ P\in\mathbb Z,\quad Q\in\mathbb Z_{\ge1},\quad\epsilon=\pm1 .
+\]
+It is proper if $L>0$ and $h<\alpha+\beta h<1$ on $0<h<L$.
+The upper endpoint is included for covering, even when the strict
+inequalities hold only in the interior. Its capacity is
+$\capc=|\beta|\sqrt L$. Its part with $h<\delta$ projects to a
+set of length at most $|\beta|\min(L,\delta)\le\capc\sqrt\delta$.
+
+\begin{lemma}\label{lem:enlarge}
+Suppose a nonempty set of outputs satisfies $z=u+vt$ with $u,v$
+fixed integers and $0<z<t<1$. It lies in a proper inverse cell
+with $L'=\sup z$ and inverse slope $1/v$.
+\end{lemma}
+
+\begin{proof}
+A constant integer output is impossible. Solve for
+$t=\alpha'+\beta' z$ with $Q'=|v|$. For $\beta'>0$,
+$\beta'\le1$ and $z<t$ force $\alpha'>0$. Then $\alpha'<1$ and
+integrality imply $\alpha'\le1-\beta'$, excluding $\beta'=1$.
+For $\beta'<0$, $\alpha'>t>0$ and $\alpha'>1$ would force
+$t\ge 1+(1-z)/Q'>1$. Thus $\alpha'\le1$. In both cases
+$L'\le1$ and $L'\le\alpha'/(1-\beta')$. These inequalities give
+$z<t<1$ throughout $0<z<L'$.
+\end{proof}
+
+Each proper cell itself has $0<\alpha\le1$,
+$-1\le\beta\le1/2$ and $L\le1$, by the same reasoning.
+When forming children, restrict the parent to~\eqref{eq:safe}.
+On any fixed branch of the quotients the new value $z$ is
+integer-affine in $t$, since $h=\epsilon(Qt-P)$ is. Write it also
+as $e+sh$. Its new inverse slope is $\beta/s$. If the positive
+outputs on that branch have upper bound $B$, Lemma~\ref{lem:enlarge}
+gives a child of capacity at most
+\begin{equation}\label{eq:child}
+                         \frac{|\beta|}{|s|}\sqrt B.
+\end{equation}
+One cell suffices for the whole branch even if the actual parameter
+set is disconnected. The enlargement may introduce points that do
+not follow the recorded history. At the next step we again impose
+\eqref{eq:safe}, which retains every actual positive execution.
+
+\subsection{Moves using one residue}
+
+For a move using the original $1$ put $\gamma=1,\eta=0$.
+For the original $t$ put $\gamma=\alpha,\eta=\beta$.
+Let $q\ge1$ be the first quotient, $D=q-\eta$, and
+$R=\gamma-Dh$ the residue. In particular $D\ge q/2$.
+For $A,B$, the new value $z=R$ satisfies
+$0<z<h$, so
+\[
+     z<\frac{\gamma}{D+1}<h\le L,\qquad |s|=D .
+\]
+For $C,D$ (the latter letter denotes the move), let $p\ge1$
+be the quotient of $h$ by $R$. Since $z=h-pR$ and $0<z<R$,
+\[
+    h=\frac{p\gamma+z}{1+pD},\qquad
+    \frac{p\gamma}{1+pD}<L,\qquad
+    z<\frac{\gamma}{1+(p+1)D},\qquad |s|=1+pD .
+\]
+
+\begin{lemma}\label{lem:single}
+The child capacities sum to at most $12\capc$ for each of $A,B$
+and $48\capc$ for each of $C,D$.
+\end{lemma}
+
+\begin{proof}
+Write $\lambda=\gamma/L$. We use the decreasing-function bound
+\[
+ \sum_{j\ge0}(r+j)^{-3/2}\le r^{-3/2}+2r^{-1/2},\qquad r>0 .
+\]
+For $A,B$, after removing $|\beta|$, the cost from~\eqref{eq:child}
+is bounded by the sum of $D^{-1}\sqrt{\gamma/(D+1)}$ over allowed
+$q$. When $\lambda\le3$, use $D+1\ge q$ and
+$\sum_{q\ge1}q^{-3/2}\le3$ to get $6\sqrt{3L}<12\sqrt L$.
+When $\lambda>3$, we have $D>\lambda-1$. The tail bound with
+$r=\lambda-1$ gives at most
+$\sqrt\gamma\,r^{-1/2}(2+1/r)<4\sqrt L$.
+
+For $C,D$, each summand after removing $|\beta|$ is at most
+$\sqrt\gamma\,p^{-3/2}D^{-3/2}$. When $\lambda\le3$, the sum is
+at most $9\cdot 2^{3/2}\sqrt{3L}<48\sqrt L$.
+Otherwise $D>\lambda-1/p\ge\lambda-1$, and the same tail bound
+followed by summation over $p$ gives less than $12\sqrt L$.
+\end{proof}
+
+The initial state $h=t$ requires separate treatment. After $A$,
+with quotient $q\ge1$, the inverse is $t=(1-z)/q$ and
+$z<1/(q+1)$. After $C$, with second quotient $p\ge1$, it is
+$t=(p+z)/(pq+1)$ with $z<1/[q(p+1)+1]$. Applying
+Lemma~\ref{lem:enlarge} and the same convergent sums gives total
+initial capacities at most $3$ and $9$ respectively.
+
+\section{The two cross-residue moves}\label{sec:cross}
+
+The possible cancellation of slopes in a cross-residue move is the main
+obstruction to reusing Lemma~\ref{lem:single}. We first localize the
+intercept of a proper cell using the points that actually matter.
+
+\begin{lemma}\label{lem:gap}
+Suppose a proper cell contains an admissible point. Then
+$\alpha\ge1/3$ and either $\alpha\le7/8$ or $h=1-t$ identically.
+For each integer $p\ge1$,
+\[
+               1-p\alpha\ne0\quad\Longrightarrow\quad
+               |1-p\alpha|\ge p/84 .
+\]
+\end{lemma}
+
+\begin{proof}
+Put $d=\fl{1/t}\in\{1,2\}$. On $J$ one has
+$1/(d+1)<t<1/d$, $h\le1-dt\le3/7$, and
+$|t-1/p|\ge1/33$ for every integer $p\ge1$. The latter bound
+follows by checking $1,1/2,1/3$ and using $1/p\le1/4$ otherwise.
+
+If $\beta>0$, then $h=Qt-P$ and $(Q+d)t\le P+1$.
+Hence $Q+d<(P+1)(d+1)$, so integrality gives $Q\le(d+1)P$.
+Also $\alpha<t\le3/4$. If $\beta<0$, then $\alpha=t+h/Q>1/3$.
+For $Q\ge2$ this is at most $t+(1-t)/2\le7/8$. For $Q=1$,
+$0<\alpha\le1$ forces $P=1$, giving $h=1-t$.
+
+For $Q\ge29$, $|t-\alpha|\le3/(7Q)\le1/66$,
+so $|\alpha-1/p|\ge1/66$. For $Q\le28$ and $p\le3$, a nonzero
+$|1-p\alpha|$ is at least $1/Q\ge p/84$. For $p\ge4$, use
+$p\alpha-1\ge p/3-1\ge p/12$.
+\end{proof}
+
+In the exceptional case $h=1-t$, the two residues agree and neither
+cross can produce a positive output. In all remaining branches let
+\[
+ q=\fl{1/h},\qquad r=\fl{t/h},\qquad U=1-qh,\qquad V=t-rh.
+\]
+When the outer quotient $p$ is zero the answer is $V$ for $E$ and
+$U$ for $F$. We use the entire $B$ or $A$ cover once for these
+branches, with no subdivision by the unused quotient.
+
+\begin{lemma}\label{lem:cross}
+For $p\ge1$ and a positive cross output $z=e+sh$,
+\begin{align*}
+ E:\quad z&=\alpha-p+(\beta-r+pq)h, & |s|&\ge pq/8,\\
+ F:\quad z&=1-p\alpha+(pr-q-p\beta)h, & |s|&\ge pq/336 .
+\end{align*}
+Both satisfy $z<1/[q(p+1)]$.
+\end{lemma}
+
+\begin{proof}
+Both residues are positive and smaller than $h$. The larger is $p$
+times the smaller plus $z$, so $(p+1)z<h\le1/q$. For $E$,
+$sh=z+p-\alpha>p/8$ by Lemma~\ref{lem:gap}.
+
+For $F$, put $N=pr-q$, $s=N-p\beta$ and $e=1-p\alpha$.
+The slope cannot vanish by Lemma~\ref{lem:enlarge}.
+If $N=0$ then $0<z=1-pt$ implies $p\le\fl{1/t}$, so
+$z\ge f(t)\ge h$, a contradiction.
+
+We exclude $e=0$. In this case $Q=pP$ and
+$z=(N-\epsilon/P)h$. For $P=1$ the multiplier is an integer,
+impossible in $(0,1)$. If $P\ge2$ and $\epsilon=1$, it must be
+$1-1/P\ge1/2$, contrary to $(p+1)z<h$. For $\epsilon=-1$
+and $P\ge2$, one has $h=P(1-pt)$. The inequalities $0<h<t$
+give $1/(p+1)<P/(pP+1)<t<1/p$, so $f(t)=1-pt=h/P<h$,
+again impossible.
+
+If $e<0$, then $sh=z+|e|>p/84$. Otherwise
+\[
+       |s|\ge e/h-z/h>pq/84-1/(p+1).
+\]
+For $pq(p+1)\ge168$ this gives $|s|>pq/168$.
+In the remaining case $p\le2$ because $e>0$ and $\alpha\ge1/3$.
+If $Q\ge2p$, the nonzero integer $N$ gives $|s|\ge1/2$.
+If $Q<2p$, the nonzero integer $QN-p\epsilon$ gives
+$|s|\ge1/Q>1/(2p)\ge1/4$. Since $pq<84$, these bounds
+give the claim.
+\end{proof}
+
+\begin{proposition}\label{prop:capacity}
+The capacity multipliers for $E,F$ are at most $228,9084$
+respectively. Consequently~\eqref{eq:small} holds.
+\end{proposition}
+
+\begin{proof}
+For fixed $q$ there are at most two possible $r$ since
+$t/h=\alpha/h+\beta$ with $q\le1/h<q+1$ and $\alpha\le1$.
+By~\eqref{eq:child} and Lemma~\ref{lem:cross}, each positive branch
+with $p\ge1$ contributes at most
+\[
+            \frac{K|\beta|}{p\sqrt{p+1}\,q^{3/2}},
+   \qquad K=8\ \text{or}\ 336 .
+\]
+As $h\le L\le1$, $q\ge\fl{1/L}\ge1/(2L)$.
+The sum over $p$ of $1/(p\sqrt{p+1})$ is at most $3$, and
+the $q^{-3/2}$ tail is at most $3\sqrt{2L}$. Including the two
+possible $r$ and using $\sqrt2\le3/2$ costs at most $27K\capc$.
+The $p=0$ projections cost at most $12\capc$ each.
+
+Sum capacities over all covers at cost $j$ and call the total $H_j$.
+The initial bounds give $H_1\le3$, $H_2\le9+24H_1$.
+For $j\ge3$, grouping by last letter gives
+\[
+          H_j\le24H_{j-1}+96H_{j-2}+9312H_{j-3},
+          \qquad H_0:=1 .
+\]
+For $j=3$ there are no positive initial $E,F$ moves, so the last
+term is harmless. The inequality
+$24\cdot35^2+96\cdot35+9312=42072<35^3$
+gives $H_j\le35^j$ by induction. The cell projection estimate now
+proves~\eqref{eq:small} for $j\ge1$. At $j=0$ use
+$\vol S_{\varnothing}(\delta)\le\min(1,\delta)$.
+\end{proof}
+
+\section{Crossings and small positive divisors}
+
+For a word $w$, expand its letters into calls in the order of the table.
+Write $R(w,X)$ for the resulting event $R(S,X)$. To count possible
+divisors in these calls, associate to $w$ a list of words. Start with
+the empty list. Upon appending a letter to a prefix $v$, add the word
+$v$ to the list. If the letter is $C$ or $E$, add $vA$ as well.
+If the letter is $D$ or $F$, add $vB$ as well.
+
+The empty word in the list represents $t$. Every positive divisor used
+at a defined call is the positive output of one of these words. Indeed,
+all previous completed moves must have positive outputs for the next
+letter to start. Within a cross move the first two calls both divide
+by the current modulus, so a single copy of $v$ covers both. For the
+last call the divisor is the first residue. This reasoning allows the
+call itself to return zero and places no condition on later calls.
+
+Let $L_j(\delta)$ sum $\vol S_u(\delta)$ over the listed words $u$,
+with list multiplicity, for all $w\in\W_j$.
+Suppressing $\delta$ and taking negative indices to give zero, we have
+$L_0=0$ and, for $j\ge1$,
+\begin{align*}
+ L_j &\le 2L_{j-1}+2L_{j-2}+2L_{j-3}
+            +4F_{j-1}+4F_{j-2}+2F_{j-3}.
+\end{align*}
+For example, the two letters of cost two contribute two copies of
+$L_{j-2}+F_{j-2}$ and at most two copies of $F_{j-1}$, since appending
+$A$ or $B$ to the prefix increases its cost by one. The other terms
+follow in the same way. Substituting~\eqref{eq:small} and using
+$6/35+6/35^2+4/35^3<1$ proves $L_j\le35^j\sqrt\delta$ by induction.
+
+On a crossing, some quotient in the defined prefix satisfies
+$1+q>X^{1/j}$. Its divisor $y$ satisfies $1+q\le2/y$ because
+$0<y\le1$ and the dividend is at most one. Thus
+$y<2X^{-1/j}$. Taking $\delta=2X^{-1/j}$ gives
+\begin{equation}\label{eq:crossings}
+  \sum_{w\in\W_j}\vol(J\cap R(w,X))
+                     \le\sqrt2\,35^j X^{-1/(2j)} .
+\end{equation}
+This is the point at which a positive-output cover controls hits at
+arbitrary defined calls.
+
+\begin{theorem}[Finite bound]\label{thm:finite}
+Let $a\ge1$, $k\ge1$ and $X\ge2$ be integers and let
+$T\subseteq\{1,\ldots,a-1\}$. Then
+\begin{align}
+ |\HH(a,k,T)|\le{}& a k\sqrt2\,35^k X^{-1/(2k)}
+ \notag\\
+ &+(2+|T|)k^2 3^k X\big[e(1+\log X/k)\big]^k .
+ \label{eq:finite}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+The number of words of cost $j$ is at most $3^j$ by induction on
+the last letter since $2/3+2/9+2/27<1$. Apply
+Lemma~\ref{lem:transfer} to each word of cost $j$ and sum using
+\eqref{eq:crossings}. The result is at most
+\[
+       a\sqrt2\,35^j X^{-1/(2j)}+(2+|T|)j3^jB_j(X).
+\]
+For $1\le j\le k$, each factor is bounded by its value at $k$.
+Summing and using~\eqref{eq:rankin} gives~\eqref{eq:finite}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Choose $r$ with $2c(c\log35+d)<r<1-\theta$.
+Take $u=\sqrt{\log a}$, $k=\fl{cu}$ and $X=\lceil a^r\rceil$.
+For large $a$, $k\ge1$ and $2\le X\le a$. Dividing the first
+term of~\eqref{eq:finite} by $a$ gives at most
+\[
+        c u\sqrt2\,\exp\big((c\log35-r/(2c))u\big)
+          \le \exp(-du)
+\]
+eventually. For the second term, use $X\le2a^r$ and $\log X\le u^2$.
+After division by $a$ its logarithm is bounded above by
+\[
+             (r+\theta-1)u^2+O_{c,C}(u\log u)\le -du
+\]
+for all sufficiently large $a$. This proves~\eqref{eq:decay}.
+
+For the divisor target choose any sufficiently small $\theta>0$
+satisfying~\eqref{eq:slack}. The number $\tau(a)$ of positive
+divisors satisfies $\tau(a)=O_\theta(a^\theta)$. Indeed,
+$e+1\le 2^e\le q^{\theta e}$ for primes $q\ge2^{1/\theta}$ and
+integers $e\ge0$. For each of the finitely many smaller primes,
+$\sup_{e\ge0}(e+1)q^{-\theta e}$ is finite. Multiply over the
+prime powers in $a$.
+\end{proof}
+
+The choice of cut-off matters. Using just $X\simeq\sqrt a$ on a
+prime grid would allow $c<1/\sqrt{4\log35}$. Taking $r$ as close
+to $1$ as needed improves this coefficient by a factor of $\sqrt2$
+and still accommodates all the proper divisors.
+
+\section{Conditioning on coprimality}
+
+\begin{proof}[Proof of Corollary~\ref{cor:main}]
+The length of $J$ is $75/308$. Counting integers in its two
+components gives $|P_a|\ge75a/308-2\ge a/5$ for $a\ge100$.
+Write $q_1<\cdots<q_s$ for the distinct prime factors of $a$.
+For $0\le x\le y$ the number of $b\in(x,y]$ coprime to $a$ differs
+from
+\[
+              (y-x)\prod_{i=1}^s(1-1/q_i)
+\]
+by at most $2^s$. This follows by inclusion-exclusion, since the
+count of multiples of each squarefree divisor $m$ differs from
+$(y-x)/m$ by at most one. As $q_i\ge i+1$, the product is at least
+$1/(s+1)$, and $s\le\log a/\log2$. Also $2^s\le\tau(a)$.
+The subinterval $(3/5,7/10]$ of $J$ therefore gives
+\[
+              |P_a^*|\ge\frac{a/10}{1+\log a/\log2}-\tau(a)
+                  \qquad (a\ge10).
+\]
+Using $\tau(a)=O(\sqrt a)$, the right side is eventually at least
+$a\exp(-d\sqrt{\log a}/2)$ for every fixed $d>0$. The hypothesis on
+$c$ allows some $d>0$ with $2c(c\log35+d)<1$.
+Apply Theorem~\ref{thm:main} to $D_a$ and divide by this lower bound.
+\end{proof}
+
+\section{Verification}
+
+The modules in \texttt{ShortGCD/Modulus/} use $p$ for a grid
+denominator, whether prime or composite. The main declarations are
+listed below.
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+Lemma~\ref{lem:transfer} & \texttt{Transfer.quotient\_transfer}\\
+Inequality~\eqref{eq:rankin} & \texttt{Transfer.card\_smallTuples\_rankin}\\
+Lemma~\ref{lem:enlarge} & \texttt{Capacity.enlarge}\\
+Lemma~\ref{lem:cross} & \texttt{Capacity.cross\_E}, \texttt{Capacity.cross\_F}\\
+Inequality~\eqref{eq:small} & \texttt{Capacity.sixMove\_measure\_bound}\\
+Compiler and divisors & \texttt{Grid.schemeOfWord}, \texttt{Grid.divisorWords}\\
+Theorem~\ref{thm:finite} & \texttt{Grid.sixMove\_finite\_bound}\\
+Theorem~\ref{thm:main} & \texttt{target\_bound}, \texttt{divisor\_bound}, \texttt{gcd\_bound}\\
+Corollary~\ref{cor:main} & \texttt{almost\_all}, \texttt{relative\_to\_units}, \texttt{hard\_coprime}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The formal definition of a hit allows every
+defined call within a word whose total cost is within budget. The
+equivalence with immediate stopping is the direct observation following
+the move table.
+
+The independent exact checks cover all $576$ ordered three-call
+schemes, a six-call example with a singleton crossing interval,
+and every word of cost at most six on five finite grids.
+Of $423\,272$ word and input combinations, $44\,740$ produce
+the gcd during execution but do not have it as the last defined output.
+These checks illustrate the conventions and play no part in the proof.
+From the repository root run
+\begin{verbatim}
+./scripts/check.sh six-moves
+./scripts/replay.sh six-moves
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{davies}
+J.~Davies.
+\emph{The Euclidean algorithm is not optimal among uniform processes}.
+Preprint, October 2026.
+\href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
+\bibitem{packed}
+The \texttt{remainder-complexity} project.
+\emph{Shorter remainder derivations by extracting small prime factors}.
+Companion research draft, \texttt{paper/packed-divisors.tex}.
+\end{thebibliography}
+\end{document}

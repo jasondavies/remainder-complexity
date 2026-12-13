@@ -1,0 +1,1359 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Sublogarithmic gcd with a fixed number of registers},
+  pdfsubject={A counterexample under minimum convergent remainder cost}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Fixed-register gcd}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\fr}[1]{\left\{#1\right\}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\size}{\operatorname{size}}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\ph}{\varphi}
+\newcommand{\eqz}{\mathrm{eq}_0}
+\title{\bfseries Sublogarithmic gcd with a fixed number of registers\\[2pt]
+\large A nondeterministic construction using remainder and the zero test}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We give a counterexample to Moschovakis's Main Conjecture for algorithms
+under the minimum convergent cost convention for nondeterminism.
+One finite register program, with no stack, has a correct convergent run
+on every input and returns the gcd on every convergent run. We prove
+that its minimum number of remainder calls is $o(\log a)$, uniformly for
+$1\le b\le a$. More precisely, for each $\eps>0$ the cost on positive
+inputs is at most $\eps\log_2(\min(a,b)/\gcd(a,b))+O_\eps(1)$.
+The program guesses register operations and checks its answer.
+A variant achieves the same asymptotic bound with every branch
+terminating correctly.
+The proof constructs fast runs by representing integers as small differences
+of positive quantities. Two nearby divisors turn a quotient into an exact
+multiplication of a difference. This allows a finite collection of registers
+to perform a calculation on successively larger words as a parameter varies.
+An initialization argument and a compactness argument remove all extra
+inputs and parameters. The cost bound says nothing about the time needed
+to find a good run deterministically.
+\end{abstract}
+
+\noindent\textbf{Status.} This AI-assisted research draft accompanies
+a Lean 4 proof, including the program and its cost on a formalization
+of the recursive machine. The interpretation of the model and the
+exposition warrant independent review. No claim of peer review is made.
+
+\tableofcontents
+
+\section{Statement and program}\label{sec:program}
+Use $\N=\{0,1,\ldots\}$, and write
+$x\rem y=x-\fl{x/y}y$ for $y>0$.
+All logarithms are to base two. The program computes remainders and
+tests for zero. There are
+no numerical literals. We use the nondeterministic convention of
+Moschovakis \cite[Introduction, pp.~2 and 4, and \S\S2E--2F]{mosch},
+in particular (2E-2) and (2E-5). There must be a convergent run and all
+convergent runs must give the correct value. The cost is the least number
+of calls to the specified operation on a convergent run.
+
+\begin{theorem}\label{thm:main}
+There is one finite nondeterministic register program $P$ computing
+$\gcd$ from $\rem,\eqz$ with at most $2^{454}$ registers, including the
+inputs. Write $c(a,b)=\cost_{\rem}(P,a,b)$. For every integer $p>0$
+there is a constant $C_p$ such that on all positive inputs
+\begin{equation}\label{eq:reduced}
+        2^{p\max(0,c(a,b)-C_p)}\le \frac{\min(a,b)}{\gcd(a,b)}.
+\end{equation}
+Consequently
+\[
+ \lim_{a\to\infty}\ \max_{1\le b\le a}
+       \frac{c(a,b)}{\log a}=0 .
+\]
+\end{theorem}
+
+The same conclusion holds with the additional requirement that all
+choices lead to a correct answer within a fixed multiple of the number
+of ordinary Euclidean divisions, plus a constant. We give this variant
+in Corollary~\ref{cor:total}.
+
+The question goes back to van den Dries and Moschovakis \cite{vddm}.
+The assertion in the Introduction of \cite{mosch} asks for a positive
+constant, allowed to depend on the algorithm, and infinitely many inputs
+on which the cost exceeds that constant times $\log a$. The theorem
+refutes this assertion in the class that includes nondeterministic
+algorithms. In fact for each $r>0$ the set of pairs $a>b\ge1$ with
+$c(a,b)\ge r\log a$ is finite. The qualification on nondeterminism
+matters. Moschovakis discusses it on p.~4 of \cite{mosch}.
+Footnote~18 on p.~82 uses determinism by default for an unqualified
+iterator or program. The alternative for deterministic programs is
+explicitly raised again on p.~188.
+
+The companion draft \cite{deterministic} proves a stronger result
+for one deterministic finite register program. With $L$ the bit
+length of $\min(a,b)/\gcd(a,b)$ for positive inputs, it takes
+$O(L/\log L)$ instructions in the worst case. This counts
+\emph{all} instructions including the search for an initialization.
+See \texttt{ShortGCD/Acceleration/Main.lean} for the formal statement
+and proof. The explicit register bound above applies to the
+nondeterministic construction.
+
+\paragraph{Relation to the earlier result.}
+The shorter derivations in \cite{earlier} use a stored list of Euclidean
+remainders whose length grows with the input. Its Section~7 also gives
+a family of register programs. For each $\eps>0$, the family contains
+a program with cost at most $\eps\log a+O_\eps(1)$, with the number of
+registers depending on $\eps$. Here we reverse these quantifiers.
+The program has the same simple form as in that section. The proof
+constructs a different set of successful computations.
+
+\paragraph{The program.}
+Store the two inputs and initialize the $W$ work registers to
+$(a,b,a,a,\ldots,a)$. If $b=0$, return $a$. Otherwise repeatedly choose
+one of the following actions.
+\begin{enumerate}
+\item Write the remainder of any ordered pair of work registers into any
+work register, possibly an operand. A zero divisor blocks that run.
+\item Choose a work register holding a candidate $m$. Reject if it is
+zero. Replace the first input by $a\rem m$ and reject if the result is
+nonzero. Replace the second by $b\rem m$ and reject if that result is
+nonzero. Return $m$.
+\end{enumerate}
+Rejection goes to a divergent loop. Each choice is among finitely many
+commands, since $W$ is fixed. Euclidean choices give
+convergence. Every value ever written is a multiple of the input gcd, so
+the last two divisibility checks prove correctness. They cost two calls.
+
+The content of the theorem is that a constant number of registers suffices
+for the fast guesses. A \emph{path} below records successive finite sets
+of live values. It may forget values and insert a remainder of two live
+operands, saving the result in an available slot. Live values need only
+one register each, even if read several times. Register names are chosen
+along the path. The cost counts all remainder assignments, even when
+their quotients vanish. All decisions about paths, including all
+arithmetic used to choose them, are made in the existence proof.
+A path has to get its operands from registers by the indicated assignments.
+In particular a proof-side choice of an integer never places that integer
+in a register.
+
+\paragraph{Plan of the proof.}
+We first reduce the task to very fast paths on every irrational real
+input. On such an input we can afford arbitrarily expensive finite
+initialization if it supports arbitrarily many repetitions of a fast block.
+Section~\ref{sec:init} supplies the initial values. Sections~\ref{sec:carrier}
+and \ref{sec:word} show how remainders can operate on words encoded
+in differences of nearby quantities. Section~\ref{sec:approx} uses these
+words to carry out a sequence of short integer combinations and
+divisions. Sections~\ref{sec:refresh} and \ref{sec:assembly} turn it into
+a block that supplies \emph{all} the
+inputs for the following block. This last requirement includes the
+representation of large constants and an independent second variable.
+The number of bits gained per call can be made arbitrarily large.
+
+\section{Why it suffices to work on irrationals}\label{sec:transfer}
+Real paths use the same assignments with the real remainder and the same
+positivity requirement on divisors. Scaling both inputs by a positive
+factor scales every register by that factor.
+
+\begin{lemma}\label{lem:transfer}
+Suppose there is a fixed width $W$ such that for every irrational $t$
+in $(0,1)$,
+\begin{equation}\label{eq:eff}
+ \sup\left\{\frac{\log(1/w)}{k+1}:
+  \text{a width-$W$ path on $(1,t)$ produces $w>0$ in $k$ calls}\right\}
+       =\infty .
+\end{equation}
+Then the program of Section~\ref{sec:program} satisfies
+\eqref{eq:reduced} and the limit in Theorem~\ref{thm:main}
+with at most $W+7$ registers in all.
+\end{lemma}
+
+\begin{proof}
+Fix an integer $p>0$. Call $t$ good if some path, allowing also enough
+slots for ordinary Euclid, gives $0<w<2^{-p(k+1)}$. Every irrational
+is interior to the good set. Indeed, along any one finite path at an
+irrational input the register values are integral affine forms in the
+second input locally. In the induction step, if a ratio is an integer
+at that input, the corresponding integral affine difference vanishes
+identically. Otherwise the quotient is locally constant by strict
+inequalities. All positive divisors stay positive in a neighborhood.
+
+Every rational point of $[0,1]$ has a punctured relative neighborhood
+of good points. At an interior rational use Euclid up to the last
+division. The previous positive remainders and quotients persist locally.
+The last pair consists of two independent integral forms $X,Y$ with
+$X=hY$ at the point, $h\ge1$. On one side $X\rem Y$ is small and
+positive. On the other side it is just below $Y$ and
+$Y\rem(X\rem Y)$ is small and positive. The costs are bounded as one
+approaches the point. At zero use $t$ itself and at one use $1\rem t$.
+Thus no point of the compact interval can be an accumulation point of
+bad points. Only finitely many points are bad.
+
+Consequently there is an integer $R\ge2$ such that if $x>y>0$ are
+integers and $x/\gcd(x,y)\ge R$, some width-$W$ path, after a fixed
+enlargement if necessary, gives
+\begin{equation}\label{eq:serial}
+                  0<w<x\,2^{-p(k+1)}
+\end{equation}
+in $k$ calls. Take $R$ above the reduced denominators of all bad points
+and use homogeneity.
+
+On the original inputs put $g=\gcd(a,b)$ and start at $m=\min(a,b)$.
+Keep $a,b$ available in the work space. The current $m$ stays a
+positive multiple of $g$. While
+$m>R^2g$, choose $X$ from $a,b$ with $\gcd(X,m)\le\sqrt{gm}$.
+This is possible because the two gcds with $m$ have gcd $g$ and lcm
+dividing $m$. Thus $X\rem m$ is positive. Spend one call forming it and
+apply \eqref{eq:serial} to $(m,X\rem m)$. Use the resulting $w$ as the
+new $m$. Strict decrease gives termination and the charges telescope to
+at most $\log(\min(a,b)/g)/p$. Now compute $\gcd(b,\gcd(a,m))=g$ by Euclid,
+starting each descent with the relevant original input as dividend.
+The positive divisors are multiples of $g$, starting at most $R^2g$,
+so $2R^2$ more calls suffice. This proves \eqref{eq:reduced} with
+$C_p=2R^2+2$, including both verification calls. The parameters
+$p,R$ select paths of the same program. Taking $p$ arbitrarily large
+proves the limit. For the numerical register bound we use the width
+computed in Section~\ref{sec:assembly}.
+\end{proof}
+
+\section{Preparing finitely many prescribed forms}\label{sec:init}
+We will need a fixed number of initial values depending on a size
+parameter. Their integer coefficients may be very large. The following
+lemma is a way to obtain them without any numerical constants.
+
+\begin{lemma}[Initialization]\label{lem:init}
+Fix $t$ irrational in $(0,1)$. Either paths of width 22 on $(1,t)$
+already satisfy \eqref{eq:eff}, or the following holds for every $m,H\ge1$.
+For some $x>y>0$ with $y/x$ irrational we can prepare any $m$ positive
+forms $u x+v y$ with $u,v\in\N$, $u,v\le H$, using a finite path
+with at most $22+2+m$ registers.
+The pair can be chosen before specifying which of the bounded forms to
+prepare.
+\end{lemma}
+
+We prove the lemma in four steps. An elementary averaging argument
+allows us to work with a limiting two-sided Euclidean sequence. Its
+large past values give a cluster of distinct remainders. Two differences
+from this cluster will be our independent variables. The last two steps
+show that we can add arbitrary multiples of both differences.
+
+\subsection{Choosing a two-sided sequence}
+Write $v_0=1$, $v_1=t$ and
+$v_j=a_j v_{j+1}+v_{j+2}$ with $0<v_{j+2}<v_{j+1}$ for $j\ge0$.
+Put $d_j=\fl{\log a_j}+1$. If \eqref{eq:eff} fails for ordinary
+Euclid, some integer $P$ satisfies $v_n 2^{P(n+1)}\ge1$ for all $n$.
+As $2^{d_j} v_{j+1}\le 2v_j$, we have
+$\sum_{j<n}d_j\le Cn$ for an integer $C$ independent of $n$.
+
+We obtain a two-sided limit of the digits and values, centered at
+indices $h$ tending to infinity and scaled by $v_{h+2}^{-1}$.
+The limiting values $V_i$ and digits $p_i$, $i\in\Z$, will satisfy
+\[
+ V_2=1,\qquad V_i=p_iV_{i+1}+V_{i+2},\qquad
+ 0<V_{i+1}<V_i .
+\]
+We need the following control. For each of the two one-sided lists
+$e_j=\fl{\log p_j}+1$ and $e_j=\fl{\log p_{-1-j}}+1$, $j\ge0$,
+there is a constant $K$ and there are arbitrarily large indices $g$
+such that
+\begin{equation}\label{eq:site}
+                 e_j\le K+|j-g|/1000 \quad\text{for all }j\ge0 .
+\end{equation}
+We call such a $g$ a good index for that list.
+
+Here is the finite selection argument. If $w_0,\ldots,w_{N-1}$ are
+nonnegative integers with sum $W\le N/10$, and $N\ge 10m+10$, there
+is an $h$ with $m\le h\le N-m$ such that the sum of the $w_j$ in
+any interval $[i,h)$ or $[h,i)$ inside $[0,N)$ is at most its length.
+Indeed the integer sequence
+\[
+                      u_i=i-\sum_{j<i}w_j,\qquad 0\le i\le N
+\]
+rises by at most one at each step. Every level from $m$ through
+$N-W-m$ is hit. There are more than $(N+1)/2$ such levels, so one
+is hit only once, at $h$ say. All earlier values are smaller and all
+later values larger, giving the required inequalities.
+
+Choose a single integer $K_0$ such that for every fixed upper cutoff
+$M$ there are arbitrarily large $N$ with
+\[
+            2{,}000{,}000\sum_{\substack{j<N\\ K_0\le d_j<M}}d_j
+                   \le N .
+\]
+Otherwise we could choose successively as many disjoint bands of digit
+lengths as desired, each with the opposite strict inequality for all
+sufficiently large $N$. More than $2{,}000{,}000 C$ bands would contradict
+the prefix bound. For radius $m$ use $M=20(m+1)(C+1)$ and such an
+$N\ge10m+10$. Apply the selection argument with
+\[
+ w_j=100{,}000\,d_j\,\mathbf1_{K_0\le d_j<M}
+                +(m+1)\mathbf1_{d_j\ge M}.
+\]
+The two terms contribute at most $N/20$ each. Within $m$ positions
+to either side of the chosen cut $h$ there are no digits of length
+$\ge M$. On each side, in each prefix of length $n\le m$ counting
+from the cut, the sum of $100{,}000\,d_j\mathbf1_{d_j\ge K_0}$ is at
+most $n$.
+
+Let $m$ tend to infinity. At every fixed offset the digits are bounded.
+Pass to a subsequence along which they stabilize at every offset, so
+$a_{h+i}=p_i$ eventually for fixed $i$. For either limiting list put
+$u_j=100{,}000\,e_j\,\mathbf1_{e_j\ge K_0}$. We have
+$\sum_{j<n}u_j\le n$ for all $n$. To see \eqref{eq:site}, apply the
+selection argument again with $N=10m+10$ and $w_j=\fl{u_j/10}$.
+The new cut $g$ satisfies $m\le g\le N-m$. For $j<N$ we have
+$u_j\le 10(|j-g|+2)$ by the two interval inequalities. For $j\ge N$,
+$u_j\le j+1\le100(|j-g|+1)$ provided $m\ge1$. Thus $K=K_0+1$ suffices.
+
+After passing to a further subsequence the ratios $v_{h+3}/v_{h+2}$
+converge in $[0,1]$. The recurrence in both directions now gives
+limits $V_i$ of $v_{h+i}/v_{h+2}$ for all fixed $i$. They are
+nonnegative and nonincreasing. A zero would force all subsequent
+values and then all previous values to vanish, contradicting $V_2=1$.
+Strict decrease follows from the recurrence. Consecutive ratios are
+irrational, since Euclidean descent on a rational ratio terminates.
+Every prescribed finite list of these values can thus be approximated
+simultaneously by scaled actual values. We can always replay Euclid
+from the original pair in a constant number of registers.
+
+\subsection{A cluster with two independent differences}
+Put $W_j=V_{1-j}$ and $s_j=W_j\rem 1$ for $j\ge0$. In the basis
+$1,V_1$ the second coefficients $b_j$ of $W_j$ start with $1,p_0$
+and satisfy $b_{j+2}=p_{-1-j}b_{j+1}+b_j$. In particular $b_j\to\infty$,
+$0<s_j<1$, and the $s_j$ have the same second coefficients.
+
+We claim that $s_j$ does not tend to zero. Put $q_j=p_{-1-j}$ and let
+$e_j$ be its bit length. In
+\[
+        s_{j+2}=q_j s_{j+1}+s_j-c_j,\qquad c_j\in\N ,
+\]
+a positive $c_j$ is called a carry. There must be infinitely many
+carries, since without them the positive sequence grows at least as
+fast as the Fibonacci recurrence. If $s_j\to0$, any sufficiently late
+carry requires $2^{e_j+1}s_{j+1}\ge 1$, since $s_j<1/2$. For a large
+good index $g$ take the last carry $j\le g$. Each two steps without
+a carry at least double the earlier bound, after one initial step.
+More precisely, $s_{j+1+2n+2}\ge2^n s_{j+1}$ whenever $j+1+2n+2\le g+2$,
+by the recurrence from $j+1$ through $g$. Thus $g-j<2e_j+4$.
+Equation~\eqref{eq:site} bounds $e_j$ by a constant independent of $g$,
+contradicting $s_{j+1}\to0$.
+
+There is therefore an accumulation value $\alpha\in(0,1]$. In every
+neighborhood of $\alpha$ there are three $s_j$ whose coefficient
+vectors are not collinear. A line through two different integer vectors
+has a nonzero integer direction, along which the form
+$(u,v)\mapsto u+vV_1$ has nonzero increment by irrationality. There
+are only finitely many integer points on the line in the strip
+$0<u+vV_1<1$. The two differences from the smallest of the three
+values consequently have irrational ratio. This independence persists
+for the corresponding actual remainders at sufficiently late centers
+$h$. Their integer coefficients in the basis $v_{h+2},v_{h+1}$ are the
+same, and $v_{h+1}/v_{h+2}$ is irrational.
+
+\subsection{Repeated multipliers}
+Starting at $C=\alpha$, we repeatedly choose an old value $A$ and make
+the move
+\begin{equation}\label{eq:move}
+ H_*=A\rem C,\quad C'=C\rem H_*,\quad
+ q=\fl{A/C},\quad h=\fl{C/H_*},\quad m=q h .
+\end{equation}
+We will ensure $q,h\ge1$, $C'>0$, and that some positive integer
+occurs infinitely often among the multipliers $m$.
+
+\paragraph{Separation estimate.}
+If $r\le k$ and $a,b$ are nonnegative integers, $a+b>0$,
+$bV_k<V_r$, then
+\[
+                    |aV_r-bV_{r+1}|\ge V_{k+1}.
+\]
+For a direct proof start with weights $(u,v)=(1,0)$ and index $j=r$.
+When $j<k$ and $b\le p_j a$, the difference is at least $V_{j+2}$
+and we are done. Otherwise replace
+\[
+ (a,b)\ \longleftarrow\ (b-p_ja,a),\qquad
+ (u,v)\ \longleftarrow\ (p_j u+v,u),\qquad j\ \longleftarrow\ j+1.
+\]
+This preserves the absolute difference and both quantities
+$uV_j+vV_{j+1}$ and $v a+u b$. Thus
+$V_k(v a+u b)<uV_j+vV_{j+1}$ throughout. At $j=k$ this precludes both
+coefficients being positive, proving the estimate.
+
+\paragraph{Choosing a move.}
+Take $i\ge0$ with $V_{i+3}<C\le V_{i+2}$. Suppose $T=2^D$, $D$ a
+positive integer, and
+\[
+        V_j\le T V_{j+1}\qquad(i\le j\le i+3+40D).
+\]
+The candidates $V_i,V_{i+1},V_{i+2}$ are all between $C$ and $T^3 C$.
+For any two $A_1>A_2$ of them and positive integers $a,b$ with
+$b\le T^r$, $r\in\{3,20\}$, we have
+\begin{equation}\label{eq:cfheight}
+              |a A_1-b A_2|\ge C/T^{r+2}.
+\end{equation}
+Indeed take the first $k$ with $T^r V_k<C$. As $2V_{j+2}<V_j$ we have
+$i+2<k\le i+3+2rD$, so $V_{k+1}\ge C/T^{r+2}$. For consecutive
+candidates apply the separation estimate directly. For the outside
+pair write $aV_i-bV_{i+2}=a p_i V_{i+1}+(a-b)V_{i+2}$, which either
+is at least $V_{i+1}$ or reduces to the consecutive case.
+
+For each candidate put $A=qC+H_*$. At least two satisfy $H_*\ge C/T^8$.
+Otherwise for two failing candidates the absolute value of
+$q_2 A_1-q_1 A_2=q_2 H_1-q_1 H_2$ would be strictly less than $C/T^5$
+as $q_i\le T^3$, contrary to \eqref{eq:cfheight}. Keep two passing
+candidates. For them $h_i\le T^8$ and, putting $d_i=q_i h_i+1\le T^{12}$,
+we have $h_i A_i=d_i C-C'_i$. Apply \eqref{eq:cfheight} again to
+\[
+       h_1 d_2 A_1-h_2 d_1 A_2=d_1 C'_2-d_2 C'_1 .
+\]
+The coefficients on the left are at most $T^{20}$, and the absolute
+value on the right is at most $T^{12}\max(C'_1,C'_2)$. Thus we can
+take a move with
+\begin{equation}\label{eq:charge}
+          C/T^{34}\le C'<C/2,\qquad 1\le m\le T^{11}.
+\end{equation}
+For the strict upper bound use $C'\!<H_*$ and $C\ge H_*+C'$.
+
+\paragraph{Crossing good indices.}
+Use \eqref{eq:site} for the forward digits. Choose the first good
+index $g\ge i$ and set
+\[
+             D=2(K+1)+\fl{(g-i)/500}.
+\]
+For $i\le j\le i+3+40D$ we have
+$K+|j-g|/1000\le D$, so the required ratio bound holds as
+$V_j/V_{j+1}\le p_j+1\le2^{e_j}$. Perform a move satisfying
+\eqref{eq:charge}. If this move crosses any good index $\ell$,
+meaning $C'<V_\ell\le C$, then $\ell\ge g$ and
+\[
+ V_{i+3+68D}\le 2^{-34D}V_{i+3}< C'\!<V_\ell\le V_g .
+\]
+Hence $g-i<3+68D$, which by the definition of $D$ implies
+$11D\le100(K+1)$. Every crossing therefore uses a multiplier at
+most $2^{100(K+1)}$. There are infinitely many crossing moves, since
+the centers decrease to zero and good indices are unbounded. Some
+positive multiplier $m_*$ must repeat infinitely often.
+
+\subsection{Writing the prescribed values}
+For any fixed finite initial part of these moves, all quotient
+inequalities are strict. Small changes in the starting center and the
+chosen old values preserve them. Moreover for sufficiently small
+displacements $d,f$ the exact identity
+\begin{equation}\label{eq:addshift}
+       (C+d)\rem \big(A\rem(C+f)\big)= C'+d+q h f
+\end{equation}
+holds. At the start take the three nearby values from the cluster, now
+written $C,C+x_0,C+y_0$ with $0<y_0<x_0$. Carry $C$, the two shifted
+copies and a running sum on the same center. At each move choosing
+$f=0$ preserves a displacement. At each occurrence of $m_*$ we may
+add $m_*x_0$ or $m_*y_0$ to the sum. Old registers can be kept until
+all their uses in that move have finished.
+
+Take enough moves for all the required additions, for example $2H$
+occurrences of $m_*$ suffice for any one sum. Choose the triple close enough to $\alpha$
+and then an actual center $h$ late enough that every prescribed operation
+works. This is possible simultaneously for all the bounded choices, by
+finiteness, strict inequalities and continuity at zero displacement.
+Finally put $x=m_*x_0,\ y=m_*y_0$ in the actual scale. For each desired
+form, take the shifted value modulo the final center. This gives the sum
+exactly since the displacement can be kept smaller than the center.
+Recompute the path for each form, retaining the two original inputs and
+the results already obtained. For one form, 22 slots suffice. One can
+keep the two inputs, four old and four new shifted or unshifted centers,
+one chosen $A$, and the temporary remainders, replaying Euclid in three
+slots whenever needed. Preparing the initial triple likewise takes only
+the inputs, three Euclidean slots, the common divisor for the
+remainders and the values already prepared. This proves
+Lemma~\ref{lem:init}.
+
+\section{A repeatable calculation}\label{sec:carrier}
+
+The essential feature of the following proposition is the order of its
+quantifiers. The width is fixed before the gain per call is specified.
+
+\begin{proposition}[Block]\label{prop:block}
+There is an absolute $w_0$ such that for every $p\in\N$ there are
+integers $M,k$ and a family of states $\mathcal S(x,y)$, for
+$0<y<x$ and $y/x$ irrational, with the following properties.
+\begin{enumerate}
+\item Each state contains $x$. It consists of at most $w_0$ positive
+forms $a x+b y$ with $a,b\in\N$ at most $M$.
+\item At cost at most $k$ and width at most $w_0$ there is a path
+\[
+             \mathcal S(x,y)\longrightarrow\mathcal S(w,x\rem w)
+       \quad\text{with}\quad 0<w\le x\,2^{-pk-1},\quad w/x\text{ irrational}.
+\]
+\end{enumerate}
+\end{proposition}
+
+Here is the difficulty in repeating a fast calculation. Suppose a large
+table somehow gives us, in very few calls, a small positive integer
+combination $w$ of $x,y$. All the entries of the table, the scales
+used in consulting it and the second variable for the next calculation
+have to be available again, at the new scale. A remainder cannot increase
+a register. Repeatedly starting from scratch would lose the speedup.
+
+We use two sizes of digits. Choose $D=2^d$ and, \emph{after} a table
+depending only on $D$ has been specified, take $n$ sufficiently large.
+Set
+\begin{equation}\label{eq:parameters}
+ A=D^n,\qquad B=A^8,\qquad K=A^4 B^{127},\qquad J=B^{128}.
+\end{equation}
+We assume $d\ge2{,}000{,}000$ and $n\ge8$. These are convenient
+overestimates. A calculation of $O(n)$ layers will produce
+$0<w<x/B^{64}$. The gain in bits is greater than $512nd$. Thus the
+coefficient of $n$ in the cost may be enormous, provided it is
+independent of $d,n$. A complete block has two stages.
+\begin{enumerate}
+\item The main stage starts with a scale $Z=Kx$. It finds $w$ and
+prepares the next main stage, at scale $Kw$, except for one value
+encoding $x\rem w$. It also prepares a reading stage at scale $Jw$.
+\item The reading stage supplies the missing value at the new center.
+We have to accommodate arbitrarily small $w/x$. In particular the
+quotient $\fl{x/w}$ need not fit into any of our digit registers.
+\end{enumerate}
+
+\subsection{Two representations}
+
+We describe one stage for any $Z>0$. The amount of time remaining
+is recorded in the starting values of a collection of Fibonacci
+sequences. They decrease by 64 indices per layer. Let $F_0=0$,
+$F_1=1$, $F_{i+2}=F_{i+1}+F_i$. At index $i\ge1$ put
+\[
+ e_j=F_{j+512}Z/2^{24},\qquad
+ E=e_{i+1},\quad E_-=e_i,\quad H=2^{24}E,\qquad
+ \omega(V)=2^{16}V/B^{24}.
+\]
+A step goes from $i$ to $i-64\ge1$. We write primes for the next
+quantities. We will use $2^{100}Z\le E_-\le E$ and $256H'\le E$,
+both consequences of $F_{j+2}\ge 2F_j$ for $j\ge1$.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Value represented & Physical registers & Admissible range\\
+\midrule
+Raw $z$ & $H+z$ & $|z|\le Z$\\
+Word $u$ & $H+u\omega(E),\ H+u\omega(E_-)$ & $|u|\le B^2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Words can be real. There is no rounding error in their representation.
+The meaning of a raw displacement stays fixed throughout the stage.
+The two displacements for a word change at every step. The formulas
+describe what registers hold. Each new register must still be computed
+by remainders.
+
+In addition to the data, the stage retains some constant words, including
+the word 1, and pairs of undisplaced values described below. We call the
+latter the clock. Any of these constants needed at the next step must be
+carried forward, with all calls charged. We use at most $2^{80}$
+constant words and $2^{58}$ clock registers.
+
+\begin{lemma}[One layer]\label{lem:layer}
+For any finite table $f$ of nonnegative integers chosen before $n$, we
+can choose the clock so that the following operations are available
+from the current data and constant words. Each result appears at the
+next index. All inputs and outputs must be in their admissible ranges.
+\begin{enumerate}
+\item Retain a value, or add or subtract two values of the same kind.
+\item Multiply a word by a nonnegative integer word. Multiply a raw $z$
+by a nonnegative integer word when $2B^{16}|z|\le Z$. Multiplication
+of raw $z$ by the fixed $B$ only requires $|Bz|\le Z$.
+\item From a nonnegative word $u$ produce the word $\fl{u/s}$ for
+$s=1$ or $B$.
+\item From an integer word $j$ in the domain of the table produce the
+word $f(j)$.
+\end{enumerate}
+An arbitrary collection of these operations with at most $v$ input
+values and $v$ output values can be done in at most $64S$ calls at
+width $3S+40$, where $S=2^{58}+2\cdot2^{80}+2v$. This includes
+advancing the clock and retaining all constant words.
+\end{lemma}
+
+The next section proves the lemma, including the table storage
+requirement. A useful consequence concerns a collection of expressions
+of depth $h$ with $m$ results. Every operation has at most two arguments,
+so at any depth at most $m2^h$ intermediate values are needed, in
+addition to the initial data and the constant words. One may pad shorter
+paths by retaining their values. We use this estimate only for bounded
+$h$, typically $h\le330$. For the long parts of the calculation we give
+separate bounds on live data at every step.
+
+\section{Implementing the operations by remainders}\label{sec:word}
+
+\subsection{Translation and fixed multiplication}
+
+At the current index the clock supplies positive multiples
+\begin{equation}\label{eq:masks}
+     (m a+b)E\qquad (0\le a\le2^{26},\quad 1\le b\le2^{26})
+\end{equation}
+for
+\[
+ m\in\{0,B,B^8,B^{15},B^{15}+1,B^{16},B^{16}+1,
+           F_{63},F_{64},F_{65},r,r+1\}.
+\]
+The parameter $r$ comes from the table. This deliberately large supply
+makes accounting for small constants easy. All these multiples also
+occur with $E_-$ replacing $E$.
+
+For $|z|\le E$ we may translate a displacement or change its sign by
+\begin{align*}
+       (U+z)\rem(U-V)&=V+z,\\
+       (U+V)\rem(U+z)&=V-z .
+\end{align*}
+Here $U,V$ are available centers. It suffices that $V\ge2E$ and
+$U\ge2V+3E$, and the necessary differences or sums are supplied by
+\eqref{eq:masks}. For example, translating to $96E$ and $64E$ and taking
+a remainder gives
+\[
+               (96E+x)\rem(64E\mp y)=32E+x\pm y .
+\]
+For $b\ge3$, $|z|,|mz|\le E$ we have
+\begin{equation}\label{eq:amp}
+          ((2m+1)bE)\rem(2bE+z)=bE-mz .
+\end{equation}
+Each use takes $b\le2^{20}$ and an allowed $m$. In particular we can
+make $32E+Bz$ for a raw input whose output fits. A nonnegative raw
+value may be recovered without its center by $(H+z)\rem H$.
+
+\subsection{Obtaining a variable multiplier}
+
+The following identity eliminates a large unknown remainder. Suppose
+$q=c+p$, with $c$ a clock multiplier, $p\ge0$ integral, and
+\[
+       U=A_0-qD_0,\qquad 512E\le U,\quad U+256E\le D_0,
+          \qquad |z|,|qz|\le E .
+\]
+Given $A_0,A_0+64E,D_0,D_0+z,H+z$, we can make $32E+pz$.
+Indeed the two divisions in the first line have the same quotient $q$.
+\begin{align}
+ R_1&=\big((A_0+64E)\rem(D_0+z)\big)\rem(A_0\rem D_0)
+         =64E-qz,\label{eq:probe}\\
+ R_2&=((2c+1)96E)\rem(192E+z)=96E-cz,\nonumber\\
+ R_2\rem R_1&=32E+pz.\nonumber
+\end{align}
+Every displayed residual lies in the required interval. For example the
+last residual is between $30E$ and $34E$, while $R_1\ge63E$.
+The six calls beyond producing $D_0,D_0+z$ include translation to
+$192E+z$.
+
+Here is how to arrange $p=\fl{u/s}$, even when $u/s$ is an integer
+or arbitrarily close to one. Use a scale $\Omega\in\{65536E,4096E\}$
+and an integer $L$ with $L,L+1$ among the multipliers. Assume
+\[
+       u\ge0,\qquad s\ge1,\qquad 16(u+2)^2\le Ls,\qquad
+       \delta=\frac{u\Omega}{Ls},\quad D_0=\Omega-\delta .
+\]
+Take $e=0$ when $\fr{u/s}\le1/2$, and $e=1$ otherwise. Set
+\[
+         A_0=\big(L+(2e+1)/4\big)\Omega,\quad c=L+e,\quad q=c+p .
+\]
+Both dividends are among \eqref{eq:masks}. Then
+\[
+ A_0-qD_0=\big(\fr{u/s}+(2e+1)/4-e\big)\Omega+(e+p)\delta .
+\]
+The parenthesis is in $[1/4,3/4]$ and $(e+p+1)\delta\le\Omega/16$.
+This gives both margins in \eqref{eq:probe}. Choosing $e$ is part of
+the existence proof. The program contains commands for both possibilities.
+
+For the ordinary floor and product operations use $\Omega=65536E$,
+$Ls=B^{16}$ and $s=1$ or $B$. The size bound holds for $u\le B^2$.
+Now $\delta=B^8 u\omega(E)$. By \eqref{eq:amp} we can make
+$D_0$ in two calls from the first register for $u$. Likewise $3\Omega-\delta$
+and $2\Omega-z$ give $D_0+z$ in four calls. These counts include
+translations. Use $z=\omega(V)$ for $V=E,E_-$ to produce a floor word.
+For multiplication use an integer $u$, $s=1$, and take as $z$ either
+displacement of the other word, or the raw displacement in the statement
+of Lemma~\ref{lem:layer}. In all cases $|qz|\le E$, since $q\le2B^{16}$
+and for each legal word $v$
+\[
+                  B^{20}|v\omega(V)|\le E .
+\]
+The result at center $32E$ costs at most 12 calls per displacement.
+
+\subsection{A table with a fixed number of registers}
+
+Let the addresses be $0\le j<N$. Fix $P=N!$. Pick $r$ a sufficiently
+large power of two and put
+\[
+ U=16r,\qquad c=P+1-(U\rem P),\qquad m_j=U+c+Pj .
+\]
+Then $m_j\equiv1\bmod P$, and any common divisor of $m_i,m_j$ for
+$i<j$ divides $P(j-i)$. Since $j-i$ divides $P$, the moduli are
+pairwise coprime. We may require, simultaneously at all addresses,
+\[
+ 64(c+Pj)\le U,\qquad 16(f(j)+2)^2\le r,\qquad 65536 f(j)\le U .
+\]
+The Chinese remainder theorem gives $T>0$ with
+$T\rem m_j=8r+f(j)$. We now require $U\mid B$ and $T\le B$, possible
+because $U$ is dyadic and $n$ is chosen last.
+
+At the current index let
+\[
+       \Omega=65536E,\qquad \sigma=\Omega/U,\qquad
+       h=B^{24}P/U .
+\]
+The two special clock registers for the table at this index are
+\[
+              ((2h+1)U+c)\sigma,\qquad T\sigma .
+\]
+The word $j$ gives $2\Omega-j\omega(E)$ by a sign change. Dividing the
+first special register by this value gives exactly $m_j\sigma$ as
+remainder, since
+\[
+ ((2h+1)U+c)\sigma-h(2\Omega-j\omega(E))=(U+c+Pj)\sigma
+\]
+and this is positive and at most $(65/64)\Omega<2\Omega-j\omega(E)$.
+The second special register modulo this remainder yields
+\[
+                   32768E+f(j)\sigma .
+\]
+No arithmetic on the address beyond the indicated remainders is needed.
+
+Apply the variable multiplier calculation with $\Omega$ there replaced
+by $4096E$, $L=r$, $s=1$, $u=f(j)$. Its $\delta=f(j)\sigma$ is at
+most $E$. Flip the displayed displacement to $4096E-\delta$. For the
+perturbed divisor take
+\[
+          (10240E-\delta)\rem(6144E-z)=4096E-\delta+z
+\]
+with $z$ one of the two displacements of the word 1. The two divisors
+take four and six calls respectively, counting the table fetch each
+time. Formula~\eqref{eq:probe} gives each desired output displacement
+at $32E$ in at most 16 calls. Even a table with arbitrarily many
+entries is thus accessed at bounded cost once the clock is supplied.
+Its size affects the required $n$.
+
+\subsection{Moving everything to the next index}
+
+The clock includes one further pair of values, obtained by evaluating
+the following expression at $j=i+1,i$.
+\[
+      2e_j-F_{j+448} Z .
+\]
+In particular the first is $2E-H'$. Each clock pair, including the
+pairs for the table, is of the form $(t_{i+1},t_i)$ on a positive
+Fibonacci sequence $t_{j+2}=t_{j+1}+t_j$. Positivity of the additional
+sequence follows from the 64-index separation. All of these sequences
+are strictly increasing on the indices used. One remainder takes a pair
+back by one index, so 64 calls suffice to advance each pair. The number
+of clock registers is at most
+\[
+             2\big(12(2^{26}+1)2^{26}+3\big)\le2^{58}.
+\]
+
+Every output displacement $z$ has so far been produced at $32E$.
+For a raw value translate to $2E+z$. For a word, use both displacements
+and the identities
+\begin{align*}
+                 E' &=F_{63} E-F_{64}E_-,\\
+                 E_-'&=F_{65} E_--F_{64}E .
+\end{align*}
+They follow by inverting the matrix for 64 Fibonacci steps, whose
+determinant is one. To make $2E+m y-l x$ from $32E+x,32E+y$ translate
+and use \eqref{eq:amp} twice, then take
+\[
+               (5E-lx)\rem(3E-my)=2E+my-lx .
+\]
+Here $l,m$ are the required Fibonacci coefficients, and
+$|lx|,|my|\le E/8$ by $F_{65}\le 2^{65}$ and the word size bound.
+This takes five additional remainders. With $z'$ the desired new raw
+or word displacement we finish with
+\[
+                    (2E+z')\rem(2E-H')=H'+z' ,
+\]
+since $|z'|\le E'$ and $256H'\le E$. Thus each physical output
+register costs at most $2\cdot16+5+1=38$ calls, including the cost
+of recalculation whenever two inputs to an expression coincide.
+
+The old data and clock require at most $S$ registers. Keep them intact
+while computing the new data and clock. An expression of at most 38
+calls needs at most 40 extra slots even if all intermediate results
+are kept. Each clock pair can advance in three extra slots. Allowing
+room for the results while discarding temporaries gives the stated
+$3S+40$ bound. At most $S$ physical registers need to be produced and
+64 calls per register suffice. This proves Lemma~\ref{lem:layer}.
+
+\section{Finding a very small positive combination}\label{sec:approx}
+
+\subsection{The table to use}
+
+Use $N=3D^{24}$ addresses. For $0\le X,Y\le D^2$ let
+\[
+         I=\fl{D^8 X}D^{12}+\fl{D^8Y}.
+\]
+Both bins are less than $D^{12}$. Store the following answers in the
+three positions $3I,3I+1,3I+2$.
+\begin{enumerate}
+\item For $1\le X\le D$, $0\le Y\le X$, the first two entries give
+$p_0,q_0$ with
+\begin{equation}\label{eq:short}
+ 0\le p_0\le D^3,\qquad 1\le q_0\le D^3,\qquad |q_0Y-p_0X|<1 .
+\end{equation}
+\item For $1\le X\le D$, $0\le Y\le D^2$, the third entry gives $a$
+with $a\le\fl{Y/X}\le a+1$.
+\end{enumerate}
+Unused entries can be zero. To see that the first two entries exist,
+choose one point of the cell in the indicated range. By Dirichlet
+approximation, or by comparing the fractional parts of $jY/X$ for
+$0\le j\le D^3$, we can make $|q_0Y-p_0X|\le X/D^3<1/2$ at that
+point. Moving within the cell changes it by less than $2D^3/D^8<1/2$.
+For the third entry choose the least attainable integer quotient on the
+cell. The ratio $Y/X$ changes by less than $(1+D^2)/D^8<1$, proving
+the second assertion. This describes one table valid on entire cells,
+including their lower edges.
+
+We keep constant words
+\begin{equation}\label{eq:basics}
+                     0,1,2,3,D,D^8,D^{12},B,B/2 .
+\end{equation}
+Even when the inputs are words $sX,sY$ for $s=1$ or $B$, we can form
+the bins by multiplying by $D^8$ and taking the floor after division
+by $s$. The remaining address operations are multiplication by $D^{12}$,
+addition, multiplication by 3 and addition of the position. Lookup
+therefore takes seven layers. Since $D^{32}\le B$, all the intermediate
+values fit into words. In particular $D^{10}s\le B^2$ and $3D^{24}\le B^2$.
+
+\subsection{Long division with a bounded accumulator}\label{sec:division}
+
+Suppose $s\in\{1,B\}$ and $X,Y$ are words with
+$1\le X/s\le D$, $0\le Y/s\le D^2$. A successful choice of the third
+answer or that answer plus one gives $q=\fl{Y/X}$ in eight layers.
+Two further layers give $R=Y-qX$, $0\le R<X$. Replace the dividend
+by $DR$ for the next step. The hypotheses continue to hold. More
+precisely, starting with $Y$, after $h+1$ such divisions we have
+\[
+             D^h Y=QX+R,\qquad 0\le R<X .
+\]
+Instead of storing the possibly huge $Q$, we can accumulate $Qv$
+by the recurrence $U\gets DU+qv$, starting with $U=0$. For raw
+accumulation assume $v\ge0$ and all partial products at most $L_0$
+where $2B^{16} L_0\le Z$ and $v\le L_0$. For word accumulation
+we use $v=1$ and $Q\le B$. All multiplications and sums are legal,
+since intermediate terms are nonnegative and no larger than the new
+accumulated value. At most $12(h+1)$ layers suffice. Each digit step
+has four outputs, namely $X,R,v,U$, and depth at most 12, so $2^{14}$
+live data values suffice.
+
+One later use will be the exact reciprocal calculation
+\begin{equation}\label{eq:reciprocal}
+        B\le a\le5B\quad\Longrightarrow\quad
+        \text{word }\fl{B^2/a}\text{ in }12(8n+1)\text{ layers}.
+\end{equation}
+Take $s=B$, $X=a$, $Y=B$, $h=8n$, and accumulate as words.
+
+\subsection{The descent}
+
+The main stage uses $Z=Kx$. Initially we need raw $x,y$ and words
+$1,y/x$. Section~\ref{sec:refresh} explains how to supply them. At
+an intermediate step write the raw pair as $u,v$, the word pair as
+$X=\lambda u$, $Y=\lambda v$, with
+\[
+    0<v<u\le x,\quad v/u\ \text{irrational},\quad
+    \lambda>0,\quad 1\le X\le D .
+\]
+We prove by induction on $r_0\ge0$ that in $40(r_0+1)$ layers we
+can produce a raw positive integer linear combination $w$ of $u,v$
+(coefficients may have either sign) with $D^{r_0}\lambda w<1$.
+
+Use \eqref{eq:short} and form
+\[
+         z=|q_0v-p_0u|,\qquad V=|q_0Y-p_0X|=\lambda z .
+\]
+Choose the correct subtraction order in both representations. This
+takes nine layers. All raw inputs are at most $x$,
+$2B^{16}x\le Kx$, and the products are at most $D^3x$. All word
+products are at most $D^4$. We have $0<V<1$ and $z/u$ irrational
+since $q_0>0$. If $D^{r_0}V<1$, return $z$. This includes $r_0=0$.
+Otherwise let $1\le h\le r_0$ be least with $S=D^h V\ge1$, so $S<D$.
+Obtain $S$ in $h$ multiplications by $D$. Apply the preceding division
+with divisor $S$, initial dividend $X$, $s=1$ and raw accumulator
+for multiples of $z$. It gives
+\[
+      D^hX=QS+R,\qquad Q=\fl{u/z},\qquad
+      Qz\le u,\qquad R=D^h\lambda(u-Qz) .
+\]
+Thus $u$ is a legal bound for the accumulator. One subtraction gives
+$u-Qz$. Continue with pair $(z,u-Qz)$, words $(S,R)$, scale
+$D^h\lambda$ and parameter $r_0-h$. The new ratio is irrational and
+in $(0,1)$, and integer combinations compose. The cost of this step
+is at most $9+h+12(h+1)+1\le40h$. The induction follows. Fewer
+than $2^{15}$ live data values suffice, by the division bound and
+the bounded depths of the other operations.
+
+Start with $\lambda=1/x$ and $r_0=512n$, retaining raw $x$. We obtain
+\begin{equation}\label{eq:w}
+             0<B^{64}w<x,\qquad w\in\Z x+\Z y .
+\end{equation}
+In particular $w/x$ is irrational. Otherwise its coefficient of $y$
+would vanish by irrationality of $y/x$, making $w$ a positive integer
+multiple of $x$. This last observation gives independence from the
+\emph{original} $x$, even after many changes of pair.
+
+\section{Restarting at a smaller scale}\label{sec:refresh}
+
+We first specify the calculations needed to transport the second variable
+from one block to the next. This will give a finite list of coefficients
+to store. We then show how to reproduce all the constants on this list
+and how to start the descent.
+
+\subsection{Timing and sizes}
+
+Allow each stage
+\begin{equation}\label{eq:layers}
+   t=330+40(512n+1)+330=20480n+700
+\end{equation}
+layers. Put $i_0=1+64t$, $i_1=i_0-64\cdot330$ and
+$\nu=F_{i_0+1+512}$. These are the starting index, the index after
+preparation in the main stage, and the largest Fibonacci coefficient.
+Since $i_0+1+512\le2{,}000{,}000n$ and $F_l\le 2^l$, we have
+$\nu\le A$. In particular
+\begin{equation}\label{eq:clockroom}
+    64\nu K\le J,\qquad 2\cdot1024\nu B^{127}\le K .
+\end{equation}
+The first inequality makes the next main center small enough for the
+reader. The second allows even the reader's largest dividend to be
+formed at the old scale.
+
+The state $\mathcal S(x,y)$ consists of the main clock and all constant
+words at the opening index $i_0$ with $Z=Kx$, together with
+\[
+                         x,\qquad \nu Kx+x,\qquad \nu Kx+y .
+\]
+For the next state write $H_*=\nu Kw$. The missing value after we
+have prepared the clock, the constants, $w$ and $H_*+w$ is
+$H_*+(x\rem w)$. Although we could take $x\rem w$ directly, we would
+still have to \emph{add} the new center. The reader solves this problem.
+
+\subsection{How to place a small remainder on a new center}
+
+Write $Z_R=Jw$, $\widehat H=\nu Jw$, $L=1024\widehat H$ and $u=x/Z_R$.
+For $0\le j<128$ choose $\lambda_j\in\{0,1/2\}$ with
+\[
+          T_j=\fr{B^j u+\lambda_j}\in[1/4,3/4] .
+\]
+Take $\lambda_j=0$ when the unshifted fractional part lies in this
+closed interval. Form and retain
+\[
+          \bar Z=(x+\lambda_0 Z_R)\rem Z_R=T_0Z_R .
+\]
+Set $m=\fl{JT_0}$. Since $J$ is even, $\bar Z$ differs from $x$ by
+an integer multiple of $w$. Hence $\bar Z=mw+y'$ with
+$y'=x\rem w$, $0<y'<w$, and $y'/w$ irrational. It suffices to
+produce $mw-H_*$ as a bare value, for then
+\begin{equation}\label{eq:final}
+                    \bar Z\rem(mw-H_*)=H_*+y' .
+\end{equation}
+Indeed $\bar Z\ge Z_R/4$ and $w,H_*\le Z_R/64$, so the right side
+is positive and strictly smaller than the divisor.
+
+\paragraph{Sampling.}
+At the opening index of the reader we need words
+$q_j=\fl{B/T_j}$, lying between $B$ and $5B$. For a displacement
+$\delta$ equal to zero or either of the reader's two word units
+$\omega(E),\omega(E_-)$, use
+\begin{equation}\label{eq:modulus}
+   (1024\nu B^j x+\lambda_j L+\delta)\rem L=T_jL+\delta .
+\end{equation}
+In fact $1024\nu B^j x=B^j uL$ and $\delta\le\widehat H$.
+Put $V=T_jL$. Choose $\rho=1/8$ if $BL-q_j V<L/16$, and $\rho=0$
+otherwise. For $P_\rho=(B+\rho)L$ we have
+\[
+                    L/16\le P_\rho-q_j V<V .
+\]
+In the shifted case the residual is less than $3L/16\le V$.
+As $0\le q_j\delta\le\widehat H$, the following two divisions have
+the same quotient, including when $B/T_j$ is an integer.
+\begin{equation}\label{eq:read}
+   (P_\rho\rem V)\rem\big((P_\rho-\widehat H)\rem(V+\delta)\big)
+                      =\widehat H+q_j\delta .
+\end{equation}
+The subtracted residual is at least $62\widehat H$, whereas the desired
+difference is at most $2\widehat H$. Thus one physical register of the
+word $q_j$ takes five calls, including \eqref{eq:modulus} twice. We
+account below for the unshifted and shifted dividends.
+
+\paragraph{Decoding.}
+The $j$th digit needed for $m$ is
+$b_j=\fl{B\fr{B^jT_0}}$. For $j=0$ this is $\fl{BT_0}$. For $j>0$,
+evenness of $B$ gives $\fr{B^jT_0}=\fr{B^ju}$. Thus in all cases
+$b_j$ differs from $\fl{BT_j}$ by $0$ or $\pm B/2$. Also
+\[
+              BT_j\le\frac{B^2}{q_j}<BT_j+1 ,
+\]
+because $0\le B-q_jT_j<T_j$ and $q_j\ge B$. Apply
+\eqref{eq:reciprocal} to $q_j$. The successful path keeps the result
+or subtracts one, then makes the half-base correction if necessary.
+This gives the exact digit in $12(8n+1)+2$ layers.
+
+Process the 128 digits in order, retaining the others. With $w$ and
+$H_*$ available as raw displacements, form raw $mw$ by starting at
+zero and repeatedly setting $R\gets BR+b_jw$. All partial products
+are at most $Jw$, and $2B^{16}w\le Jw$. Subtract raw $H_*$ and
+remove the reader's current center by one remainder. Allowing a layer
+for zero and another for subtraction, the number of layers used is
+\[
+                 128\big(12(8n+1)+2\big)+258\le t .
+\]
+Unused layers can be filled by retaining the output. Equation~\eqref{eq:final}
+finishes the transition. This computation never forms the unbounded
+quotient $\fl{x/w}$.
+
+\subsection{A fixed list of coefficients}
+
+We now verify that all the required inputs can be supplied. In a stage
+with $Z=ku_0$ for $k=K$ or $J$, call $u_0$ its unit. At any of the
+indices used, the clock values, center and both word units are positive
+\emph{integer} multiples of $u_0$. Indeed
+\[
+                 2^{24}U\mid k,\qquad 256 B^{24}\mid k ,
+\]
+where $U$ is the table denominator. This follows from $U\mid B$,
+$2^{128}\mid B$ and $B^{127}\mid k$. For example, the word unit
+at $e_i$ has coefficient $F_{i+512} k/(256 B^{24})$. The table
+dividends are covered by the first divisibility.
+
+At a given position at most $2^{60}$ coefficients suffice, each at
+most $B^{156}$. To check the size, $F_{i+1+512}k\le B^{129}$.
+For the clock, after taking a common denominator $U$ the extra
+integer factors are at most $B^{27}$. Indeed the multipliers in
+\eqref{eq:masks} are at most $B^{16}+1$, $U,T\le B$ and
+$((2h+1)U+c)\le B^{26}$ since $P\le U$. The additional
+two-term clock sequence is bounded by $2e_j$. The center and the two
+word units satisfy the same bound.
+
+Use these coefficient lists at $(K,i_0),(K,i_1),(J,i_0)$. We also
+include coefficients for all the reader inputs that are not already
+clock or constant word registers. More explicitly, the extra forms are
+among $\alpha x+\beta w$ with
+\[
+               \alpha\in\{0,1\}\cup\{1024\nu B^j:0\le j<128\}.
+\]
+For $\beta$ include $J,J/2,\nu K+1$ and all
+\[
+ \begin{aligned}
+       &m_0\nu J+a_0,\\
+ m_0 &\in\{0,1,512,1024,1024B,1024B-1,1024B+128,1024B+127\},\\
+ a_0 &\in\{0,1,\nu K,\ \text{the two opening reader word unit coefficients}\}.
+ \end{aligned}
+\]
+These $130\cdot43$ possible combinations include $w,H_*+w$,
+$\widehat H+w,\widehat H+H_*$, $Z_R,x+\lambda_0 Z_R$, $L$,
+the dividends in \eqref{eq:modulus} and both $P_\rho$ and
+$P_\rho-\widehat H$. All coefficients are nonnegative,
+$\alpha\le K/2$ by \eqref{eq:clockroom}, and $\beta\le B^{156}$.
+
+Let $\Gamma$ be the union of the three clock, center and unit lists
+and the two coefficient lists for $\alpha,\beta$. There are at most
+$2^{64}$ entries. As constant words, take \eqref{eq:basics} together
+with all the base-$B$ digits in the 160-digit expansions of the entries
+of $\Gamma$, including leading zeroes. There are fewer than $2^{80}$
+such words and their values are at most $B^2$.
+
+\subsection{Preparing a stage and reproducing the constants}
+
+If $a\in\Gamma$ and a nonnegative raw $z$ satisfies
+$2B^{16}z\le Z$ and $az\le Z$, we may form raw $az$ in 321 layers.
+Start with $z-z$ and apply 160 times the update $R\gets BR+e z$
+for the successive digit words $e$ of $a$. All intermediate sums and
+products are bounded by the final result. The large multiplier $B$
+on $R$ uses the fixed operation of Lemma~\ref{lem:layer}.
+
+At the start of the main stage, use this rule for $z=y$ and the two
+word unit coefficients for $(K,i_1)$. Each coefficient is at most
+$K$ because $\nu\le A\le B$. After padding to 330 layers, the two
+resulting registers are precisely the word $y/x$ at index $i_1$.
+Retain raw $x,y$ and use the constant word 1. This justifies the
+starting assumption in the descent.
+
+For the last 330 layers the main stage has raw $x,w$ and its own
+constant words. Its task is to prepare, as raw displacements at its
+\emph{current} scale, the physical input values of both new stages.
+By \eqref{eq:w} we have
+\[
+       2B^{158}w\le Kx,\qquad
+       2B^{16} x\le Kx,\qquad 2B^{16} e w\le Kx\quad (0\le e\le B^2).
+\]
+Thus every required $\alpha x+\beta w$ can be formed by the digit rule
+and an addition. Each term is at most $Kx/2$. Each new clock register
+is just $a w$ for $a\in\Gamma$. The new physical register for a constant
+word $e$ has the form
+\[
+                         a w+b(e w),\qquad a,b\in\Gamma .
+\]
+First use the existing word $e$ to form raw $e w$. Then apply the
+digit rule to $w$ and $e w$ and add. Both summands fit into half the
+raw range. This step is essential. We need the digits of $a,b$, and we
+can copy the digit words themselves by this same computation. There is
+no need for another list of digits encoding the constants that encode
+the digits.
+
+All these expressions have depth at most 330, with fewer than $2^{90}$
+outputs. They use at most $2^{450}$ data values at any layer by the
+binary expression bound. Take each output modulo the final main center
+to recover it as a bare value. We now have the entire next state except
+$H_*+y'$, together with everything required to set up the reader.
+Retain the former while running the latter. The computation above of
+$H_*+y'$ completes the new state.
+
+\section{Cost, width and conclusion}\label{sec:assembly}
+
+We collect the estimates to verify that no list grows with the desired
+rate. Use
+\[
+       S=2^{58}+2\cdot2^{80}+2\cdot2^{450},\quad
+       w_0=2(3S+40),\quad C=64S .
+\]
+The factor two in $w_0$ allows one stage to retain the next state's
+prepared registers while it works. At most $2^{90}$ values are needed
+between the stages. The reader's inputs and the prepared portion of
+the next state have at most $2^{85}$ values each, including clock and
+constant registers. Thus recovering all the prepared values at the
+end of the main stage costs at most $2^{90}$ calls, and setting up the
+reader via \eqref{eq:modulus}--\eqref{eq:read} and $\bar Z$ costs at
+most $5\cdot2\cdot 2^{85}\le 2^{90}$ more. Recovery of $mw-H_*$ and
+\eqref{eq:final} cost one call each. Including both stages, take
+\[
+         k=2(tC+2^{90}+1),\qquad
+         C_* =2(21180 C+2^{90}+1),\qquad k\le C_* n .
+\]
+For any $p$ choose $d\ge\max(2{,}000{,}000,pC_*+1)$, then the
+table, then $n$. This ensures $2^{pk+1}\le B^{64}$. The initial
+coefficients of $\mathcal S(x,y)$ are bounded by
+$M=B^{156}+B^{156}B^2+1$. This proves Proposition~\ref{prop:block}.
+
+\begin{proof}[Completion of the main theorem]
+Fix an irrational $t_0\in(0,1)$ and an integer $p>0$. If width 22 already
+gives \eqref{eq:eff}, there is nothing to prepare. Otherwise use
+Lemma~\ref{lem:init} with the list for the chosen block. Initialization
+costs some finite $I(t_0,p)$ at width $22+2+w_0$. The first $x$ is at
+most one since it is a register value. After $l$ repetitions there is a
+positive register value at most $2^{-l(pk+1)}$, at cost at most $I+lk$.
+Taking $l>p(I+1)$ suffices for \eqref{eq:eff} at rate $p$. The same
+width works at all rates and on all irrational inputs.
+
+Lemma~\ref{lem:transfer} now applies. For the real paths allow three
+extra slots for the rational neighborhoods, then two further work
+registers to retain the original pair during the integer descent.
+The program of Section~\ref{sec:program} has
+\[
+         W=22+2+w_0+3+2\quad\text{work registers},\qquad
+         2+W\le 2^{454}\quad\text{registers in all}.
+\]
+This dimension is fixed before the rate, the inputs and every other
+choice in the proof.
+\end{proof}
+
+\paragraph{Consequences and limitations.}
+The same proof rules out a lower bound $c\log a/\log W$ on infinitely
+many inputs for every nondeterministic register program of width $W$
+and any absolute $c>0$. Even the additive constant in
+\eqref{eq:reduced} need only depend on the rate. In particular the
+estimate is uniform when the larger input grows and the smaller
+reduced input stays fixed. The compactness argument supplies no useful
+numerical threshold for observing the asymptotic improvement. The
+construction gives no deterministic procedure for locating a short
+successful computation within the stated cost. An unsuccessful run
+of the program as first described can diverge. This last feature is
+dispensable.
+
+\begin{corollary}\label{cor:total}
+There is a register program as in Theorem~\ref{thm:main} for which
+all commands offered at reachable states are defined and every branch
+terminates correctly in at most $9\ell+2$ transitions. Here $\ell$
+is the number of Euclidean divisions of $(a,b)$, counting the last
+exact division and taking $\ell=0$ for $b=0$.
+\end{corollary}
+\begin{proof}
+Use one extra temporary register, still within $2^{454}$.
+Maintain a Euclidean pair $(A,B)$, initially $(a,b)$. At the head
+return $A$ if $B=0$. Otherwise choose an assignment as before, a
+verification, or no action. Guard every guessed divisor with a zero
+test, skipping the action for a zero divisor. Verify a positive $m$
+by testing $A\rem m$ and $B\rem m$ for zero in the temporary register.
+Return $m$ only if both tests pass. In every other case take one
+ordinary Euclidean step on $(A,B)$ and return to the head.
+
+The pair has unchanged gcd and the work values are still multiples of
+it. Thus every return is correct. A trip back to the head costs at
+most nine transitions, counting the head test, the choice with its
+zero test, up to four verification instructions, and the division
+and two copies advancing Euclid. A final trip returning a verified
+candidate can only occur with at least one Euclidean division left.
+If Euclid finishes, the last head test and return suffice.
+
+Replay any successful run of the first program. If Euclid has
+already finished, its answer is correct. Otherwise the same assignments
+work and the final candidate divides the current pair. Every guessed
+assignment costs at most two calls including the Euclidean division,
+and the final verification still costs two. Thus the minimum cost
+is at most $2c(a,b)$. Use \eqref{eq:reduced} at $2p$ with the
+new additive constant $2C_{2p}$.
+\end{proof}
+
+\subsection*{Two local calculations with small numbers}
+
+The following examples isolate the two cancellations that make the
+construction work. We use small parameters for these identities only.
+
+\paragraph{Multiplication without a quotient instruction.}
+In \eqref{eq:probe} take $E=1$, $\Omega=65536$, $L=512$,
+$s=1$, $u=3$ and $z=1/1024$. Then $e=0$, $\delta=384$,
+$D_0=65152$, $A_0=33570816$ and $q=515$. The first remainder is
+$17536$. The second is $17536+64-515/1024$. Taking the latter modulo
+the former leaves $64-515/1024$. The fixed multiplier gives
+$96-512/1024$, and the last remainder is
+\[
+        (96-512/1024)\rem(64-515/1024)=32+3/1024 .
+\]
+The large unknown part and then the known offset in the quotient have
+both disappeared. The word value 3 has multiplied the displacement $z$.
+
+\paragraph{Transporting the other variable.}
+For \eqref{eq:final} use three base-four digits, $J=4^3$, $w=7$,
+$x=905$ and $H_*=7$. Thus $Z_R=448$ and $x\rem Z_R=9$. The half-shift
+gives $\bar Z=233$. The three digits of $\fl{J\bar Z/Z_R}$ are
+$2,0,1$, giving $m=33$. Hence
+\[
+              233\rem(33\cdot7-7)=9=7+(905\rem 7).
+\]
+This is the value on the new center. Replacing $x$ by $x+l Z_R$ for
+any $l\in\N$ gives exactly the same calculation, however large $l$ is.
+
+\clearpage
+\section{Guide to the formal proof}\label{sec:formal}
+
+The top-level statements are in \texttt{ShortGCD.FixedRegister}.
+All files in this guide are in the project's \texttt{ShortGCD/} directory.
+The development uses the register syntax and recursive machine of
+the accompanying project. The costs on the two models agree for
+every convergent execution.
+
+\begin{center}\small
+\begin{tabular}{@{}p{.28\linewidth}p{.65\linewidth}@{}}
+\toprule
+Question & Files and declarations\\
+\midrule
+What is the program? &
+\texttt{TailSource.lean} defines the registers, commands and input map.
+\texttt{TailRecursive.lean} compiles it and proves
+\texttt{executes\_iff\_steps}, \texttt{steps\_correct} and stack bounds.\\[3pt]
+Why do real paths suffice? &
+\texttt{FixedPath}, \texttt{FixedTransfer}, \texttt{FixedSerial}
+and \texttt{FixedIteration} cover the path semantics, compactness,
+integer descent and amortization.
+The width bound is in \texttt{FixedRegister.transfer}
+in \texttt{ReducedCost.lean}.\\[3pt]
+Where do the constants come from? &
+The initialization proof runs through \texttt{FixedPrepare},
+\texttt{FixedHeight}, \texttt{FixedMoves}, \texttt{FixedAverages},
+\texttt{FixedCluster}, \texttt{FixedEuclid} and culminates in the
+theorem \texttt{initialization} in \texttt{FixedLimit}.\\[3pt]
+Where is the cost charged? &
+\texttt{WordFlow} defines the allowed operations.
+\texttt{WordCalc}, \texttt{WordPulse}, \texttt{WordLookup},
+\texttt{WordTick}, \texttt{WordClock}, \texttt{WordBank} and
+\texttt{WordMachine} implement them as paths of remainders.\\[3pt]
+Where is the gain? &
+\texttt{WordTable}, \texttt{WordGrid}, \texttt{WordDivision} and
+\texttt{WordShrink} give the table and the descent.\\[3pt]
+Can the block repeat? &
+\texttt{WordWindow} and \texttt{WordRelay} handle the second
+variable. \texttt{WordHorner}, \texttt{WordSeed}, \texttt{WordForms},
+\texttt{WordAccess}, \texttt{WordRefresh}, \texttt{WordStage},
+\texttt{WordRenew}, \texttt{WordPlan} and \texttt{WordRate} assemble
+\texttt{Pulses.blocks}. The exact next state is in
+\texttt{Pulses.exact\_blocks}.\\[3pt]
+What is the conclusion? &
+\texttt{MainConjecture.lean} defines \texttt{calls} as the infimum
+of halting machine costs and proves \texttt{counterexample}, including
+attainment and the finite exceptional sets.
+\texttt{ReducedCost.lean} proves \texttt{reduced\_counterexample}
+and \texttt{fixed\_algorithm} for an explicit width.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The explicit witness uses \texttt{workRegisters} as $W$. The compiler
+assigns one function symbol to each line and an alternative function
+body to each command at that line. The head applies the first symbol
+to the indicated list of copies of the two inputs. Each call in a
+body is in tail position. In the model of the book's Table~1, every
+reachable state has at most $2W+8$ entries on the control and value
+stacks together. The bound includes prefixes of divergent runs.
+
+For the separate register program of Corollary~\ref{cor:total},
+\texttt{TotalGuess.lean} defines \texttt{Register.All} recursively
+on a transition bound. At each nonhalting line it requires a nonempty
+list with every assignment defined and every offered command leading
+to a state satisfying the smaller bound. The theorem
+\texttt{TotalGuess.total\_counterexample} proves this property,
+correctness, attainment of the minimum, the reduced estimate and the
+finite-exceptions conclusion for the numbered register program.
+
+The Lean statements concern this formal syntax and semantics. The
+book's \href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf#page=88}{Section~2E}
+specifies the convention used in interpreting them. The repository
+provides a dependency audit and a separate replay script. The
+top-level theorems require only propositional extensionality, classical
+choice and the quotient axiom.
+
+To check this paper and replay the selected proofs with their
+dependencies, run both commands from the repository root.
+\begin{verbatim}
+./scripts/check.sh fixed-register-gcd
+./scripts/replay.sh fixed-register-gcd
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{deterministic}
+The \texttt{remainder-complexity} project.
+\emph{Deterministic sublogarithmic gcd by remainders}.
+Companion research draft.
+\texttt{paper/seeded-gcd.tex}.
+\bibitem{earlier}
+Jason Davies.
+\emph{The Euclidean algorithm is not optimal among uniform processes}.
+Preprint, October 2026.
+\href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
+\bibitem{vddm}
+Lou van den Dries and Yiannis N. Moschovakis.
+Is the Euclidean algorithm optimal among its peers?
+\emph{Bulletin of Symbolic Logic} 10(3), 390--418, 2004.
+\href{https://doi.org/10.2178/bsl/1102022663}{doi:10.2178/bsl/1102022663}.
+\bibitem{mosch}
+Yiannis N. Moschovakis.
+\emph{Abstract Recursion and Intrinsic Complexity}.
+Lecture Notes in Logic 48, Cambridge University Press and Association
+for Symbolic Logic, 2019.
+\href{https://doi.org/10.1017/9781108234238}{doi:10.1017/9781108234238}.
+\href{https://assets.cambridge.org/97811084/15583/excerpt/9781108415583_excerpt.pdf}{Introduction}.
+\end{thebibliography}
+\end{document}

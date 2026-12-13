@@ -1,0 +1,7 @@
+backward substitutions: 18828
+decreasing prefixes using last three: 50138
+insertions: 352331
+nonzero result coefficients: 18240
+old dividend examples: 99
+prefixes: 194052
+two survivors above divisor: 47313

@@ -1,0 +1,80 @@
+# Provenance and scope of the extraction
+
+[Research overview](../README.md) · [Foundations](FOUNDATIONS.md) · [Coverage](COVERAGE.md)
+
+## Relationship to the historical project
+
+This repository starts a separate local history for the research following
+Jason Davies's [The Euclidean algorithm is not optimal among uniform processes](https://hexagonmath.org/2610.00604v1).
+The historical [`v1.0` tree](https://github.com/jasondavies/euclid-uniform-processes/tree/v1.0)
+and its manuscript, comparator configuration and verification record
+belong to `euclid-uniform-processes`.
+
+| Reference in the original repository | Object |
+| --- | --- |
+| Annotated tag `v1.0` | `1c0ab420f3013d02eba5caaa004ac4c6bee95e4c` |
+| Commit referenced by that tag | `2548681524c7d0d606fa3a4cff00b495157e948f` |
+| HEAD when the working sources were copied | `cc274d761e8ae20d2ccbfb522033cab6c0f6bd29` |
+
+The starting material included **uncommitted work** in addition to that
+HEAD. Those object IDs do not identify the new manuscripts or their Lean
+proofs. The new repository contains its own complete sources, pinned
+dependency manifest, generated indexes, checks and expected results.
+It has no submodule or build dependency on the historical repository.
+
+The [historical verification record](https://palomar-registry.org/entry?id=PALOMAR-2026-10-23-000012&version=2)
+cited in the preprint applies to that earlier work. No third-party
+certification is claimed for this extraction. The new verification
+uses [Lake and proof exports](VERIFICATION.md).
+
+## Material included
+
+* The entire `ShortGCD` library from the working sources, with a new
+  root and additional proofs. The namespace is retained so theorems and
+  saved proof scripts remain recognizable. Some declarations have been
+  strengthened or moved. [Theorem index](THEOREMS.md) and
+  [direct imports](DEPENDENCIES.md#direct-imports) describe this version.
+* Nine later manuscripts on deterministic gcd, packed divisors,
+  fixed-register nondeterminism, certificates, Lucas inputs, search,
+  shared subtrees, recursion and marked trees. Each was edited and
+  rebuilt for this project. The historical uniform-process paper is
+  cited separately.
+* Seven revised reading and research notes in [paper](../paper/).
+  The notes retain alternate arguments and give context for estimates
+  that have since been sharpened.
+* The certificate planner and benchmark, earlier computational checks
+  and additional independent checks for new results. Expected results
+  are in [validation](../validation/). The project-wide driver replaces
+  the earlier release-specific instructions.
+
+## Consolidation of research
+
+| Paper or supplement | Source of the development |
+| --- | --- |
+| [Relative slopes](../paper/lower-bounds.pdf) | The grid and relative-slope Lean files, plus the written arguments on recency and cumulative losses. |
+| [Closure and lookup](../paper/closure-and-lookup.pdf) | Earlier radix construction extended by a faster recurrence and a Pell lower bound in [Depth](../ShortGCD/Depth/). |
+| [Register hierarchy](../paper/register-hierarchy.pdf) | The partial forest and size development completed with a numerical realization and exact cost transfer in [Hierarchy](../ShortGCD/Hierarchy/). |
+| [Six moves](../paper/six-moves.pdf) | The exploratory quotient transfer, six-move capacity and grid arguments reorganized in [Modulus](../ShortGCD/Modulus/), including composite first inputs. |
+| [Quotient histories](../paper/quotient-chains.pdf) | The earlier chain note and harmonic count extended to a common cut, rank costs and a quantitative obstruction in [Counting](../ShortGCD/Counting/). |
+| [Two-register generation](../paper/two-register-generation.pdf) | The two- and three-register examples extended with a path characterization, an almost-all lower bound, prescribed widths and a bounded-quotient construction in [TwoSlots](../ShortGCD/TwoSlots/). |
+| [Discrete moments](MOMENTS.md) | Local slope and Pierce calculations and a finite version of the majority reduction, together with the weighted obstruction from packed divisors in [Supplement](../ShortGCD/Supplement/). |
+
+The selection is a research edition. The earlier project retains its
+exploratory workspaces, superseded prototypes, scratch traces, local
+build products and the Palomar challenge with its intentionally
+incomplete statements. None is needed to verify this library.
+Experimental claims that are used here have reproducible checks in
+the [target catalog](../validation/catalog.json).
+
+## Authorship and review
+
+The manuscripts use the project name and are marked as AI-assisted
+research drafts for independent review. AI assistance included exploring
+proofs and counterexamples, writing Lean and Python, revising arguments,
+organizing manuscripts and running checks. The author declaration of the
+earlier preprint applies to that preprint. The project byline records no
+individual approval, peer review or journal acceptance. The dates on
+the drafts identify this research edition.
+
+The original code license is retained in [LICENSE](../LICENSE). External
+papers and books are cited through links and bibliographies.

@@ -1,0 +1,692 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={The cost of finding a short remainder computation},
+  pdfsubject={Generation, deterministic gcd search and the price of comparisons}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Finding a short remainder computation}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+
+\newcommand{\terms}{\mathcal T}
+\newcommand{\level}{\mathcal L}
+\newcommand{\size}[1]{\lvert#1\rvert}
+\newcommand{\codes}{\mathcal S}
+\newcommand{\tested}{\mathcal D}
+\newcommand{\join}[2]{[#1,#2]}
+\newcommand{\tagg}{\tau}
+\newcommand{\code}[1]{\mathsf{#1}}
+\newcommand{\card}[1]{\lvert #1\rvert}
+
+\title{\bfseries The cost of finding a short\\remainder computation}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+If one knows how to produce the gcd of two inputs in $h$ remainder
+calls, two more calls suffice to certify it. How many are needed to
+\emph{find} the answer, given only the inputs and the bound $h$?
+
+With free comparisons, the exact worst case is the number $W_h$
+of non-input unordered binary terms on two generators with unequal
+children at each internal node and at most $h$ distinct internal
+subterms. With only a
+test for zero, the optimum over all total deterministic recursive
+programs is $(2+O((\log h)/h))W_h$. Here $\log W_h=h\log h+O(h)$.
+For $h\ge1$ the lower bounds hold at generation cost exactly $h$,
+with the gcd prescribed and both inputs arbitrarily large. The upper bound with
+zero tests already holds for finite register programs, one per cutoff.
+The main results are formalized in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:verification} describes the formal coverage.
+
+\section{The cost of searching}
+
+Start with $a>b>0$. Each call adjoins $x\rem y$, the least
+nonnegative remainder for any two available values with $y>0$.
+All previous results remain available. Write $g=\gcd(a,b)$ and let
+$G(a,b)$ be the shortest length of a sequence producing $g$. An
+input may itself be the answer, giving $G=0$.
+
+Every generated value is divisible by $g$. Thus if a positive
+candidate divides both inputs it must be $g$. Given the right
+sequence of $h$ calls, we can check the result in two more calls.
+In fact the exact pointwise optimum over total deterministic
+programs with zero tests is $\min(\ell,G+2)$, where $\ell$ counts
+Euclidean divisions through the exact one \cite{certificates}.
+The optimizing program there may depend on the pair.
+
+Here the program must work on the whole class $G\le h$. For example,
+suppose $G\le2$. Put $r=a\rem b$. If $r>0$, the only possible new
+positive results of a second call are
+\[
+                    a\rem r,\qquad b\rem r.
+\]
+The first gives $1$ on $(13,5)$, the second on $(11,4)$. With free
+order tests we can evaluate both and take the least positive value
+among the inputs and results. We will see that three calls are
+necessary in the worst case. The general version of this enumeration
+is optimal at every cutoff.
+
+\subsection{Models}
+
+A program can only return a value it has obtained. There are no
+numerical literals. A query uses an available dividend and a positive
+available divisor. Only remainder calls incur a cost.
+We consider two optima.
+\begin{itemize}
+\item $Q_h$ is the least worst-case cost on $a>b>0$, $G(a,b)\le h$,
+with free comparisons and free tests for zero and one. The program
+may assume this promise. Each query can depend on the entire order
+and all test results so far.
+\item $Z_h$ is the least bound on inputs with $G(a,b)\le h$ for a
+deterministic recursive gcd program correct on \emph{all} pairs
+of natural numbers. The only predicate is the zero test. Internal
+functions have fixed finite arities, one body each, call by value,
+and arbitrary nesting, as in \cite[Chapters 2 and 4]{book}.
+\end{itemize}
+The program may depend on $h$ in both cases. We charge neither
+auxiliary storage nor the number of internal steps between remainder
+calls. In particular these optima concern a different parameter from
+the worst-case time in the bit length for a single fixed program
+\cite{seeded}. Our hard inputs can be extremely large.
+
+\subsection{The answer}
+
+Build terms from two symbols $X,Y$ by adjoining the unordered pair
+$\join{u}{v}$ of any two \emph{distinct} terms. The size of a term
+is the number of its distinct non-input subterms, counting itself if
+it is a pair. Repeated uses of a subterm count just once. Let
+$\terms_h$ contain all terms of size at most $h$. For $h\ge1$ let
+$\level_h$ consist of the terms of size exactly $h$. Put
+\[
+     W_h=\card{\terms_h}-2,\qquad
+     M_h=\card{\level_h}=W_h-W_{h-1}\quad(h\ge1).
+\]
+Thus $W_0=0$. We use $\level_0=\{Y\}$ and $M_0=1$ for induction.
+
+\begin{theorem}\label{thm:main}
+For all $h\ge0$ we have $Q_h=W_h$. For $h\ge1$,
+\begin{equation}\label{eq:lower}
+                       Z_h\ge W_h+M_h.
+\end{equation}
+For $h\ge1$ both lower bounds are witnessed on $a>b>A$ with
+$G(a,b)=h$ and gcd $g$, for any given $A\ge0$ and $g>0$. For \eqref{eq:lower} the
+program need only solve the problem on all strict pairs above $A$
+with that gcd. For $h\ge3$,
+\begin{equation}\label{eq:ratio}
+          \left|\frac{Z_h}{W_h}-2\right|
+                 \le \frac{60(7+\lfloor\log_2 h\rfloor)}{h}.
+\end{equation}
+In particular $Z_h/W_h\to2$.
+\end{theorem}
+
+At $h=0$ the promise on strict pairs says $b=g$. Returning $b$
+requires no query. The qualification $h\ge1$ on the witnesses is
+necessary since $b$ cannot exceed an arbitrary cutoff for fixed $g$
+when $h=0$.
+
+Comparisons for free are worth a factor of two to leading order.
+To compare the same totality requirements, consider total programs
+in the comparison model. Their corresponding optimum is between
+$W_h$ and $W_h+2$. Indeed one can verify the candidate by two
+divisibility checks and run ordinary Euclid if either fails.
+Zero arguments can be handled at entry.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$h$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8\\
+\midrule
+$M_h$ & 1 & 2 & 6 & 25 & 137 & 945 & 7927 & 78731\\
+$Q_h=W_h$ & 1 & 3 & 9 & 34 & 171 & 1116 & 9043 & 87774\\
+$W_h+M_h$ & 2 & 5 & 15 & 59 & 308 & 2061 & 16970 & 166505\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last row is a lower bound. In particular, no fixed deterministic
+recursive gcd program can have a polynomial or even a fixed
+exponential bound in the pointwise cost. A single program of this
+kind would have to handle all the rows simultaneously.
+
+\section{Counting shared terms}\label{sec:count}
+
+Number the two inputs by $0,1$ and code $\join{i}{j}$, $i<j$, by
+$j^2+i+2$. Codes are injective, and each pair has larger code than
+either operand. This order on syntax will later be used to prescribe
+a reverse numerical order on values. Denote by $S(d)$ the set of
+all subterms of $d$, including both inputs by convention. A set is
+\emph{closed} if it contains both inputs and the two operands of
+each of its pairs.
+
+\begin{lemma}\label{lem:counts}
+Every closed set containing $\level_h$ contains $\terms_h$. Moreover
+\[
+ M_{h+1}\ge(h+1)M_h,\qquad W_h\le 2M_h,\qquad
+ (h+1)W_h\le 2M_{h+1}.
+\]
+For $h\ge1$,
+\begin{equation}\label{eq:factorials}
+              h!\le W_h\le 2\cdot18^{h+2}(h+2)!.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For $d\in\level_h$, each $i\in S(d)\setminus\{d\}$ gives a new
+term $\join{i}{d}$ of size $h+1$. There are $h+1$ choices. The larger
+operand determines $d$, so all these extensions are distinct.
+Iteration proves the coverage statement. The growth inequality
+gives $M_h\ge h!$ and the geometric bound on the earlier levels
+gives $W_h\le 2M_h$.
+
+For the upper bound put $n=h+2$. Give the elements of $S(d)$
+arbitrary distinct addresses in $\{1,\ldots,n\}$. At each address
+write an input symbol or the two operand addresses in order of
+increasing operand code. This table recovers every code by recursion,
+and the largest is $d$. It therefore also recovers the addressing.
+Hence
+\[
+ M_h n!\le (2+n^2)^n\le 2^n(n^n)^2\le 18^n(n!)^2,
+\]
+using $n^n/n!\le e^n$. This proves \eqref{eq:factorials}.
+\end{proof}
+
+The numbers $M_h$ occur in the enumeration of unordered full binary
+trees with $h+1$ distinct rooted subtrees \cite{oeis}. Interpret
+$Y$ as a leaf. Replace $\join{X}{v}$ by a node with two copies of
+the tree for $v$, and a pair missing $X$ as an immediate child by
+a node with the two corresponding children. A node with equal
+children recovers the first rule, which proves the bijection by
+induction. The distinct subtrees correspond to all subterms except
+$X$. The companion analysis \cite{trees} gives the sharper estimate
+\[
+       W_h\sim M_h\sim c\,2^h h!\,h\,\exp(3a_1 h^{1/3}),
+\]
+where $c>0$ and $a_1$ is the largest real zero of the Airy function
+$\operatorname{Ai}$. The search theorems require only the elementary
+bounds of Lemma~\ref{lem:counts}.
+
+\section{Free comparisons}\label{sec:free}
+
+\subsection{An optimal schedule}
+
+Interpret $X,Y$ by $a,b$ and pairs by the symmetric operation
+\[
+   x\star y =
+   \begin{cases}
+     0 & \min(x,y)=0,\\
+     \max(x,y)\rem\min(x,y) & \text{otherwise}.
+   \end{cases}
+\]
+We can compute it with one legal call, using $0\rem b$ if a zero is
+already present.
+
+\begin{lemma}\label{lem:schedule}
+Every positive value obtained after $h$ calls occurs as the value of
+a term in $\terms_h$.
+\end{lemma}
+\begin{proof}
+Maintain a closed set of labels for the positive values obtained.
+Initially take the inputs. A call returning a copy or zero needs
+no new label. Every other call has a strictly larger dividend than
+divisor, both positive. Their labels are distinct, and pairing them
+gives the required value. This adds at most one new term per call.
+The set contains all subterms of each label it uses.
+\end{proof}
+
+Evaluate every pair in $\terms_h$ in increasing code order and
+return the least positive result, including the inputs in the scan.
+By Lemma~\ref{lem:schedule} the gcd occurs under the promise.
+It divides all the values, so the selected result is correct. This
+uses exactly $W_h$ calls.
+
+\subsection{Realizing arbitrary tables of strict remainders}
+
+The converse relies on the freedom to prescribe much of the remainder
+operation on a finite set of integers.
+
+\begin{lemma}\label{lem:realize}
+Let $0\le i<j\le N$ and prescribe a code $R(i,j)>j$ for each
+such pair. There are pairwise coprime integers $E_0>\dots>E_N>A+1$
+such that
+\[
+      E_i\rem E_j =
+        \begin{cases}
+          E_{R(i,j)} & R(i,j)\le N,\\
+          1 & R(i,j)>N.
+        \end{cases}
+\]
+\end{lemma}
+\begin{proof}
+Choose the labels in reverse index order. Having chosen all $E_j$
+with $j>i$, every desired residue is smaller than its modulus and
+coprime to it. The Chinese remainder theorem gives arbitrarily
+large simultaneous solutions for $E_i$. Each is coprime to all
+previously chosen labels.
+\end{proof}
+
+Fix a budget $T$, a threshold $A$ and a desired gcd $g>0$. Choose
+$N$ large enough for any code that can be formed in $T$ calls. For
+instance start at $1$ and replace the current bound $u$ by
+$u^2+2u+2$ for each available call. We shall use different
+\emph{tables} of labels $v_i=gE_i$ supplied by
+Lemma~\ref{lem:realize}. Their input pair $(v_0,v_1)$ always has
+gcd $g$.
+
+In the ordinary table use $R(i,j)=\join{i}{j}$. In the table with
+exception $d$, replace this prescription by $N+1$ when
+$\join{i}{j}=d$. Thus within the budget and for $i<j$,
+\begin{equation}\label{eq:chart}
+       v_i\rem v_j =
+       \begin{cases}
+          g & \join{i}{j}=d,\\
+          v_{\join{i}{j}} & \text{otherwise}.
+       \end{cases}
+\end{equation}
+Until it obtains $g$, a run only sees zero and labels strictly
+larger than $g$. Indeed self-remainders give zero, and a smaller
+dividend just copies itself. A strict call has the form
+\eqref{eq:chart}. The set of all codes produced, with the two
+input codes, is closed and grows by at most one per call.
+
+\begin{lemma}\label{lem:exact}
+For $d\in\level_h$ and $1\le h\le T$, the input pair of the table
+with exception $d$ has $G=h$.
+\end{lemma}
+\begin{proof}
+Evaluate $S(d)$ in code order. Its $h$ calls give $g$ at the last
+step. Conversely the first production of $g$ must use the exceptional
+pair. Recording its code too gives a closed set containing $d$.
+This requires all $h$ non-input terms of $S(d)$.
+\end{proof}
+
+\subsection{An unseen exception}
+
+Run a comparison strategy for fewer than $W_h$ calls in the ordinary
+table, with $T=W_h$. Here $h\ge1$, since $W_0=0$. Even if the
+strategy is defined only on promised histories, we can complete
+its rule arbitrarily on other histories. A finite strategy with
+early exits can retain its result and pad with self-remainders of
+the positive second input. For the lower bound we can also interpret
+$x\rem0=x$ on histories where an illegal call occurs.
+
+By Lemma~\ref{lem:counts} some $d\in\level_h$ is missing from the
+recorded set. Replace the ordinary table by the table with exception
+$d$. Inductively all previous calls have the corresponding results.
+All comparisons agree since the code orders agree. Tests for zero
+and one also agree, since the positive labels are greater than $g$.
+Consequently the new run misses $g$, contradicting
+Lemma~\ref{lem:exact} and correctness. This proves the comparison
+assertions of Theorem~\ref{thm:main}.
+
+\section{The second charge}\label{sec:tags}
+
+With only a zero test there is a further cost. Even a call producing
+the exceptional value $g$ returns a positive result, so the program
+may continue down the same branch. The result can propagate through
+other calls before the program learns anything about it.
+
+Fix $h\ge1$. Tag each ordinary code with either a candidate in
+$\level_h$ or the symbol $\bot$. The input tags are $\bot$ and,
+for $i<j$, put
+\[
+  \tagg(\join{i}{j})=
+  \begin{cases}
+     \join{i}{j} & \join{i}{j}\in\level_h,\\
+     \tagg(i) & \text{otherwise}.
+  \end{cases}
+\]
+A tag follows the chain of dividends. A code can carry at most one
+tag, and that tag, when present, belongs to its own subterms.
+In an ordinary run record all produced codes in $\codes$ and every
+nonempty tag used on a \emph{divisor} in $\tested$. Start with
+$\codes=\{0,1\}$ and $\tested=\varnothing$.
+
+\begin{lemma}\label{lem:record}
+After $n\le T$ calls,
+\[
+   \tested\subseteq\codes\cap\level_h,\qquad
+   \card{\codes\cap\terms_h}-2+\card{\tested}\le n .
+\]
+\end{lemma}
+\begin{proof}
+If a new term lies in $\terms_h$, its two operands are of size
+strictly less than $h$. Neither has a tag. Every other call adds
+at most the divisor's tag to the counted sets. A tag always names
+a previously generated code, since $\codes$ is closed.
+\end{proof}
+
+\begin{lemma}\label{lem:transfer}
+Suppose $d\in\level_h\setminus\tested$ after $n\le T$ calls. Up to that
+point all zero tests give identical results on the table with
+exception $d$. This holds even with nested recursive calls.
+\end{lemma}
+\begin{proof}
+Write $v_i$ for the ordinary labels and $v'_i$ for the exceptional
+ones. Leave zero fixed and substitute
+\[
+              v_i\longmapsto
+             \begin{cases}
+                g & \tagg(i)=d,\\
+                v'_i & \text{otherwise}.
+             \end{cases}
+\]
+This map preserves zero tests and sends both inputs to the required
+values. In each call the divisor $v_j$ is sent to $v'_j$, since
+its tag is different from $d$. If the dividend carries tag $d$,
+the new call gives $g\rem v'_j=g$. In the original run it either
+copied the dividend or formed a larger term inheriting the tag.
+A self-remainder in this case would have used tag $d$ as divisor.
+
+For an untagged dividend or any other tag, the usual rules for a
+copy, self-remainder or zero dividend agree. A strict call produces
+the new label unless its code is $d$, when it gives exactly $g$.
+This is the stated substitution on the result in every case.
+
+Apply the substitution to all numerical arguments and saved values
+in the two-stack semantics of \cite[Table 1, p.~75]{book}. Variable
+lookup, preparation of an argument tuple, branching and call or
+return preserve it. The single-body hypothesis ensures that the
+same next action is forced. This verifies the induction including
+all transitions of cost zero.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:lower}]
+Take $T=W_h+M_h$. The program terminates with $g$ on the ordinary
+input. This requires more than $T$ calls because no such value occurs
+within the budget. Just before the $T$-th call some $d\in\level_h$
+is still untested. Otherwise $\codes$ contains all of $\terms_h$
+by Lemma~\ref{lem:counts}, contradicting Lemma~\ref{lem:record}.
+Lemma~\ref{lem:transfer} forces the same run up to that call on the
+table with exception $d$. Its divisor stays positive, so the call
+takes place. Lemma~\ref{lem:exact} supplies the desired generation
+cost. Both ordinary and exceptional inputs are above $A$ with the
+prescribed gcd.
+\end{proof}
+
+In particular an arbitrary deterministic recursive gcd program takes
+at least $2h!$ calls on some inputs of generation cost $h$, for
+\emph{every} $h\ge1$. The two charges count distinct obligations
+even though the program may reuse an intermediate value arbitrarily
+many times.
+
+\section{A total algorithm using only the zero test}\label{sec:upper}
+
+It remains to show that no further charge of comparable size is
+necessary. Fix $h\ge2$. Put $N=W_{h-2}+2$ and choose any $q$ with
+$2^q\ge N$. We will give a total deterministic register program
+whose cost on $G\le h$ is at most
+\begin{equation}\label{eq:budget}
+                 2W_h+2W_{h-1}+2qN+4 .
+\end{equation}
+If $b=0$ return $a$. Otherwise retain the two inputs throughout the
+search. There are four stages.
+
+\paragraph{Prepare the smaller terms.}
+For $x,y>0$ compute $u=x\rem y$. Then
+\[
+        x<y \quad\Longleftrightarrow\quad
+        u>0 \ \text{ and }\ u\rem x=0.
+\]
+Indeed on the left $u=x$. On the right $u$ is a positive multiple
+of $x$ below $y$. Thus two calls suffice to compare stored values,
+with zero cases handled first. At most three calls compute $x\star y$
+when the relative order is unknown. Evaluate all of $\terms_{h-1}$
+at cost at most $3W_{h-1}$.
+
+\paragraph{Order just enough operands.}
+Sort the $N$ stored occurrences from $\terms_{h-2}$. A merge sort
+uses at most $qN$ comparisons, hence $2qN$ calls. It suffices to
+remember a weak order, and ties may be resolved arbitrarily.
+
+\begin{lemma}\label{lem:known}
+The relative order needed at every term in $\level_h$ is now known.
+\end{lemma}
+\begin{proof}
+Write the term as $\join{i}{j}$. Its proper subterms include both
+inputs and exactly $h-1$ non-input terms. If both operands are
+in $\terms_{h-2}$ their order is available. Otherwise one operand
+has size $h-1$, so its own subterms exhaust the proper subterms.
+Since $x\star y\le\min(x,y)$, its value is at most the value of the
+other operand. This also holds if an earlier result vanished.
+\end{proof}
+
+\paragraph{Evaluate the final level.}
+By Lemma~\ref{lem:known} we can evaluate each of the $M_h$ remaining
+terms with at most one call. In particular, we never need to sort
+the values at either of the last two levels.
+
+\paragraph{Select and verify.}
+Start with $w=b$. Scan $\terms_h$. On a positive candidate $c$,
+replace $w$ by $c$ if $w\rem c=0$. This takes at most $W_h+2$
+calls. At all times $w$ is a positive multiple of $g$. Once $g$
+occurs it wins immediately and stays the winner, since a positive
+multiple of $g$ dividing $g$ must equal $g$. Finally test
+$a\rem w=b\rem w=0$. If both tests succeed return $w$. Otherwise
+run Euclid on $a,b$. This last alternative is possible only outside
+the promise, by Lemma~\ref{lem:schedule}.
+
+The total cost on the promise is at most
+\[
+     3W_{h-1}+2qN+M_h+(W_h+2)+2,
+\]
+giving \eqref{eq:budget}. The search is a finite branching program
+for fixed $h$. It can keep the sorted order, the current winner's
+register index and every choice of orientation in finite control.
+Fresh registers hold new values. Each branch has a finite list of
+tests and remainder assignments before halting or entering a fixed
+Euclidean loop. One function per instruction, with the registers as
+arguments, translates this into tail recursion at the same remainder
+cost. No instruction reads uninitialized scratch space.
+
+\begin{proof}[Proof of \eqref{eq:ratio}]
+For $h\ge3$ put $A=7+\lfloor\log_2 h\rfloor$. We may take
+$q=2+h(6+\lfloor\log_2 h\rfloor)\le hA$. Indeed by
+Lemma~\ref{lem:counts},
+\[
+      N\le 2+2\cdot18^h h!\le 4(18h)^h\le 2^q.
+\]
+Also $N\le3W_{h-2}$ and $hW_{h-2}\le4W_{h-1}$. Consequently
+$2qN\le24 A W_{h-1}$. Combining \eqref{eq:lower} and
+\eqref{eq:budget} gives
+\[
+       2W_h-W_{h-1}\le Z_h\le 2W_h+30A W_{h-1}.
+\]
+Now $hW_{h-1}\le2W_h$, proving the estimate.
+\end{proof}
+
+\section{Randomized search}\label{sec:random}
+
+We give an extension in the decision model. A random tape, independent
+of the inputs, can be used during the computation. After fixing the
+tape the computation is a deterministic strategy, possibly partial,
+using only the allowed observations and returning a stored value.
+Count every nonterminating or illegal run as having infinite cost.
+Consider the supremum of the expected number of calls on the promise
+$a>b>0$, $G\le h$. We also consider a hard budget on that domain,
+valid on every run.
+
+\begin{theorem}\label{thm:random}
+Fix $0<p\le1$ and require probability of correctness at least $p$
+on every promised pair. Write $\lambda=1$ for free comparisons and
+$\lambda=2$ for the zero test alone. As $h\to\infty$, the infimum
+worst-case expected cost and the least hard budget are respectively
+\[
+          (p+o(1))\,\lambda W_h/2,\qquad
+          (p+o(1))\,\lambda W_h .
+\]
+For $p=1$ the expected bound is attained to leading order by choosing
+between two total deterministic gcd programs with one fair bit.
+For general $p$ we allow an initial random choice of prescribed
+probability. The lower bounds apply even at fixed $G=h$, fixed
+positive gcd and any lower threshold on the inputs.
+\end{theorem}
+
+\begin{proof}
+Put $M=M_h$ with $h\ge1$. Take an ordinary table and one exceptional
+pair for each $d\in\level_h$, with budget $T=\lambda M$. This is
+large enough for Lemma~\ref{lem:exact}. Give the $M$ exceptional
+pairs equal weight. Fix the random tape.
+
+Follow the ordinary run up to $T$ calls, or until it stops. In the
+comparison model count a candidate when its code is first generated.
+In the zero-test model count it when its tag is first used as a
+divisor. Write $u$ for the number counted. The $j$-th distinct
+candidate counted costs at least $\lambda j$ calls. In the zero-test
+case this follows from Lemma~\ref{lem:record}, since the $j$ tags
+are also $j$ distinct terms in the recorded set.
+
+The corresponding exceptional run must execute through the counting
+call. This follows from the relabeling arguments above applied to
+the prefix before the call. If the ordinary run reaches $T$, assign the remaining
+ranks arbitrarily to the uncounted pairs and set $u=M$. This is
+valid since each of them has already cost $T$. In all other cases
+every uncounted pair costs at least $\lambda u$, including when a
+run fails or diverges. Therefore the mean over the pairs is at least
+\[
+     \frac{\lambda}{M}\left(\sum_{j=1}^u j+u(M-u)\right)
+            \ \ge\ \frac{\lambda(M+1)}{2M}u .
+\]
+Among any pairs left uncounted there is no possible success with
+comparisons, and at most one with the zero test. In the latter case
+only the tag of the returned value can succeed under the substitution
+of Lemma~\ref{lem:transfer}. If the ordinary computation runs forever
+without another call, so does each uncounted computation. Thus the
+expected completed rank count is at least $pM-1$ on averaging over
+the tape. This gives the asserted lower bound on the worst-case
+expectation, since $M/W_h\to1$. For a hard budget $t<T$, at most
+$\lfloor t/\lambda\rfloor+1$ pairs can succeed by time $t$ on
+each tape, by applying the same argument just through $t$ calls.
+If the ordinary run has used exactly $t$ calls, further cost-free
+steps can still select at most one extra successful tag. Averaging
+gives the other lower bound.
+
+For the upper bounds prepare all earlier terms and the needed
+orientations, as in Sections~\ref{sec:free} and~\ref{sec:upper}.
+Keep the least positive value with comparisons, or use the
+divisibility update with zero tests. Test the resulting candidate
+against both inputs. The total cost thus far is $o(W_h)$. If the
+test fails on a promised input, at least one term in $\level_h$
+gives $g$.
+
+Fix any order on that level and choose it or its reverse with equal
+probability. Evaluate in batches of at most $h$ terms, updating the
+candidate each time and verifying it after each batch. If necessary
+run Euclid at the end. Pick any one occurrence of $g$. Its mean
+position is $(M+1)/2$, and the program stops at latest at the end
+of its batch. Each term costs at most $\lambda$. The expected
+remaining cost is at most
+\[
+      \lambda\big((M+1)/2+h-1\big)+2\lceil M/h\rceil.
+\]
+The program is total even outside the promise. To obtain the expected
+bound for $p<1$, run it with probability $p$ and return an input
+otherwise. For the hard budget, after preparing and checking the
+earlier terms evaluate a uniformly chosen subset of $\lceil pM\rceil$
+terms of the last level and return the updated candidate. The chance
+of including the selected occurrence is at least $p$.
+\end{proof}
+
+In particular the deterministic lower bound for the zero test has
+the same leading term even if correctness is required only on the
+promise. In fact at most one call is lost from \eqref{eq:lower}.
+Run on an ordinary table with $T=W_h+M_h$ until $T-1$ calls.
+Before then, any return would have to serve all untested cases.
+At most one can be served, and its tag must already have been
+generated. All other tags have been used as divisors. This forces
+$\terms_h\subseteq\codes$ and $\card{\tested}\ge M_h-1$, contradicting
+Lemma~\ref{lem:record}. Failure or divergence would transfer to an
+untested case as well. A still untested case therefore forces at
+least $T-1$ calls.
+
+\section{Verification and limits}\label{sec:verification}
+
+The Lean proofs use the namespace \texttt{ShortGCD.Search} and the
+directory \texttt{ShortGCD/Search/}. The model with free comparisons
+uses a list of adaptive commands. Each chooses three indices from
+the current order and zero and one observations. Storing all results
+at fresh locations preserves the entire history. The lower bound
+even excludes having the gcd at \emph{any} location, with no charge
+for finding it there. The upper bound identifies the least positive
+value on a finite set of locations.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Files & Main statements or constructions\\
+\midrule
+\texttt{Count}, \texttt{Graphs} & \texttt{terms\_cover}, \texttt{level\_growth}, \texttt{factorial\_bounds}\\
+\texttt{Diagram}, \texttt{Free}, \texttt{Cost} & \texttt{realize}, \texttt{chart}, \texttt{exact\_cost}\\
+\texttt{Rename}, \texttt{Query} & \texttt{Query.simulate}, \texttt{Query.hard}\\
+\texttt{Minimax} & \texttt{Query.minimax}, \texttt{Query.exact\_level}, \texttt{Query.least\_positive}\\
+\texttt{Tags}, \texttt{Probe} & \texttt{Record.missed}, \texttt{Chart.probe}\\
+\texttt{Transport}, \texttt{Recursive} & \texttt{tests}, \texttt{recursive}, \texttt{factorial}\\
+\texttt{Play}, \texttt{Plan}, \texttt{Order} & Compiling conditional plans with a remainder budget\\
+\texttt{Sort}, \texttt{FinalLayer}, \texttt{Select} & \texttt{Context.generate}, \texttt{Context.finish}\\
+\texttt{Programs}, \texttt{Ratio} & \texttt{registers}, \texttt{sandwich}, \texttt{error}, \texttt{ratio}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Run \texttt{./scripts/check.sh remainder-search} to check these
+proofs.
+Selected statements are exported with their dependencies by
+\texttt{./scripts/replay.sh remainder-search}. The separate counting
+script \texttt{scripts/check\_search.py} compares enumeration through
+size eight with the postorder count of \cite{trees}. The analytic
+equivalent, tree interpretation and Section~\ref{sec:random}
+are separate written arguments.
+
+The lower bound concerns the search for a short generation.
+The arithmetic construction prescribes an entire table for a finite
+time interval and gives no economical bound on the input bit length.
+Conversely the code and storage in the upper bound may grow very
+quickly with $h$. Theorem~\ref{thm:main} leaves open the exact finite
+values of $Z_h$ and the cost of a single program optimized across
+all cutoffs.
+
+\begin{thebibliography}{9}
+\bibitem{book} Y.~N. Moschovakis.
+\emph{Abstract Recursion and Intrinsic Complexity}.
+Cambridge University Press, 2019.
+\href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf}{Author-hosted text}.
+\bibitem{oeis} A. Szymczak.
+\href{https://oeis.org/A255841}{Sequence A255841}.
+The On-Line Encyclopedia of Integer Sequences, 2015.
+\bibitem{certificates} The \texttt{remainder-complexity} project.
+\emph{The exact cost of certifying a greatest common divisor}.
+Companion research draft, \texttt{paper/remainder-certificates.tex}.
+\bibitem{trees} The \texttt{remainder-complexity} project.
+\emph{Leading constants for trees with shared subtrees}.
+Companion research draft, \texttt{paper/shared-subtrees.tex}.
+\bibitem{seeded} The \texttt{remainder-complexity} project.
+\emph{Deterministic sublogarithmic gcd by remainders}.
+Companion research draft, \texttt{paper/seeded-gcd.tex}.
+\end{thebibliography}
+\end{document}

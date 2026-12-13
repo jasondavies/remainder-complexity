@@ -1,0 +1,5 @@
+Floor checked 305 boundary cases by replaying 13905 remainder calls. 94 shifts and 147 corrections.
+Gcd checked 33974 rounds with 4953 quotient digits and 206 transfers.
+Reader checked 1152 positions at a fixed base, 396 shifted dividends and 273 reciprocal corrections.
+Reader checked 1152 positions across a base change, 396 shifted dividends and 273 reciprocal corrections.
+Renewal checked two successive reductions from 678 generated entries and replayed 50604 remainder calls, including 51 arithmetic outputs.

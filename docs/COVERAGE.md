@@ -1,0 +1,152 @@
+# Mathematical scope and formal coverage
+
+[Claim map](CLAIMS.md) · [Theorem index](THEOREMS.md) · [Verification](VERIFICATION.md) · [Sources](SOURCES.md)
+
+## How to read the audit
+
+Start with the [claim map](CLAIMS.md) for the **numbered results**.
+It records the status of every theorem, lemma, proposition and corollary
+in the TeX manuscripts, including appendices. For each one compare the
+quantifiers, initial data, allowed operations, cost convention and
+conclusion with the linked Lean types. The labels have the following
+meaning.
+
+* **Lean** covers the statement in the indicated model, sometimes by
+  equivalent integer inequalities, elementary substitutions or a
+  combination of results. A paper may give a different proof.
+* **Mixed** identifies an additional written deduction, a separate
+  implementation argument, a change of model or a stronger statement
+  than the one formalized.
+* **Written** relies on the manuscript for the argument. These claims
+  require review even after all scripts succeed.
+
+The status of a paper's main theorem does not transfer automatically
+to every intermediate estimate. Conversely, a more general written
+lemma can have a narrower application proved directly in Lean.
+The [claim ledger](../validation/claims.json) records the editorial
+judgment. Mechanical checks locate the cited results, verify the import
+closures and require all cited theorem and lemma names to appear in the
+paper's full replay selection. They cannot establish that an informal
+model is faithfully represented by a Lean type.
+
+## Programs and certificates
+
+* **[Deterministic gcd](../paper/seeded-gcd.pdf).** The fixed finite
+  program, all-input correctness, reduced-size bound, Euclidean
+  comparison, recursive refutation and transition estimates are in Lean.
+  The [small instruction set](../ShortGCD/Primitive.lean) has no arithmetic
+  constants. Execution fuel is a bound supplied to the semantics. It
+  cannot be read by the program. The proofs include the cost of finding
+  a starting interval. Some arithmetic, sampling and renewal lemmas are
+  stated more generally in the paper than in the compiled implementation.
+  The appendix on simpler deterministic and randomized searches is
+  written. Its probability calculation is separate from the deterministic
+  theorem. The [guide](../paper/deterministic-proof.md) also discusses an
+  alternate implementation and the distinct one-pass and two-pass
+  streaming statements.
+* **[Fixed-register nondeterminism](../paper/fixed-register-gcd.pdf).**
+  One program works for all requested savings under minimum successful
+  cost. Every converging computation returns the gcd. In the guarded
+  version every branch terminates, and the fast bound still concerns a
+  best branch. The transfer theorem includes the seven extra registers.
+* **[Exact certificates](../paper/remainder-certificates.pdf).**
+  The classification, comparison and program costs are pointwise. The
+  program attaining a minimum may depend on the input. In the marked
+  certificate argument the proof that the zero test can be supplied is
+  explained in the text. [The note on decision costs](../paper/exact-certificates.md)
+  spells out the distinction between the predicate requiring positive
+  inputs and `Nat.Coprime`. Cost counts facts, with tests free.
+* **[Fibonacci and Lucas pairs](../paper/lucas-gcd.pdf).** The bound
+  includes the deterministic search and does not assume that the index
+  or the common multiplier is given. The exact generation thresholds
+  concern a single pair. Parallel rounds extend a set of available
+  values. They charge no work for the other calls in that round.
+* **[Search](../paper/remainder-search.pdf).** The promise is an upper
+  bound on generation cost. Deterministic minimax and counting results
+  include the zero-budget case where appropriate. The randomized
+  expected-cost and hard-budget results use a written random-tape
+  argument. The [leading constants](../paper/shared-subtrees.pdf) are
+  a separate written development. The finite recurrence and symbolic
+  Airy calculations provide checks of examples and expansions only.
+
+## Generation, depth and lower bounds
+
+* **[Packed divisors](../paper/packed-divisors.pdf).** The unrestricted
+  upper bound, the reduced version and the single-graph counterexample
+  are proved in Lean. The formal path uses rational slopes, indexed
+  prefixes, integer thresholds and explicit word operations. The paper
+  also presents general real and set formulations. The counting result in
+  Section 7 also has a formal proof via the sharper frequency charge.
+  The direct proof using harmonic sums is given in the paper.
+  The [distributional corollary](MOMENTS.md)
+  counts only optimal productive hits for its lower estimate.
+* **[Histories and divisor ranks](../paper/quotient-chains.pdf).**
+  The product bound charges one compatible pair of descriptions.
+  The choices of asymptotic budgets for general families are explained
+  in the paper. The weighted forward and backward bounds cannot yield
+  the proposed unrestricted per-graph power saving. The last-operation
+  claim for shifted primes is formal. The size estimate for that family
+  is a separate written use of [prime distribution results](SOURCES.md#arithmetic-and-storage).
+* **[Relative slopes](../paper/lower-bounds.pdf).** The finite exceptional
+  count and the uniform per-denominator consequence are formal. The
+  three-recent-values result and the width argument with cumulative
+  losses are written. A restriction to recent values is stronger than
+  a restriction on the number of live registers.
+* **[Six moves](../paper/six-moves.pdf).** The interval restriction,
+  move costs, strict positivity, arbitrary target sets of the indicated
+  size and conditioning on coprimality are part of the statements.
+  The transfer to real quotient crossings is for general fixed graphs.
+  The capacity estimate used with it is for the six moves. The grid
+  argument applies to composite as well as prime first inputs.
+* **[Two registers](../paper/two-register-generation.pdf).** The
+  almost-all result concerns schedules on two live slots even with free
+  input reloads. The path equivalence is formalized for every positive
+  target below the smaller input and every set of protected inputs.
+  The individual separations distinguish zero reloads, one last read,
+  unlimited reads, a third register and unrestricted parallel closure.
+* **[Register hierarchy](../paper/register-hierarchy.pdf).** The
+  construction controls every schedule through a finite horizon. It
+  realizes exact minima for all the widths on the same input. A
+  capacity counts live numbers and permits overwriting an operand.
+  Neither the symbolic table nor the CRT realization gives a lower
+  bound on every unrestricted graph at a fixed bit length.
+* **[Closure and lookup](../paper/closure-and-lookup.pdf).** These
+  stages allow additional integer operations and constants. The Pell
+  lower bound applies even to the full integer closure. The lookup
+  construction charges arithmetic depth with free tests and selection.
+  The formal syntax allows nested conditionals in operands and tests.
+  The embedding preserves the depth of the constructed tables.
+  Statements about a single term for a given finite square allow the
+  term to depend on the square. The paper explains how to pass from
+  the integer inequalities to numerical limiting coefficients.
+
+## Expressiveness
+
+* **[Recursion](../paper/recursion-over-remainders.pdf).** The explicit
+  separation, its Boolean and selector versions, the numerical space
+  theorem and unary elimination are formalized. The comparison between
+  the book's full pointed vocabulary and the finite syntax in Lean is
+  made in the paper.
+* **[Marked trees](../paper/marked-trees.pdf).** The domain is a total
+  pointed structure with exactly one mark per tree. The lower bound is
+  for deterministic programs in the specified syntax and includes the
+  saved-register stack. The manuscript describes how to compile the
+  register expressions of the book into that syntax.
+
+## Supplements and evidence
+
+The [foundations note](FOUNDATIONS.md) describes the earlier
+certificate models, refutations, finite program family and examples.
+The general theorem identifying a best uniform process is cited
+externally. The [moment note](MOMENTS.md) distinguishes the valid
+conditional reduction from the false distributional bound. The other
+Markdown notes are reading aids and extended arguments. Their prose,
+unnumbered computations, historical comments and open questions have
+no blanket Lean status. The checks are deterministic at the recorded
+settings. Numerical searches do not certify universal quantifiers.
+
+The local verification covers the pinned Lean sources, the exported
+terms and their dependencies, the recorded computational outputs and
+the integrity of the documentation. It cannot establish priority or
+novelty, substitute for mathematical peer review, or verify the output
+of every possible Lean toolchain or typesetting engine.

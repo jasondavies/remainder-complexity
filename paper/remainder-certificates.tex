@@ -1,0 +1,718 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={The exact cost of certifying a greatest common divisor},
+  pdfsubject={Remainder certificates, pointwise complexity and register bounds}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small The exact cost of certifying a gcd}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\lcm}{\operatorname{lcm}}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\pathfacts}{\mathcal E}
+\newcommand{\rems}{\mathcal F}
+\newcommand{\markset}{\mathcal S}
+\title{\bfseries The exact cost of certifying a greatest\\common divisor}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Starting with $a>b>0$, let $G$ be the fewest remainder calls needed
+to obtain their gcd and let $\ell$ count Euclidean divisions through
+the last exact division. The least number of remainder facts that
+certify the gcd with zero tests is $\min(\ell,G+2)$. Even free
+comparisons of all values do not lower this cost. Any certificate
+with at most $G+1$ facts consists of precisely the Euclidean divisions.
+
+The same minimum holds over correct programs at a given input.
+A total deterministic program tailored to that input attains it.
+With two registers, however, every successful run needs all $\ell$
+calls. One fixed three-register program can take just four calls
+at arbitrarily large $\ell$. We also determine all possible costs
+at each $\ell$ and each positive gcd. The proofs are formalized
+in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:verification} lists the Lean statements.
+
+\section{The price of knowing that a value is the gcd}\label{sec:intro}
+
+Suppose two natural numbers $a>b>0$ are available. One call
+adjoins $x\rem y$, the least nonnegative remainder of $x$ modulo
+$y$, for available $x,y$ with $y>0$. We can retain all previously
+obtained numbers. Put $g=\gcd(a,b)$. The generation cost $G(a,b)$
+is the fewest calls that make $g$ available. In choosing those
+calls we may use everything we know about the input.
+
+For example, $13\rem 5=3$ and $13\rem 3=1$. Someone who knows
+that the last result is $1$ can stop here. A program that can
+only test for zero needs more information. On the inputs $8,5$
+the same two calls give $3,2$. Both runs have the same strict
+order on the four values, but the second output is wrong.
+How much more evidence does a correct answer require?
+
+We use the intrinsic complexity of Moschovakis
+\cite[\S\S4D--4F]{mosch}. Write $H_0$ for the minimum number of
+remainder facts in a certificate of the gcd when tests for zero
+are allowed. We give the precise definition in
+Section~\ref{sec:diagrams}. Write $\ell(a,b)$ for the number of
+ordinary Euclidean divisions, including the exact one. Thus
+$\ell(x,0)=0$ and $\ell(x,y)=1+\ell(y,x\rem y)$ for $y>0$.
+Let $\pathfacts(a,b)$ be the set of these $\ell$ remainder facts.
+
+\begin{theorem}[Exact cost and rigidity]\label{thm:exact}
+For $a>b>0$,
+\begin{equation}\label{eq:exact}
+  H_0(a,b)=\min\{\ell(a,b),G(a,b)+2\}.
+\end{equation}
+Every certificate with at most $G(a,b)+1$ remainder facts has
+remainder set $\pathfacts(a,b)$. Both assertions hold even if a
+certificate can record the complete order on its values for free.
+\end{theorem}
+
+A Euclidean run generates $g$ just before the exact division.
+In particular $G\le\ell-1$. Theorem~\ref{thm:exact} says that one
+additional call suffices precisely when ordinary Euclid already
+generates $g$ optimally. Saving one call during generation can
+therefore produce a tie in verification. The pair $(13,5)$ has
+$(\ell,G,H_0)=(4,2,4)$. The pair $(21,8)$ has $(5,2,4)$, using
+$21\rem 8=5$ and $21\rem 5=1$.
+
+\begin{theorem}[Pointwise program cost]\label{thm:program}
+Consider recursive programs over remainder and the zero test.
+Every successful computation of any such program partially correct
+on $a>b>0$ uses at least $H_0(a,b)$ remainders, even with
+nondeterminism and unrestricted recursion. For each fixed pair
+there is a deterministic program, total and correct on all pairs,
+that achieves equality on the selected pair. It can use at most
+$\max(2,H_0-1)$ registers and $2H_0+2$ register instructions on
+that pair. Its translation into deterministic tail recursion
+preserves the remainder count.
+\end{theorem}
+
+The order of the quantifiers matters. The optimizing program in
+Theorem~\ref{thm:program} may depend on $(a,b)$. A separate result
+\cite{seeded} gives one fixed deterministic program with
+sublogarithmic worst-case time in the larger input. Here the
+purpose of the program construction is to identify the pointwise
+minimum exactly.
+
+We obtain two further classifications. At each prescribed $\ell$
+and $g$ the possible values of $G$ are all integers from
+$\min(2,\ell-1)$ to $\ell-1$ (Section~\ref{sec:spectrum}).
+With two registers Euclid is pointwise optimal even in its
+instruction count under totality. Three registers suffice for
+unbounded savings (Section~\ref{sec:two}).
+
+\section{Remainder diagrams}\label{sec:diagrams}
+
+A remainder diagram $\rems$ is a finite set of true facts
+$(x,v,z)$ with $v>0$ and $z=x\rem v$. A vertex is reachable
+if it is an input or follows by a finite sequence of facts whose
+operands have already been reached. Both operands of every fact
+must be reachable. This excludes extra isolated witnesses.
+A diagram may be supplemented with true zero tests on reachable
+vertices, and in Section~\ref{sec:one} with tests for one.
+Only the remainder facts count.
+
+A realization assigns a natural number $\pi(x)$ to each vertex,
+preserving all recorded tests and satisfying
+\[
+     \pi(v)>0,\qquad \pi(z)=\pi(x)\rem\pi(v)
+         \quad ((x,v,z)\in\rems).
+\]
+A gcd certificate reaches $g$ and forces the identity
+\begin{equation}\label{eq:verify}
+    \pi(g)=\gcd(\pi(a),\pi(b))
+\end{equation}
+in every realization. The generated formulation agrees with the
+book's finite partial substructures, as proved in
+\texttt{BookCertificates.lean}. We use no assumption of injectivity
+in this definition.
+
+For the lower bound, allow even the order of every pair of
+vertices to be tested. It will suffice to consider $\pi$ strictly
+increasing on the whole integer interval $[0,a]$ with $\pi(0)=0$.
+All reachable vertices lie in this interval, so such maps preserve
+all zero tests, equalities and comparisons. Call a diagram reaching
+$g$ that forces \eqref{eq:verify} for these maps
+\emph{order sufficient}.
+
+\begin{lemma}\label{lem:basic}
+In every realization the gcd of the two input images divides
+every reachable image. If $I$ is the set of distinct positive
+results other than the two inputs in a diagram reaching $g$, then
+$G\le\abs{I}$. Finally $H_0\le\min(\ell,G+2)$.
+\end{lemma}
+\begin{proof}
+The divisibility claim follows by induction since a common divisor
+of two operands divides their remainder. For the second claim keep
+just the first production of each positive non-input value in a
+derivation of $g$. Producing a positive value never requires zero.
+
+A shortest generation certifies the answer after adjoining
+$a\rem g=0$ and $b\rem g=0$ and testing the zero. The two facts
+give one divisibility in \eqref{eq:verify}, and the first claim
+gives the other. Alternatively record the Euclidean run and test
+its final zero. In every realization the gcd is invariant through
+each division, and the last positive vertex in the original run
+is $g$.
+\end{proof}
+
+\section{An exact divisibility rule}\label{sec:mark}
+
+A \emph{strict exact division} is a fact $(x,v,0)$ with $x>v$.
+This leaves out self-remainders and zero dividends. Suppose that
+all strict exact divisions have the same divisor $y>0$, allowing
+also the case that there are none. We first show how to realize
+a chosen pattern of divisibilities by the image of $y$.
+
+\begin{lemma}[Increasing realizations]\label{lem:crt}
+Fix $N$ at least $y$ and every operand of the diagram. Suppose
+$c\colon [0,N]\cap\N\to\{0,\ldots,y\}$ has
+$c(i)=i$ for $i<y$, $c(y)=0$, and
+\begin{equation}\label{eq:rule}
+    (x,v,z)\in\rems,\quad v<x,\quad c(v)=0
+       \quad\Longrightarrow\quad c(x)=c(z).
+\end{equation}
+There is a strictly increasing realization $\pi$ on this interval
+with $\pi(0)=0$ and
+\[
+ \pi(y)\mid\pi(i)\ \Longleftrightarrow\ c(i)=0 .
+\]
+For distinct positive $i,j$ with $i\ne y$, we have
+$\pi(i)\nmid\pi(j)$.
+\end{lemma}
+\begin{proof}
+Build the labels in increasing index order. The only equations
+to address when choosing $\pi(x)$ are those with dividend $x$
+and $v<x$. If $x<v$, the result is $x$ in any increasing
+realization. For $x=v$ the result is zero.
+
+First choose $\pi(1),\ldots,\pi(y)$ strictly increasing, greater
+than one and pairwise coprime. For $v<x$ prescribe the residue of
+$\pi(x)$ modulo $\pi(v)$ to be $\pi(z)$ if $(x,v,z)$ is recorded,
+and $1$ otherwise. Here every recorded $z$ satisfies $0<z<v$,
+since a strict exact division would require $v=y$. All the
+prescribed residues are coprime to their moduli, so the Chinese
+remainder theorem gives arbitrarily large choices maintaining
+the induction.
+
+Put $K=\pi(y)$ and interpret colors by
+\[
+  m(i)=
+  \begin{cases}
+     \pi(c(i)) & c(i)<y,\\
+     1 & c(i)=y .
+  \end{cases}
+\]
+Every nonzero $m(i)$ is coprime to $K$. Maintain for $i>0$
+\begin{equation}\label{eq:factor}
+ \pi(i)\equiv m(i)\pmod K,\qquad
+ \pi(i)=
+ \begin{cases}
+   Kt_i& c(i)=0,\\
+   t_i& c(i)\ne0 .
+ \end{cases}
+\end{equation}
+The $t_i$ are pairwise coprime and coprime to $K$, with
+$t_y=1$ and $t_i>1$ for all other $i$. The first part of the
+construction already satisfies these requirements.
+
+For $x>y$ prescribe, simultaneously,
+\begin{align*}
+ \pi(x)&\equiv
+ \begin{cases} K & c(x)=0,\\ m(x)&c(x)\ne0\end{cases}
+                    &&\pmod{K^2},\\
+ \pi(x)&\equiv
+ \begin{cases}\pi(z)&(x,v,z)\in\rems,\\
+               1&\text{otherwise}\end{cases}
+                    &&\pmod{t_v}\qquad (0<v<x).
+\end{align*}
+These moduli are pairwise coprime. For $z>0$, the inequality
+$z<v$ makes $\pi(z)$ coprime to $t_v$ by \eqref{eq:factor}.
+For $z=0$ we have $v=y$, so $t_v=1$. Choose a solution larger
+than all previous labels. In the case $c(x)=0$ its quotient by
+$K$ is $1$ modulo $K$, which explains using $K^2$ in the first
+line. In both cases \eqref{eq:factor} and the coprimality
+conditions continue to hold.
+
+For a recorded fact with $c(v)=0$, rule \eqref{eq:rule} supplies
+the congruence modulo $K$ as well as the one modulo $t_v$.
+Thus in every case we have the required congruence modulo
+$\pi(v)$, and $\pi(z)<\pi(v)$ gives the actual remainder.
+Finally $t_i>1$ divides $\pi(i)$ and is coprime to $\pi(j)$
+when $i\ne y$ and $0<j\ne i$. This proves the last assertion.
+\end{proof}
+
+Mark $0,g$ and apply the following rule in both directions until no new mark appears.
+\begin{equation}\label{eq:mark}
+ (x,v,z)\in\rems,\quad v\text{ marked}
+   \quad\Longrightarrow\quad
+   (x\text{ marked}\ \Longleftrightarrow\ z\text{ marked}).
+\end{equation}
+The intended meaning is divisibility of the image by $\pi(g)$.
+
+\begin{proposition}[Completeness of marking]\label{prop:mark}
+Every order sufficient diagram on $a>b>0$ has a strict exact
+division. If all such divisions use the same divisor, it is $g$
+and the marking rule reaches both inputs. Conversely, whenever
+both inputs are marked in a diagram reaching $g$, recording
+the zero test on zero suffices to certify the gcd. The converse
+places no restriction on the divisors of exact divisions.
+\end{proposition}
+\begin{proof}
+Suppose all strict exact divisions use $y$. Take $c(i)=i\rem y$,
+which satisfies \eqref{eq:rule} by reduction modulo a divisor.
+If $g\ne y$, Lemma~\ref{lem:crt} gives $\pi(g)\nmid\pi(a)$
+since $g\le b<a$, contradicting \eqref{eq:verify}. If there are
+no strict exact divisions we can choose $y=a$, also impossible.
+
+Now $y=g$. Let $\markset$ be any closed set of marks containing
+$0,g$. Use the color $i$ below $g$, and at and above $g$ use
+color $0$ on marked vertices and $g$ on the others. Every
+positive reachable value is at least $g$ by divisibility, so
+\eqref{eq:mark} gives \eqref{eq:rule}. The realization of
+Lemma~\ref{lem:crt} forces both input colors to vanish. This
+applies in particular to the least closed set.
+
+Conversely, in any realization with $\pi(0)=0$ the vertices
+whose images are divisible by $\pi(g)$ form a closed set
+containing $0,g$. If it contains the inputs, \eqref{eq:verify}
+follows from Lemma~\ref{lem:basic}. For the first new positive mark, a fact with divisor $g$
+needs a marked remainder below $g$, necessarily zero. Thus zero
+is reachable when both inputs are marked.
+\end{proof}
+
+\section{Reading the certificate backwards}\label{sec:rigid}
+
+\begin{proof}[Proof of Theorem~\ref{thm:exact}]
+Let $\rems$ be order sufficient with $\abs{\rems}\le G+1$.
+Lemma~\ref{lem:basic} gives at least $G$ distinct positive
+non-input results, and Proposition~\ref{prop:mark} supplies a
+result zero. Consequently $\abs{\rems}=G+1$, the results are
+all different and neither input occurs as a result. The unique
+zero fact has the form $(x,g,0)$ with $x>g$.
+
+Start with this fact as a one-step Euclidean suffix. In general
+suppose $x>y>0$, $\gcd(x,y)=g$ and $\pathfacts(x,y)\subseteq\rems$.
+Mark the set
+\[
+      S=\{x,y\}\cup\{z:(u,v,z)\in\pathfacts(x,y)\}.
+\]
+It contains $0,g$. Its largest two vertices are $x,y$ and every
+other member has a unique producing fact, already in the suffix.
+
+\emph{No result below $y$ is missing from $S$.}
+To see this, retain only the suffix facts and facts with result
+at least $y$. We can still reach $x,y$, since each operand of a
+remainder is at least its result. The retained suffix then reaches
+$g$. If any positive result below $y$ lay outside $S$, this would
+use fewer than $G$ distinct positive non-input results. This
+contradicts Lemma~\ref{lem:basic}.
+
+\emph{The only possible new mark is an immediate predecessor.}
+For $(w,v,z)\in\rems$ with $v,w\in S$, either the remainder
+equals $w$, it is zero, or $w>v$ and $z<v\le y$. In every case
+$z\in S$. In the other direction, suppose $v,z\in S$ but
+$w\notin S$. If $z$ is a suffix result, the uniqueness of its
+producing fact would put $w$ in $S$. Since $z<v\le x$, this
+leaves only $z=y$ and $v=x$. Necessarily $w>x$, and
+$(w,x,y)$ extends the Euclidean suffix by one division.
+
+The largest vertex increases to at most $a$. At a stop, $S$ is
+closed and contains $a,b$ by Proposition~\ref{prop:mark}. Neither
+is a result, so $x=a$ and $y=b$. Thus $\pathfacts(a,b)\subseteq\rems$,
+with equality since $G+1\le\ell$. Lemma~\ref{lem:basic} gives the formula.
+\end{proof}
+
+\section{From diagrams to programs}\label{sec:program}
+
+A recursive program uses variables, binary remainder, a conditional
+on zero and finitely many internal functions with finitely many
+bodies. Calls are by value. Only remainders are charged. Partial
+correctness requires every successful run in the domain to return
+the gcd. Some choices may diverge or encounter undefined operations.
+
+The register version has a fixed finite table. A command copies a
+register or writes one remainder to a register and jumps, or branches
+on a zero test. A halt returns a register or a remainder. There are
+no numerical literals. The initial values are projections of the
+two inputs. The matching programs below use only zero tests,
+remainder assignments and halts returning registers. Each of these
+instructions costs one when measuring time. We use the models
+of \cite[Chapter~2]{mosch}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:program}]
+In a successful computation record each distinct remainder fact
+once. The resulting diagram is generated and reaches the answer.
+A strictly increasing realization fixing zero permits the very same
+computation on the new inputs, with the same choices of bodies.
+Indeed variables have the corresponding values, each remainder
+has the prescribed result, zero tests take the same branches, and
+each function call receives the corresponding argument tuple.
+This induction on a finite evaluation tree allows nested calls.
+The new inputs satisfy the strict promise. Partial correctness gives
+\eqref{eq:verify}, proving the lower bound by Theorem~\ref{thm:exact}.
+The two-stack semantics of \cite[Table~1, p.~75]{mosch} give the same
+remainder count.
+
+For attainment, if $\ell\le G+2$ take ordinary Euclid with two
+registers and an initial zero test on the divisor. It uses
+$2\ell+2$ instructions, counting the halt, and works in either
+order, also on zero inputs.
+
+Otherwise $\ell\ge3$. Write $r=a\rem b$. We have $0<g<r<b$
+since $r=0$ or $r=g$ would end the run within two divisions.
+Consider a shortest generation of $g$. Every result is positive,
+new and distinct from the inputs. Thus the first call is
+$a\rem b$, since it is the only way to get a new positive result.
+The second uses $r$ as divisor for the same reason. In particular
+$G\ge2$.
+
+Hardwire the operand indices of this generation into a program
+with $G+1$ registers. On actual inputs $A,B$ it first tests $B$
+and returns $A$ if $B=0$. For $B>0$ it writes $R=A\rem B$ to
+the third register. Keep $A,B,R$ until the last generating call.
+Every nonfinal remainder goes to a fresh register. Before each
+call test its divisor. On a zero divisor after the first call,
+switch to Euclid on the untouched inputs. Otherwise the last
+generating call writes its result $c$ over $A$. Now $R>0$,
+since it passed the second call's divisor test.
+
+Compute $\gcd(R,c)$ in place and then take its gcd with $B$.
+These steps are correct on every pair, since
+\[
+   \gcd(B,\gcd(R,c))=\gcd(\gcd(A,B),c)=\gcd(A,B).
+\]
+Every generated number is a multiple of the input gcd. All reads use initialized registers.
+
+On the selected pair, $c=g$ and each of the final two loops takes
+one division. The first starts with a zero test on $c$ and exits
+after testing the remainder. Its result is positive on every
+input reaching the second loop, so the second loop starts with
+a division. Including the halt these loops take six instructions
+in total. The generation used $2G$ instructions, giving
+$2G+6=2H_0+2$ and $G+1=H_0-1$ registers. For the recursive version
+make each line a function of the register tuple and each jump a
+tail call. With variable arguments except for the single updated
+slot, this preserves the remainder count.
+\end{proof}
+
+\section{The role of a test for one}\label{sec:one}
+
+Let $H_1$ be the intrinsic gcd cost when tests for one are allowed
+as well as tests for zero. Let $C$ denote the intrinsic cost of
+deciding coprimeness with both tests. A decision certificate
+forces the same truth value of the assertion that the two inputs
+are positive and coprime. It need not designate an output vertex.
+
+\begin{theorem}\label{thm:one}
+For all natural inputs,
+\[
+ C(a,b)=H_1(a,b)=
+ \begin{cases}
+   G(a,b)&\gcd(a,b)=1,\\
+   H_0(a,b)&\gcd(a,b)\ne1 .
+ \end{cases}
+\]
+All costs vanish on ties and zero inputs. For distinct positive
+inputs in either order, \eqref{eq:exact} uses the division count
+on the sorted pair. Even allowing free comparisons of all observed
+values cannot lower any of the three intrinsic costs.
+\end{theorem}
+\begin{proof}
+Zero inputs and ties follow from tests on the inputs alone.
+The certificates are symmetric in the names of the two inputs.
+Assume $a>b>0$. In this domain a gcd certificate with one-tests
+decides coprimeness after testing $g$ for one and the inputs for
+zero, so $C\le H_1$.
+
+If $g=1$, a decision certificate must reach $1$. Otherwise
+doubling every vertex preserves all tests including order but
+changes the answer. Conversely generating $1$ and testing it
+suffices to certify the gcd by Lemma~\ref{lem:basic}.
+
+Suppose $g>1$. All reachable vertices are multiples of $g$.
+A negative decision certificate must reach $g$, since otherwise
+dividing the diagram by $g$ would preserve all tests and yield
+coprime inputs. Take any increasing realization $\pi$ preserving
+its remainder facts and fixing zero. Put $d=\gcd(\pi(a),\pi(b))$.
+It divides every reachable image. If $\pi(g)>d$, every positive
+reachable image is strictly larger than $d$, since $g$ is the
+least positive reachable vertex. Dividing these images by $d$
+therefore preserves order, the remainder equations and all
+zero and one tests, but makes the inputs coprime. This is
+impossible. Hence $\pi(g)=d$, proving order sufficiency.
+By Theorem~\ref{thm:exact}, $C\ge H_0$, and $H_1\le H_0$
+is immediate.
+\end{proof}
+
+For example, let $F_0=0,F_1=1$ and $F_{i+2}=F_{i+1}+F_i$.
+For $g\ge1$ and $N\ge3$, write $p_d=\lceil2^{d+1}/3\rceil$.
+The exact generation threshold for $(gF_N,gF_{N-1})$ is
+$G\le d$ if and only if $N\le p_d+2$ \cite{lucas}.
+Since $\ell=N-2$, we obtain
+\[
+ H_0\le d
+ \quad\Longleftrightarrow\quad
+ N\le d+2\quad\text{or}\quad
+     \bigl(d\ge2\ \text{and}\ N\le p_{d-2}+2\bigr).
+\]
+This is also the decision threshold when $g>1$.
+
+\section{What two registers force}\label{sec:two}
+
+Here a nondeterministic line may offer a finite list of alternative
+commands. When we require totality, every offered command must be
+defined, no run may get stuck and all choices must terminate with
+the correct result. Only zero tests and constant Boolean branches
+are allowed. The two registers initially hold the two inputs.
+
+\begin{theorem}\label{thm:two}
+On every $a>b>0$, each successful run of a partially correct
+two-register program uses at least $\ell(a,b)$ remainders.
+If totality is required on strict positive pairs, the least
+instruction count is $2\ell+1$. If totality is required also at
+$(1,0)$, the least count is $2\ell+2$. These time bounds include
+the halt and hold for every branch. The upper bounds use ordinary
+deterministic loops.
+\end{theorem}
+\begin{proof}
+Call a program point admissible in a given orientation if every
+success there is correct for every pair $x>y>0$ with $x$ in
+the indicated register. The entry is admissible. An admissible
+point cannot halt immediately, since no register or single
+remainder gives the gcd at $(5,3)$. A branch takes the same
+direction on all strict positive pairs, so it preserves
+admissibility. Fix an assignment on a successful run.
+
+On strict positive pairs a term is one of $x,y,0,x\rem y$.
+Losing one of the two values by a copy or by writing zero is
+impossible. Every successful suffix replays after doubling both
+registers, with its output doubled. If only $x$ survives, the
+doubled state occurs from $(2x,1)$. If only $y$ survives it
+occurs from $(2y+1,2y)$. In either case the required answer is $1$.
+
+The more delicate possibility is to keep $x$ and overwrite $y$
+by $r=x\rem y$. In the succeeding computation all values are at
+most $x$. Put
+\[
+       q=x+1,\qquad w=x+qr\,x!,\qquad B=w-r .
+\]
+Replacing $x$ everywhere in this suffix by $w$ preserves the
+calculation. A division of $x$ by a smaller positive value has
+the same remainder because the increment is a multiple of every
+such divisor. A smaller dividend divided by $x$ remains
+unchanged, and the self-remainder stays zero. All tests agree.
+
+Scale the resulting suffix by $q$. It starts at $(qw,qr)$ and
+its answer is a multiple of $q$. But $B>qr$ since $x>r$, so
+\[
+       qw=qB+qr,\qquad qw\rem B=qr.
+\]
+Thus the same state occurs after the chosen assignment on
+$(qw,B)$, a strict positive pair. We have
+$B\equiv x-r\pmod q$ and $0<x-r<q$, contradicting divisibility
+of the answer by $q$. This includes $r=0$.
+
+It follows that an assignment on a successful run either leaves
+the state unchanged or replaces $x$ by $x\rem y$. In the latter
+case the next point is admissible in the opposite orientation.
+Every strictly ordered pair $(u,v)$ occurs after the assignment
+on $(u+v,u)$, with the same gcd. Induction now forces each
+Euclidean division, including the final exact one.
+
+Under totality the same propagation applies to all choices.
+After a productive division the next point is also defined at
+$(1,0)$ in the new orientation, by taking the preimage $(2,1)$.
+A further productive division would be undefined on this
+boundary, and a halt is impossible on the positive domain.
+An assignment acting as the identity on all positive pairs also
+acts as the identity at this boundary. Indeed it copies the
+destination or uses the smaller value modulo the larger one.
+Constant branches cannot separate the states either. Consequently
+a genuine zero test is necessary after each productive division,
+also after the last one. If the boundary was present at entry a
+test is required there as well. Counting the assignments and
+halt gives the claimed lower bounds. A loop alternating the
+two registers, with an initial test exactly when required,
+attains them.
+\end{proof}
+
+\section{Three registers and all intermediate costs}\label{sec:spectrum}
+
+\begin{theorem}\label{thm:three}
+One deterministic three-register program is correct on all pairs
+and takes exactly four remainders in at most ten instructions on
+examples of every Euclidean length $n\ge4$ and every prescribed
+gcd $g>0$. The examples have larger input less than $g2^{2n}$.
+More generally any fixed tail $(b,r)$ with $b>r>0$ and
+$\ell(b,r)\ge3$ admits a first dividend $b<a<\lcm(b,r)$ giving
+the four-call behavior. Four is optimal on all these examples,
+even with arbitrary recursion.
+\end{theorem}
+\newpage
+\begin{proof}
+On $a,b$ return $a$ if $b=0$. Compute $r=a\rem b$ in the third
+slot and return $b$ if $r=0$. Otherwise replace $a$ by
+$s=a\rem r$ and finish with $\gcd(b,\gcd(r,s))$ as in
+Theorem~\ref{thm:program}. This is correct because the input gcd
+divides $s$. If $s=g$ the program uses two generating calls,
+two exact divisions, five tests and a halt.
+
+Given the tail, put $g=\gcd(b,r)$. Its length implies
+$g<b\rem r<r$. The congruences
+\[
+            a\equiv r\pmod b,\qquad a\equiv g\pmod r
+\]
+are compatible modulo $g$. Take the least nonnegative solution.
+It is below $\lcm(b,r)$, and if it were at most $b$ the first
+congruence would force $a=r$, contrary to the second.
+The resulting length is at least four. Since the only new
+positive first result is $r>g$, we have $G=2$ and hence
+$H_0=4$.
+
+For the size bound take
+\[
+   b=gF_{n+1},\qquad r=gF_n,\qquad a=q b+r,\qquad
+   q=\begin{cases} F_{n-1}&n\text{ even},\\
+                   F_{n-2}&n\text{ odd} .
+     \end{cases}
+\]
+The Fibonacci recurrence gives $\ell(b,r)=n-1$. By Cassini's
+identity $qF_{n+1}$ equals $F_n^2+1$ in the even case and
+$F_nF_{n-1}+1$ in the odd case. Thus $a\rem r=g$.
+Finally $F_j\le2^{j-1}$ for $j\ge1$ gives
+$a/g\le 2^{n-2}2^n+2^{n-1}<2^{2n}$.
+\end{proof}
+
+For these inputs Theorem~\ref{thm:two} forces at least $n$
+calls with two registers. At fixed $g$ this is linear in the
+bit length up to absolute factors. In fact every pair with $n$
+divisions has $a/g\ge F_{n+2}$ by reading the Euclidean
+recurrences backwards. We can also realize every intermediate
+generation cost at the same division count.
+
+\begin{theorem}[Joint spectrum]\label{thm:spectrum}
+Fix $g>0$ and $n\ge1$. The triples
+$(\ell(a,b),G(a,b),H_0(a,b))$ for $a>b>0$ of gcd $g$ and length
+$n$ are exactly
+\[
+       (n,t,\min(n,t+2)),\qquad
+       \min(n-1,2)\le t\le n-1,\quad t\in\N.
+\]
+In particular the possible values of $H_0$ are the integers from
+$\min(n,4)$ to $n$, inclusive.
+\end{theorem}
+\begin{proof}
+The upper bound on $G$ follows from Euclid. When $n=1$ the
+answer is $b$. When $n=2$ it is the first remainder and is
+not an input. For $n\ge3$ at least two calls are needed, as
+above. Examples with $G=n-1$ at every length are given by
+\cite[\S8]{seeded}. Only lengths $1,2,3$ are needed as base
+cases here, where one can take $g$ times $(2,1),(3,2),(5,3)$.
+Theorem~\ref{thm:three} realizes $G=2$ for all remaining lengths.
+
+The following operation increases both $\ell$ and $G$ by one.
+Given $b>r>0$ with $\ell(b,r)\ge2$, set $a=r+b!$. Then $a>b$,
+$a\rem b=r$, and
+\begin{equation}\label{eq:replace}
+             a\rem v=r\rem v\qquad(0<v\le b).
+\end{equation}
+This preserves the gcd and gives $G(a,b)\le1+G(b,r)$.
+For the reverse inequality a shortest generation on $(a,b)$
+starts with $r$, and all other results are new positive values
+at most $b$. Replay the rest starting from $(b,r)$. A divisor
+$a$ could only have produced a copy or zero. For a dividend
+$a$ use $r$ by \eqref{eq:replace}. Thus the remaining calls
+generate the gcd of $(b,r)$.
+
+For $2\le t<n$, start at length $n-t+2$ with generation cost
+two and apply the operation $t-2$ times. Theorem~\ref{thm:exact}
+then determines $H_0$.
+\end{proof}
+
+\section{Verification and scope}\label{sec:verification}
+
+The formal statements use the namespace \texttt{ShortGCD}.
+The costs $H_0,H_1,C$ are \texttt{Book.callsGcd},
+\texttt{Book.callsRemGcd} and \texttt{Book.callsCoprimeness}.
+The division count is \texttt{TotalGuess.divisions}.
+The following are entry points in \texttt{ShortGCD/Residues/}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Main statements or purpose\\
+\midrule
+\texttt{CRT.lean}, \texttt{Realize.lean} & \texttt{Stage.grow}, \texttt{realize} in Lemma~\ref{lem:crt}\\
+\texttt{Closure.lean} & \texttt{has\_exact}, \texttt{certifies\_iff} in Proposition~\ref{prop:mark}\\
+\texttt{Path.lean}, \texttt{Rigidity.lean} & \texttt{Checks.rigidity}, \texttt{Book.callsGcd\_exact}\\
+\texttt{AllPairs.lean}, \texttt{Comparison.lean} & \texttt{Book.all\_pairs}, \texttt{comparisons\_one}\\
+\texttt{Schedule.lean} & Generation plans and the lower bound of four\\
+\texttt{Table.lean}, \texttt{Execute.lean} & Deterministic program, totality and cost\\
+\texttt{Optimal.lean} & \texttt{pointwise}, \texttt{recursive}, \texttt{program\_cost}\\
+\texttt{Spectrum.lean} & \texttt{prepend}, \texttt{spectrum} in Theorem~\ref{thm:spectrum}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Theorems~\ref{thm:two} and~\ref{thm:three} use
+\texttt{TwoRegisters.lower}, \texttt{TwoRegisters.time},
+\texttt{TwoRegisters.optimal}, \texttt{ThreeRegisters.separation}
+and \texttt{ThreeRegisters.examples} in the parent directory.
+The Fibonacci corollary is in \texttt{Lucas/Certificates.lean}.
+The following commands check the proofs and replay selected
+declarations with their dependencies.
+\begin{verbatim}
+./scripts/check.sh remainder-certificates
+./scripts/replay.sh remainder-certificates
+\end{verbatim}
+
+The program minimum here is for the number of remainder calls.
+The time bound in Theorem~\ref{thm:program} is an upper bound.
+The exact instruction minimum of Theorem~\ref{thm:two} concerns
+two registers and prime register terms. The extra comparisons
+in Theorems~\ref{thm:exact} and~\ref{thm:one} concern the
+information in a certificate. The proposed algorithms need
+only the tests specified in their descriptions.
+
+\begin{thebibliography}{9}
+\bibitem{mosch} Y.~N. Moschovakis.
+\emph{Abstract Recursion and Intrinsic Complexity}.
+Cambridge University Press, 2019.
+\href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf}{Author-hosted text}.
+\bibitem{seeded} The \texttt{remainder-complexity} project.
+\emph{Deterministic sublogarithmic gcd by remainders}.
+Companion research draft, \texttt{paper/seeded-gcd.tex}.
+\bibitem{lucas} The \texttt{remainder-complexity} project.
+\emph{A deterministic remainder algorithm for Fibonacci and Lucas pairs}.
+Companion research draft, \texttt{paper/lucas-gcd.tex}.
+\end{thebibliography}
+\end{document}

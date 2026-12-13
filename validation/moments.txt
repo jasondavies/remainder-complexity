@@ -1,0 +1,7 @@
+Compared 9216 pairs, checked 76586 mixed slope steps including terminal calls.
+Checked the lcm construction at all 512 lengths.
+Checked 512 real Pierce steps for 32 quadratic units with exact signs.
+4 bits, 18 pairs and 4 distinct witnesses, maximum optimal hit masses [7, 86, 1, 1] out of [18, 177, 2, 1].
+5 bits, 82 pairs and 8 distinct witnesses, maximum optimal hit masses [26, 1367, 4, 1] out of [82, 3763, 11, 1].
+6 bits, 306 pairs and 13 distinct witnesses, maximum optimal hit masses [94, 14633, 16, 1] out of [306, 51288, 53, 1].
+7 bits, 1251 pairs and 23 distinct witnesses, maximum optimal hit masses [323, 229584, 53, 1] out of [1251, 858666, 221, 1].

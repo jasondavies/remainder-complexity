@@ -1,0 +1,1100 @@
+{
+  "quotient-chains": {
+    "thm:count": [
+      "Lean",
+      "Fixed denominator, full grid and Rankin bound.",
+      [
+        "Counting.Graph.joint_fixed",
+        "Counting.Graph.joint_family",
+        "Counting.rankin"
+      ]
+    ],
+    "cor:restricted": [
+      "Mixed",
+      "Integer union bound in Lean. The choices of asymptotic budgets, including the exponential family case, are written.",
+      [
+        "Counting.restricted_lower",
+        "Counting.Graph.joint_family"
+      ]
+    ],
+    "thm:last": [
+      "Lean",
+      "Last-use estimate, equivalently the exclusion below a threshold.",
+      [
+        "Counting.Graph.last_uses",
+        "Counting.Graph.whole"
+      ]
+    ],
+    "thm:expensive": [
+      "Lean",
+      "Simultaneous high costs, including all full traversals of all short programs.",
+      [
+        "Counting.many_hard",
+        "Counting.all_costly",
+        "Counting.hard_hit",
+        "Counting.hard_ranks"
+      ]
+    ]
+  },
+  "register-hierarchy": {
+    "thm:hierarchy": [
+      "Lean",
+      "Exact profile with and without free reloads, for prescribed bit length.",
+      [
+        "Hierarchy.hierarchy"
+      ]
+    ],
+    "cor:log": [
+      "Lean",
+      "Logarithmic gap at a fixed register threshold.",
+      [
+        "Hierarchy.logarithmic"
+      ]
+    ],
+    "thm:transfer": [
+      "Lean",
+      "Time and space feasibility through the specified horizon.",
+      [
+        "Hierarchy.transfer",
+        "Hierarchy.Model.capped"
+      ]
+    ],
+    "lem:crt": [
+      "Lean",
+      "Realization of the prescribed table by coprime integers.",
+      [
+        "Hierarchy.budget",
+        "Hierarchy.enlarge",
+        "Hierarchy.exact_width"
+      ]
+    ],
+    "lem:graph": [
+      "Lean",
+      "The input cone, its size and its missing cross terms.",
+      [
+        "Hierarchy.cone",
+        "Hierarchy.forest_size",
+        "Hierarchy.gap"
+      ]
+    ],
+    "lem:join": [
+      "Lean",
+      "A space requirement across disjoint subcomputations.",
+      [
+        "Space.Needs.join",
+        "Hierarchy.impossible"
+      ]
+    ]
+  },
+  "closure-and-lookup": {
+    "thm:main": [
+      "Lean",
+      "Both optima are formalized. The lower bound allows arbitrary nesting of conditionals. The upper construction uses only addition and quotient as arithmetic operations.",
+      [
+        "ClosureDepth.optima",
+        "ClosureDepth.basic_table",
+        "ClosureDepth.pointwise_bound",
+        "ClosureDepth.Term.worst_le",
+        "ClosureDepth.Pell.log_bound",
+        "ClosureDepth.table_bounds"
+      ]
+    ],
+    "lem:digit": [
+      "Lean",
+      "Uniform terms for digits and reciprocals.",
+      [
+        "ClosureDepth.Fast.digit_and_reciprocal",
+        "ClosureDepth.Fast.digit"
+      ]
+    ],
+    "prop:interval": [
+      "Lean",
+      "All targets in the interval.",
+      [
+        "ClosureDepth.Fast.interval",
+        "ClosureDepth.Fast.interval_mem"
+      ]
+    ],
+    "lem:separator": [
+      "Lean",
+      "A unary test that separates a point from larger integers.",
+      [
+        "ClosureDepth.Fast.separate"
+      ]
+    ],
+    "cor:tables": [
+      "Lean",
+      "A single term for each finite table.",
+      [
+        "ClosureDepth.Fast.divisors",
+        "ClosureDepth.Fast.bounded",
+        "ClosureDepth.Fast.predicates"
+      ]
+    ],
+    "lem:gap": [
+      "Lean",
+      "Separation of small and large values on Pell inputs.",
+      [
+        "ClosureDepth.Pell.Form.gap"
+      ]
+    ],
+    "lem:combine": [
+      "Lean",
+      "Combination with a controlled coefficient.",
+      [
+        "ClosureDepth.Pell.Form.combination",
+        "ClosureDepth.Pell.Form.blend"
+      ]
+    ],
+    "prop:height": [
+      "Lean",
+      "Weighted cubic height bound by induction.",
+      [
+        "ClosureDepth.Pell.covers"
+      ]
+    ],
+    "thm:pell": [
+      "Lean",
+      "Depth lower bound at each Pell threshold.",
+      [
+        "ClosureDepth.Pell.lower"
+      ]
+    ]
+  },
+  "six-moves": {
+    "thm:main": [
+      "Lean",
+      "Sublinear exceptional counts for polynomial target sets and proper divisors.",
+      [
+        "Modulus.target_bound",
+        "Modulus.divisor_bound",
+        "Modulus.gcd_bound"
+      ]
+    ],
+    "cor:main": [
+      "Lean",
+      "Density relative to the coprime grid and existence of hard pairs.",
+      [
+        "Modulus.Grid.card_Jstar_points_ge",
+        "Modulus.relative_to_units",
+        "Modulus.hard_coprime"
+      ]
+    ],
+    "lem:transfer": [
+      "Lean",
+      "Quotient-product crossing bound on unions of intervals.",
+      [
+        "Modulus.Transfer.quotient_transfer"
+      ]
+    ],
+    "lem:enlarge": [
+      "Lean",
+      "Construction of a proper cell from its inverse coefficients.",
+      [
+        "Modulus.Capacity.enlarge",
+        "Modulus.Capacity.ProperCell.ofWitnessSet"
+      ]
+    ],
+    "lem:single": [
+      "Lean",
+      "Capacity bounds for the four moves using a single residue.",
+      [
+        "Modulus.Capacity.totalCap_coverA_le",
+        "Modulus.Capacity.totalCap_coverB_le",
+        "Modulus.Capacity.totalCap_coverC_le",
+        "Modulus.Capacity.totalCap_coverD_le"
+      ]
+    ],
+    "lem:gap": [
+      "Lean",
+      "Bounds on the inverse intercept in the admissible region.",
+      [
+        "Modulus.Capacity.safe_cell_alpha_bounds",
+        "Modulus.Capacity.safe_cell_gap_F"
+      ]
+    ],
+    "lem:cross": [
+      "Lean",
+      "Both affine expressions, the lower slope bounds and the common upper bound on the output.",
+      [
+        "Modulus.Capacity.cross_E",
+        "Modulus.Capacity.cross_F",
+        "Modulus.Capacity.F_inv_slope_ge"
+      ]
+    ],
+    "prop:capacity": [
+      "Lean",
+      "The cross moves and the total measure bound.",
+      [
+        "Modulus.Capacity.totalCap_coverE_le",
+        "Modulus.Capacity.totalCap_coverF_le",
+        "Modulus.Capacity.sixMove_measure_bound"
+      ]
+    ],
+    "thm:finite": [
+      "Lean",
+      "Finite bound before optimizing the cutoff.",
+      [
+        "Modulus.Grid.sixMove_finite_bound"
+      ]
+    ]
+  },
+  "lower-bounds": {
+    "thm:count": [
+      "Lean",
+      "Explicit finite and asymptotic exceptional counts.",
+      [
+        "Slope.card_power",
+        "Slope.eventually_card_short"
+      ]
+    ],
+    "thm:recent": [
+      "Written",
+      "Decreasing sequences using two of the three most recent values.",
+      []
+    ],
+    "lem:grid": [
+      "Lean",
+      "Dyadic exclusions for small linear forms and outputs.",
+      [
+        "Slope.outputs_card",
+        "Slope.layer_card",
+        "Slope.regular_off",
+        "Slope.controlled_off"
+      ]
+    ],
+    "lem:updates": [
+      "Lean",
+      "The two updates are proved inside the growth induction.",
+      [
+        "Slope.Good.growth",
+        "Slope.Good.keepAhead"
+      ]
+    ],
+    "lem:envelope": [
+      "Lean",
+      "Invariants for the fast and slow updates.",
+      [
+        "Slope.initial",
+        "Slope.Envelope.fast",
+        "Slope.Envelope.slow"
+      ]
+    ],
+    "thm:slots": [
+      "Written",
+      "Simultaneous bound at fixed width with cumulative losses.",
+      []
+    ],
+    "lem:moment": [
+      "Written",
+      "Weighted count on a fixed sequence of operands.",
+      []
+    ],
+    "lem:backward": [
+      "Written",
+      "Backward substitution before the crossing.",
+      []
+    ]
+  },
+  "packed-divisors": {
+    "thm:short": [
+      "Lean",
+      "Uniform integer rate, including normalization by the gcd.",
+      [
+        "Packed.size_bound",
+        "Packed.generation"
+      ]
+    ],
+    "cor:hits": [
+      "Lean",
+      "A single optimal graph on many coprime pairs.",
+      [
+        "Packed.Graph.many_optimal",
+        "Packed.Graph.no_power_saving"
+      ]
+    ],
+    "lem:list": [
+      "Mixed",
+      "Lean handles the rational slopes used in the construction. The proof for arbitrary real slopes is written.",
+      [
+        "Packed.ready_list",
+        "Packed.multiplier_list"
+      ]
+    ],
+    "lem:short": [
+      "Lean",
+      "Nonzero contraction by either alternative.",
+      [
+        "Packed.long_denominator",
+        "Packed.shrink_close",
+        "Packed.shrink_hit",
+        "Packed.Scheme.shorten"
+      ]
+    ],
+    "lem:mix": [
+      "Lean",
+      "Retaining a small gcd in an arithmetic progression.",
+      [
+        "Packed.mixture"
+      ]
+    ],
+    "lem:poly": [
+      "Lean",
+      "Exact packed evaluation and bounds for the constants.",
+      [
+        "Packed.Small.decode",
+        "Packed.Small.constants"
+      ]
+    ],
+    "prop:factor": [
+      "Mixed",
+      "Word circuit and constants formalized. The presentation as a bounded count of the specified elementary operations is written.",
+      [
+        "Packed.Pool.constants",
+        "Packed.Constants.card",
+        "Packed.Arithmetic.factor"
+      ]
+    ],
+    "lem:divide": [
+      "Lean",
+      "Reciprocal and exact real division in bounded circuit depth.",
+      [
+        "Packed.Circuit.reciprocal_floor",
+        "Packed.Arithmetic.divide"
+      ]
+    ],
+    "prop:descent": [
+      "Mixed",
+      "Explicit circuit, route and packet bounds. The paper combines them in asymptotic notation.",
+      [
+        "Packed.Setup.descent",
+        "Packed.fixed_packet"
+      ]
+    ],
+    "lem:cluster": [
+      "Mixed",
+      "The implementation uses indexed groups of residues. The more general set argument is written.",
+      [
+        "Packed.Prefix.Group.cluster"
+      ]
+    ],
+    "lem:startup": [
+      "Mixed",
+      "Explicit progress and opening-list estimates under the parameters of the construction.",
+      [
+        "Packed.Prefix.opening_list",
+        "Packed.Prefix.progress"
+      ]
+    ],
+    "prop:joint": [
+      "Lean",
+      "Explicit integer estimate with the original three-way history charge and a common exceptional set. The paper gives an alternative proof by harmonic sums.",
+      [
+        "Counting.Expr.price_le_harmonic",
+        "Counting.Graph.harmonic_subset",
+        "Counting.card_exceptional",
+        "Counting.Graph.harmonic_endpoint"
+      ]
+    ],
+    "cor:distribution": [
+      "Lean",
+      "The weighted productive hit estimate suffices under either convention on invalid executions. Lean also proves a strict moment violation for the total convention.",
+      [
+        "Moments.weighted",
+        "Moments.uniform_moments",
+        "Moments.obstruction"
+      ]
+    ]
+  },
+  "shared-subtrees": {
+    "thm:main": [
+      "Written",
+      "Leading constants for the four enumeration problems.",
+      []
+    ],
+    "lem:tail": [
+      "Written",
+      "Monotonicity of suffix ratios.",
+      []
+    ],
+    "lem:res": [
+      "Written",
+      "Uniform Airy residual estimate.",
+      []
+    ],
+    "lem:pair": [
+      "Written",
+      "Pairing the residual with the backward weights.",
+      []
+    ],
+    "lem:prefix": [
+      "Written",
+      "Convergence and density bound for a finite prefix.",
+      []
+    ],
+    "thm:transfer": [
+      "Written",
+      "Transfer of a leading constant under local perturbations.",
+      []
+    ]
+  },
+  "marked-trees": {
+    "thm:main": [
+      "Mixed",
+      "Lean proves the separation for finite instructions including calls. The compilation of the book's syntax is written.",
+      [
+        "Choice.pointed",
+        "Choice.Guess.primitive",
+        "Choice.separation",
+        "Choice.simulate"
+      ]
+    ],
+    "lem:size": [
+      "Lean",
+      "At most one word per length per triple and an explicit forbidden block.",
+      [
+        "Choice.Covered.width_of_cover",
+        "Choice.Covered.excludes"
+      ]
+    ],
+    "lem:repeat": [
+      "Lean",
+      "One block acting on finitely many address registers.",
+      [
+        "Choice.block_covered"
+      ]
+    ],
+    "lem:orbit": [
+      "Lean",
+      "Every address visited by a fixed finite control.",
+      [
+        "Choice.Control.cover"
+      ]
+    ],
+    "thm:stack": [
+      "Lean",
+      "All blank-on-cover oracles have the same partial answer and store.",
+      [
+        "Choice.Machine.insensitive",
+        "Choice.Machine.Run.unique"
+      ]
+    ],
+    "thm:class": [
+      "Lean",
+      "The cover criterion holds for either value of the stack flag.",
+      [
+        "Choice.classification",
+        "Choice.Scan.sufficient",
+        "Choice.border_impossible"
+      ]
+    ]
+  },
+  "recursion-over-remainders": {
+    "thm:main": [
+      "Mixed",
+      "The numerical, test and selector separations and unary elimination in Lean. The paper encodes the full pointed vocabulary in this syntax.",
+      [
+        "Space.separation",
+        "Space.boolean",
+        "Space.selection",
+        "Space.hard",
+        "Space.hard_indicator",
+        "Space.hard_pick",
+        "Space.Unary.explicit"
+      ]
+    ],
+    "thm:exact": [
+      "Lean",
+      "Capacity at every length and cutoff, with the coprime refinement from length three. Lean uses the parameter B−1.",
+      [
+        "Space.exact",
+        "Space.coprime_exact"
+      ]
+    ],
+    "lem:crt": [
+      "Lean",
+      "Pairwise coprime decreasing labels including an optional exception and small moduli.",
+      [
+        "Space.table"
+      ]
+    ],
+    "lem:disjoint": [
+      "Lean",
+      "Right-operand chains, disjoint subtrees and depths.",
+      [
+        "Space.tree_along",
+        "Space.tree_disjoint",
+        "Space.depth_root",
+        "Space.tree_depth"
+      ]
+    ],
+    "lem:peak": [
+      "Lean",
+      "Simultaneous live operands before a leaf, even under recomputation.",
+      [
+        "Space.before",
+        "Space.peak"
+      ]
+    ],
+    "lem:off": [
+      "Lean",
+      "A positive-height root misses the clock chain.",
+      [
+        "Space.off_chain",
+        "Space.root_large"
+      ]
+    ],
+    "lem:agree": [
+      "Lean",
+      "Linked tables preserve order and remainders on jointly accessible operands.",
+      [
+        "Space.Table.ordered",
+        "Space.Table.common",
+        "Space.twins"
+      ]
+    ]
+  },
+  "remainder-certificates": {
+    "thm:exact": [
+      "Lean",
+      "Formula and rigidity even under order tests.",
+      [
+        "Book.callsGcd_exact",
+        "Residues.Checks.rigidity",
+        "Residues.comparison_cost"
+      ]
+    ],
+    "thm:program": [
+      "Lean",
+      "Successful recursive runs, deterministic attainment, storage and instruction budgets.",
+      [
+        "Residues.program_cost",
+        "Residues.pointwise",
+        "Residues.recursive"
+      ]
+    ],
+    "lem:basic": [
+      "Lean",
+      "Divisibility, interior count and both upper bounds.",
+      [
+        "Reach.dvd",
+        "Diagram.interior_bound",
+        "OptimalPaths.certificate_bound",
+        "callsGcd_le"
+      ]
+    ],
+    "lem:crt": [
+      "Lean",
+      "Increasing realizations for a fixed exact divisor and a coloring.",
+      [
+        "Residues.realize"
+      ]
+    ],
+    "prop:mark": [
+      "Mixed",
+      "Exact divisors, necessity and sufficiency in Lean with a recorded test on zero. The last step justifying the availability of that test is written.",
+      [
+        "Residues.has_exact",
+        "Residues.anchor_eq",
+        "Residues.forces",
+        "Residues.certifies"
+      ]
+    ],
+    "thm:one": [
+      "Lean",
+      "All natural inputs. For strict positive pairs Lean separately handles the stronger comparison tests.",
+      [
+        "Book.all_pairs",
+        "Residues.comparisons_one",
+        "Residues.comparison_cost"
+      ]
+    ],
+    "thm:two": [
+      "Lean",
+      "Per-run lower bounds and budgets, with and without a required boundary state.",
+      [
+        "TwoRegisters.lower",
+        "TwoRegisters.time",
+        "TwoRegisters.attains",
+        "TwoRegisters.optimal"
+      ]
+    ],
+    "thm:three": [
+      "Lean",
+      "A total program, arbitrary tails, exact calls and a size bound for each length and gcd.",
+      [
+        "ThreeRegisters.separation",
+        "ThreeRegisters.examples",
+        "Residues.program_cost"
+      ]
+    ],
+    "thm:spectrum": [
+      "Lean",
+      "Every triple, including endpoint cases.",
+      [
+        "Residues.prepend",
+        "Residues.spectrum"
+      ]
+    ]
+  },
+  "lucas-gcd": {
+    "thm:exact": [
+      "Lean",
+      "Exact frontier, endpoint, one-call slack and the sharp Fibonacci criterion.",
+      [
+        "Lucas.frontier",
+        "Lucas.index_bound",
+        "Lucas.sharp",
+        "Lucas.near",
+        "Lucas.fibonacci_exact"
+      ]
+    ],
+    "thm:upper": [
+      "Lean",
+      "All-input, competitive and suffix bounds on the same deterministic program, with a machine version.",
+      [
+        "Lucas.primitive",
+        "Lucas.recursive"
+      ]
+    ],
+    "lem:band": [
+      "Lean",
+      "Signed coefficients in a round and the least possible positive value.",
+      [
+        "Lucas.round_band",
+        "Lucas.frontier_lower"
+      ]
+    ],
+    "lem:projection": [
+      "Lean",
+      "An unknown index is bounded using distance to a multiple of twice the modulus index.",
+      [
+        "Lucas.project_spec"
+      ]
+    ],
+    "lem:fold": [
+      "Lean",
+      "Two projections and their minimum.",
+      [
+        "Lucas.shrink_spec"
+      ]
+    ],
+    "lem:probe": [
+      "Lean",
+      "Acceptance, rejection and the first component near the boundary.",
+      [
+        "Lucas.probe",
+        "Lucas.direct"
+      ]
+    ],
+    "lem:out": [
+      "Lean",
+      "Four tests for growing the gaps and the failed jump.",
+      [
+        "Lucas.boundary",
+        "Lucas.direct",
+        "Lucas.outward"
+      ]
+    ],
+    "prop:passes": [
+      "Lean",
+      "Pass count, finite expressions and scaling.",
+      [
+        "Lucas.search",
+        "Lucas.Circuit.returns",
+        "Lucas.Restart.schedule"
+      ]
+    ],
+    "thm:quotients": [
+      "Lean",
+      "A parallel lower bound with variable quotients.",
+      [
+        "Continuants.parallel_bound"
+      ]
+    ]
+  },
+  "remainder-search": {
+    "thm:main": [
+      "Lean",
+      "Exact comparison cost, deterministic zero-test lower bound, explicit error and limit. Arbitrarily large witnesses at prescribed gcd require positive generation cost.",
+      [
+        "Search.Query.minimax",
+        "Search.Query.exact_level",
+        "Search.Query.least_positive",
+        "Search.recursive",
+        "Search.registers",
+        "Search.error",
+        "Search.ratio"
+      ]
+    ],
+    "lem:counts": [
+      "Lean",
+      "Closed cover, growth, earlier terms and the factorial estimates.",
+      [
+        "Search.terms_cover",
+        "Search.level_growth",
+        "Search.W_upper",
+        "Search.earlier",
+        "Search.factorial_bounds"
+      ]
+    ],
+    "lem:schedule": [
+      "Lean",
+      "Label the positive results by terms in a bounded history.",
+      [
+        "Search.Query.label",
+        "Search.mem_terms"
+      ]
+    ],
+    "lem:realize": [
+      "Lean",
+      "Decreasing coprime realization of a finite table.",
+      [
+        "Search.realize"
+      ]
+    ],
+    "lem:exact": [
+      "Lean",
+      "Generation cost equals the number of internal subterms of the exception.",
+      [
+        "Search.exact_cost"
+      ]
+    ],
+    "lem:record": [
+      "Lean",
+      "Simultaneous bound on produced codes and tested tags.",
+      [
+        "Search.Record.spend",
+        "Search.Record.strict",
+        "Search.Chart.probe"
+      ]
+    ],
+    "lem:transfer": [
+      "Lean",
+      "Transport of cost-free and paid steps across the table change.",
+      [
+        "Search.Transport.transport",
+        "Search.cost_one",
+        "Search.track"
+      ]
+    ],
+    "lem:known": [
+      "Lean",
+      "Ordering of operands at the final level.",
+      [
+        "Search.Context.position"
+      ]
+    ],
+    "thm:random": [
+      "Written",
+      "Expected and hard budgets for a random tape, including the one-bit construction. The proof uses the deterministic tables.",
+      []
+    ]
+  },
+  "fixed-register-gcd": {
+    "thm:main": [
+      "Lean",
+      "Explicit register count, minimum successful cost, reduced bound and finite exceptional sets.",
+      [
+        "FixedRegister.fixed_algorithm",
+        "FixedRegister.reduced_counterexample"
+      ]
+    ],
+    "lem:transfer": [
+      "Lean",
+      "Simultaneous rates from real paths with seven additional registers.",
+      [
+        "FixedRegister.transfer"
+      ]
+    ],
+    "lem:init": [
+      "Lean",
+      "A common pair for all bounded forms, then a path collecting a finite list.",
+      [
+        "FixedRegister.initialization",
+        "FixedRegister.Path.collect_finite"
+      ]
+    ],
+    "prop:block": [
+      "Lean",
+      "Full initial state and exact second coordinate after a block at the chosen rate.",
+      [
+        "FixedRegister.Pulses.exact_blocks",
+        "FixedRegister.Pulses.blocks"
+      ]
+    ],
+    "lem:layer": [
+      "Lean",
+      "The admissible instruction set, archive and all layer charges.",
+      [
+        "FixedRegister.Pulses.Device.Op",
+        "FixedRegister.Pulses.Archive.exists_stores",
+        "FixedRegister.Pulses.Config.layer"
+      ]
+    ],
+    "cor:total": [
+      "Lean",
+      "The guarded variant bounds every branch. Its fast cost is still a minimum.",
+      [
+        "TotalGuess.total_counterexample"
+      ]
+    ]
+  },
+  "seeded-gcd": {
+    "thm:worst": [
+      "Lean",
+      "One fixed program, uniform speed estimates, total instructions, recursion and transition counts.",
+      [
+        "Acceleration.counterexample",
+        "Acceleration.recursive_counterexample",
+        "Acceleration.all_transitions",
+        "Recursive.not_main_conjecture"
+      ]
+    ],
+    "prop:engine": [
+      "Mixed",
+      "Lean composes preparation with the descent engine using encoded counters and a supplied fuel count. The cost of providing these is included in the full program.",
+      [
+        "Acceleration.Binary.machine",
+        "Acceleration.Packet.prepare",
+        "Deterministic.Words.Start.engine_slots",
+        "Acceleration.Local.Attempt.success"
+      ]
+    ],
+    "prop:sample": [
+      "Mixed",
+      "The verified version supplies bounded-depth expressions, a size floor and a direct gcd bound. The independent-row formulation is proved in the text.",
+      [
+        "Acceleration.window_seeds",
+        "Acceleration.opening_of_room",
+        "Acceleration.Local.Attempt.success"
+      ]
+    ],
+    "lem:bisect": [
+      "Lean",
+      "Squared ratio inequality and the iterated integer bound.",
+      [
+        "GreedyProbe.bisect_ratio",
+        "GreedyProbe.bisect"
+      ]
+    ],
+    "cor:copies": [
+      "Lean",
+      "Compilation and the resulting partial instruction semantics with a total gcd program.",
+      [
+        "NoCopies.compile",
+        "Acceleration.primitive_counterexample"
+      ]
+    ],
+    "lem:layer": [
+      "Mixed",
+      "The clock, floors, digit operations and table are checked in their program encodings. The paper gives a separate presentation of the elementary operations.",
+      [
+        "FixedRegister.Pulses.Control.controlled_floor",
+        "FixedRegister.Pulses.Control.digit_eq",
+        "FixedRegister.Pulses.Control.reader_eq",
+        "FixedRegister.Pulses.Grid.integral_table",
+        "Deterministic.Words.Start.engine_slots"
+      ]
+    ],
+    "lem:constants": [
+      "Mixed",
+      "The auxiliary computation produces a valid parameter package with the stated exponential fuel. The observation about extra fixed linear combinations is written.",
+      [
+        "Acceleration.Binary.machine"
+      ]
+    ],
+    "lem:renew": [
+      "Mixed",
+      "Packet expansion and its common gcd are formal. The analytic presentation uses a separate notation for the list and scale.",
+      [
+        "Acceleration.Packet.Choice.exists_good",
+        "Acceleration.Packet.Present.expand",
+        "Acceleration.Packet.Expanded.visible"
+      ]
+    ],
+    "lem:simulate": [
+      "Mixed",
+      "A typed auxiliary routine is compiled and iterated. The general machine description and its coding by flags are written.",
+      [
+        "Acceleration.Packet.Gate.steps",
+        "Acceleration.Packet.Driver.run",
+        "Acceleration.Packet.Driver.compile",
+        "Acceleration.Packet.prepare"
+      ]
+    ],
+    "lem:reserve": [
+      "Mixed",
+      "Bounds on positive expressions and nonvanishing in the coefficient ranges needed by the sample. The separate row statement with its numerical constants is written.",
+      [
+        "Acceleration.usable",
+        "Acceleration.sample_of_room",
+        "Acceleration.Sample.nonzero"
+      ]
+    ],
+    "lem:sparse": [
+      "Mixed",
+      "Lean uses bounded depth, integer spacing and a gcd estimate in place of independent rows.",
+      [
+        "Acceleration.Points.ready"
+      ]
+    ],
+    "lem:tiny": [
+      "Mixed",
+      "The small-gap construction in Lean uses integer scales and a coefficient bound.",
+      [
+        "Acceleration.Pivot.tiny"
+      ]
+    ],
+    "lem:mass": [
+      "Mixed",
+      "Integer log differences and an explicit slack term. The continuous log proof and its constants are written.",
+      [
+        "Acceleration.Sample.one_band"
+      ]
+    ],
+    "thm:paths": [
+      "Lean",
+      "Both size bounds, first parallel round, generation, certificate cost and program bounds on the same input.",
+      [
+        "Evaluation.exact_optimality",
+        "OptimalPaths.Path.optimal",
+        "OptimalPaths.Path.magnitude",
+        "OptimalPaths.Path.parallel"
+      ]
+    ],
+    "thm:passes": [
+      "Lean",
+      "One-pass and two-pass programs and time bounds.",
+      [
+        "Acceleration.streaming_gcd",
+        "Acceleration.two_pass_gcd"
+      ]
+    ],
+    "thm:last": [
+      "Lean",
+      "Register equivalence, in-place upper bound and lower bound for the final read.",
+      [
+        "Streaming.capacity",
+        "Streaming.in_place",
+        "Streaming.Lower.log_log"
+      ]
+    ],
+    "lem:box": [
+      "Lean",
+      "Existence of a box for finitely many remainder terms.",
+      [
+        "Streaming.Lower.box_exists"
+      ]
+    ],
+    "thm:det": [
+      "Written",
+      "The deterministic initial-interval estimates and exceptional-set calculation in the appendix.",
+      []
+    ],
+    "thm:random": [
+      "Written",
+      "The randomized selection, expectation bound and bit cost in the appendix.",
+      []
+    ]
+  },
+  "two-register-generation": {
+    "thm:grid": [
+      "Lean",
+      "Finite errors for small outputs and gcd, and a comparison with Euler's totient on every large grid.",
+      [
+        "TwoSlots.decay",
+        "TwoSlots.relative",
+        "TwoSlots.hard"
+      ]
+    ],
+    "thm:gap": [
+      "Lean",
+      "Exponential family at every indicated width. The profile includes a single final read, the parallel threshold and the exact costs at all widths.",
+      [
+        "TwoSlots.many",
+        "TwoSlots.progression",
+        "TwoSlots.profile",
+        "TwoSlots.FinalRead.both"
+      ]
+    ],
+    "thm:bounded": [
+      "Lean",
+      "All indices and a sharper bound for powers of three. The logarithmic order follows from the displayed numerical bounds.",
+      [
+        "TwoSlots.bounded",
+        "TwoSlots.power_three",
+        "TwoSlots.exact_slow",
+        "TwoSlots.through_two"
+      ]
+    ],
+    "lem:path": [
+      "Lean",
+      "The ordered path characterization has both directions for every positive target below the smaller input, with any subset of the two inputs available for free reads.",
+      [
+        "TwoSlots.route_iff",
+        "TwoSlots.Route.realize",
+        "TwoSlots.of_reach",
+        "Hierarchy.register_iff"
+      ]
+    ],
+    "lem:slope": [
+      "Lean",
+      "Slope growth for both survivors and both input reloads.",
+      [
+        "TwoSlots.Fits.control",
+        "TwoSlots.Fits.upper",
+        "TwoSlots.Fits.euclid",
+        "TwoSlots.Fits.pierce",
+        "TwoSlots.Fits.originalA",
+        "TwoSlots.Fits.originalB"
+      ]
+    ],
+    "prop:count": [
+      "Lean",
+      "Integer spacing, sum over quotient classes, induction on the remaining budget and the large-gcd error.",
+      [
+        "TwoSlots.spacing",
+        "TwoSlots.Fits.envelope",
+        "TwoSlots.quotient_sum",
+        "TwoSlots.estimate",
+        "TwoSlots.small_bound",
+        "TwoSlots.grid_bound"
+      ]
+    ],
+    "lem:forced": [
+      "Lean",
+      "Both families with exact normalized cost and the exponential size bounds.",
+      [
+        "TwoSlots.Solo.hard_lower",
+        "TwoSlots.Solo.hard_upper",
+        "TwoSlots.Solo.hard_properties",
+        "TwoSlots.Solo.E_le_pow",
+        "TwoSlots.bits"
+      ]
+    ],
+    "prop:four": [
+      "Lean",
+      "Checked congruences, all capacities, exact first parallel round and the no-reload obstruction.",
+      [
+        "TwoSlots.cycle",
+        "TwoSlots.shortcut",
+        "TwoSlots.Shortcut.parallel",
+        "TwoSlots.Shortcut.final",
+        "TwoSlots.profile"
+      ]
+    ],
+    "lem:ternary": [
+      "Lean",
+      "The product identity uses Chebyshev polynomials in Lean. Both trace transformations and arbitrary ternary descent are formal.",
+      [
+        "TwoSlots.Solo.E_product",
+        "TwoSlots.Solo.triple_gap",
+        "TwoSlots.shift",
+        "TwoSlots.triple",
+        "TwoSlots.ternary",
+        "TwoSlots.powers"
+      ]
+    ]
+  }
+}

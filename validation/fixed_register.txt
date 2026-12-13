@@ -1,0 +1,4 @@
+32-bit two-input Fibonacci replay checked 102 forms, 3292 layer calls and 130 outputs.
+128-bit replay from prescribed forms checked 110 forms, 3428 layer calls and 138 outputs.
+Descent checked 26 pairs, 1666 short combinations and 5207 normalization steps.
+Reader checked 1280 digit positions, 788 shifted dividends and 279 reciprocal corrections.

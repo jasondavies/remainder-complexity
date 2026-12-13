@@ -1,0 +1,16 @@
+both operands used later: 24259
+capped quotient cells: 41885
+frequency rank saves over quotient: 3353
+joint records tested: 193199
+local rank strictly cheaper: 240
+nonempty graph extensions: 759
+noninitial divisor ranks: 7605
+parent cells selected twice: 40
+productive history cells: 83001
+recovered graphs: 30353
+recovered paths: 53322
+reverse orders: 15699
+shifted prime pairs: 1430
+strict hits tested: 14493
+strict noncoprime hits: 1558
+wide cuts: 5136

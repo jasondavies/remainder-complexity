@@ -1,0 +1,501 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Two-register remainder generation with and without reloads},
+  pdfsubject={Optimal input-dependent schedules, an integer-grid bound and a linear cost separation}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Two-register remainder generation}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\emergencystretch=2em
+\title{\bfseries Two-register remainder generation\\with and without reloads}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+How few remainders can generate a gcd when only two numerical
+values may be live at a time? If the original inputs may be reloaded,
+the best schedule still needs $\Omega(\sqrt{\log a})$ calls for
+almost all $b<a$, separately at each sufficiently large $a$ and
+also conditional on coprimality. We count small positive outputs
+on the integer grid. A four-way branching rule and a slope estimate
+give a convergent sum over all possible quotients. On individual
+pairs, a single reload can lower the optimum from linear in the bit
+length to four, the unrestricted minimum. Both inputs can have the
+same prescribed bit length. With all partial quotients bounded by
+three, a single reload can lower the optimum from linear to
+logarithmic in the bit length. We give proofs and a Lean formalization.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+
+\section{Results}
+
+Start with integers $a>b\ge1$. A call takes two live values $x,y$,
+$y>0$, and computes $x\rem y=x-\fl{x/y}y$. We may discard any
+values, including the operands, as part of the call. At most $s$
+values may be live before and after each call. Deletion is free.
+The target is to have $\gcd(a,b)$ live. Write $G_s(a,b)$ for
+the fewest calls needed. Write $G_s^+(a,b)$ for the same minimum
+when a free read can bring either input back into a register,
+still respecting the capacity. With unlimited space write $G(a,b)$.
+There are no other numerical operations or supplied constants.
+
+Schedules may depend arbitrarily on the pair. This question about
+generation differs from requiring a program to return the gcd
+correctly on \emph{all} inputs~\cite{cert}. In the latter setting the
+program may need to retain information to certify its output.
+The model here agrees with that of~\cite{hierarchy}. In particular,
+unlimited storage for information about which operations to perform
+cannot itself supply any new numerical operand.
+
+All unmarked logarithms are natural. Put $u=\sqrt{\log a}$.
+\begin{theorem}[Lower bound on each integer grid]\label{thm:grid}
+Let $c,d>0$ satisfy $2c(c\log 49+d)<1$. For all sufficiently
+large $a$ and all $0\le k\le cu$,
+\[
+ \#\{1\le b<a:G_2^+(a,b)\le k\}\le 3a e^{-du}.
+\]
+The number of $b$ on the same grid admitting a positive value at
+most $a\exp(-2(c\log 49+d)u)$ within this budget is at most
+$2a e^{-du}$. In particular, for each
+$c<1/\sqrt{2\log 49}$ with $c>0$, even among coprime $b<a$
+the proportion with $G_2^+(a,b)\le cu$ tends to zero.
+\end{theorem}
+
+This is an estimate on the \emph{union} over all schedules. The
+proof works directly with integer spacings. The six-move language
+of~\cite{six} also has a square-root lower bound. It allows cross
+remainders of two residues taken at the same modulus. Here a
+working register used to load another dividend may already have
+lost such a residue. Conversely a pair of slots allows an arbitrary
+run of ordinary Euclidean steps after any reload.
+
+\begin{theorem}[One reload]\label{thm:gap}
+For each $M\ge72$ there is an integer $L$ with $M\le6L+161$
+and at least $2^{\fl{M/2}-36}$ distinct coprime pairs
+$2^M\le b<a<2^{M+1}$ such that
+\[
+        G_2(a,b)=L,\qquad G_2^+(a,b)=G_3(a,b)=G(a,b)=4 .
+\]
+A single reload suffices. Even if all remainders of all previously
+available values are computed simultaneously, four rounds are needed.
+\end{theorem}
+
+Thus in terms of the larger bit length $N$ the maximal improvement
+is of order $N$, both as a difference and as a ratio on instances
+of positive optimum. Indeed ordinary Euclid takes $O(N)$ calls
+since two successive divisions at least halve a positive operand.
+The proof gives many witnesses at each width. Their proportion can
+still be small, consistently with Theorem~\ref{thm:grid}.
+
+Large initial quotients play a role in the four-call construction.
+For a second comparison take
+\[
+ E_0=2,\quad O_0=3,\qquad
+ E_{m+1}=2O_m+E_m,\quad O_{m+1}=3E_{m+1}+O_m .
+\]
+\begin{theorem}[Bounded quotients]\label{thm:bounded}
+For $m\ge1$ let $a=E_m$, $b=O_{m-1}$. These are coprime
+with $2^{m+1}\le a\le8^m$. All Euclidean quotients are at most
+three. We have
+\[
+ G_2(a,b)=2m,\qquad
+ \max\{G_2^+(a,b),G_3(a,b)\}\le6\fl{\log_3 m}+4.
+\]
+One reload suffices, and at $m=3^p$ the upper bound improves to
+$2p+2$. If one is available after $k$ parallel rounds even with
+unlimited storage, then $a\le 6^{2^k}$. In particular
+$G,G_2^+,G_3$ are all of order $\log(m+1)$.
+\end{theorem}
+
+\section{Paths in two registers}
+
+\begin{lemma}[Normal form]\label{lem:path}
+Let $F\subseteq\{a,b\}$ be the inputs available for free reads.
+Start at $(a,b)$ and write $x>y>0$ for the current pair.
+A path stops or, if $r=x\rem y>0$, moves in one call to
+\[
+                   (u,r),\qquad u\in\{x,y\}\cup F .
+\]
+For every $0<z<b$, two registers suffice to reach $z$ in at
+most $k$ calls if and only if a path of length at most $k$
+reaches a pair with smaller entry $z$.
+\end{lemma}
+\begin{proof}
+Write $P$ for the current set of live values. At cost $k$ we
+maintain two assertions about $P\cup F$. Every positive value
+below $b$ occurs as the smaller entry of some path of length at
+most $k$. Every pair $x>y>0$ in the set occurs as the endpoint
+of such a path. The paths need not agree. Both assertions hold
+initially. Deletions and free reads can only shrink $P\cup F$.
+
+On every path the smaller entry is at most $b$, by induction.
+A call producing a new positive value must have operands $x>y>0$,
+which exhaust $P$. Thus a path to $(x,y)$ exists and
+$r=x\rem y<y\le b$. Every new ordered pair has smaller entry $r$
+and its partner lies in $\{x,y\}\cup F$. Extending the path by
+one step proves the second assertion. The choice $u=x$ proves
+the first for $r$ even if both operands are discarded.
+Conversely, realize each path step by retaining $r$ and the
+chosen operand, or by retaining $r$ alone and reading $u\in F$.
+\end{proof}
+
+The set model can equivalently use a tuple with free copies and
+permutations. For any capacity, with no reloads a tuple run gives a
+live-set trace by taking the image of the tuple. Conversely, retain
+one location for each old value needed after a call. If the new
+result must be kept, there is at least one other location, which
+may be an operand location. A call whose output is discarded can
+be skipped. This comparison concerns minimum costs.
+
+\section{A direct count of small values}
+
+Fix $a$ and let $b$ vary over a finite set $S$ in $[1,a)$.
+After fixing the choices and quotients in a path, each value
+has the form $v=\alpha a+\beta b$ with integer coefficients.
+Write $d,e$ for the coefficients of $b$ in the current pair
+$x,y$. They are constant on that history. We will use
+\begin{equation}\label{eq:sign}
+ e\ne0,\qquad |d|\le2|e|,\qquad
+ de>0\ \Longrightarrow\
+ |d|\le|e| \ \text{ and }\ (2y\le x\ \text{or}\ 2|d|\le|e|).
+\end{equation}
+
+\begin{lemma}[Slope control]\label{lem:slope}
+Condition~\eqref{eq:sign} holds throughout every positive path.
+At quotient $q=\fl{x/y}$ the new slope $f=d-qe$ satisfies
+\[
+            ef<0,\qquad q|e|/2\le |f|\le3q|e| .
+\]
+\end{lemma}
+\begin{proof}
+Initially $(d,e)=(0,1)$. At any step $q\ge1$, and when $de>0$
+the last condition gives $2|d|\le q|e|$. Thus $f$ has sign
+opposite to $e$ and satisfies both bounds. If the partner is $y$,
+this already proves~\eqref{eq:sign} at the next step. If it
+is $x$, we have $2r\le x$. For $df>0$ the old slopes $d,e$
+have opposite signs, so $|d|\le|f|$. For $df\le0$, either
+$d=0$ or the former pair had $de>0$, hence $|d|\le |e|\le2|f|$.
+
+Reloading $a$ gives partner slope zero. Reloading $b$ gives
+partner slope one. The only possible difficulty would be $f=1$.
+But then $r$ would be congruent to $b$ modulo $a$, impossible
+since $0<r<b<a$. Thus if $f>0$ it is at least two, as required.
+\end{proof}
+
+\begin{proposition}[Finite estimate]\label{prop:count}
+Let $0<R\le a$, $B\ge1$, $a\le BR$ and $(3B)^k\le R$.
+The number of $b$ from which two slots with reloads can reach any
+value in $(0,R]$ in at most $k$ calls is at most
+\[
+                   2\cdot49^k\sqrt{Ra}.
+\]
+The number with $G_2^+(a,b)\le k$ is at most
+$2\cdot49^k\sqrt{Ra}+B^2$.
+\end{proposition}
+\begin{proof}
+We prove an estimate for any subset of one history on which
+$0<y\le b<a$, $y<x\le a$ and~\eqref{eq:sign} hold.
+Let $H\ge R$ bound $y$ on $S$. Suppose each input in $S$
+can reach a smaller entry in $(0,R]$ within $k$ further steps.
+We claim that
+\begin{equation}\label{eq:claim}
+      (3B)^k |e|\le R
+      \quad\Longrightarrow\quad |S|\,|e|\le2\cdot49^k\sqrt{RH}.
+\end{equation}
+The part of $S$ with $y\le R$ has at most $1+R/|e|$ elements,
+since distinct $b$ give values separated by at least $|e|$.
+Its contribution to the left side of the desired upper bound is
+at most $2R$. This suffices at $k=0$.
+
+For $k>0$ take the remaining inputs. If there are any, let $m$
+be the least quotient on them and choose one pair $x_0,y_0$
+with that quotient. For every other pair on the same history,
+\[
+ |x-x_0|\le2|y-y_0|\le2H,\qquad
+ qy\le x\le (m+3)H\le4mH .
+\]
+In particular $H_q=4mH/q$ bounds $y$ and the next smaller
+value, and $H_q>R$ for every nonempty continuing class.
+Also $q\le a/y\le B$, so $(3B)^{k-1}|f|\le R$.
+
+Partition by $q$ and cover each class by the at most four choices
+of partner permitting success. Each subset has at most
+$2\cdot49^{k-1}\sqrt{RH_q}/|f|$ elements by induction.
+After multiplication by $|e|$ the entire continuing contribution
+is bounded by
+\[
+        8\cdot 2\cdot49^{k-1}\sqrt R
+           \sum_{q=m}^a \frac{\sqrt{4mH/q}}{q}
+        \le 48\cdot2\cdot49^{k-1}\sqrt{RH}.
+\]
+Indeed $\sum_{q=m}^a q^{-3/2}\le3/\sqrt m$, by keeping the first
+term and bounding the rest by an integral. Adding $2R$ proves
+\eqref{eq:claim}. Initially $H=a$ and $e=1$.
+Lemma~\ref{lem:path} applies, with $b\le R$ handled at time zero.
+
+If the gcd $g$ exceeds $R$ then both $a/g$ and $b/g$ are at most
+$B$. These two integers determine $b$ given $a$. This accounts
+for the remaining $B^2$ in the second bound.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:grid}]
+Set $\rho=2(c\log 49+d)$, $B=e^{\rho u}$, $R=a/B$.
+Since $c\rho<1$,
+\[
+ k\log(3B)\le cu(\log3+\rho u)\le u^2-\rho u=\log R
+\]
+for all sufficiently large $a$. The first term of the finite
+bound is at most $2a\exp((c\log 49-\rho/2)u)=2ae^{-du}$,
+and $B^2=e^{2\rho u}\le ae^{-du}$ eventually.
+If $a$ has $j$ distinct prime factors, the $i$th smallest is at
+least $i+1$. Euler's product gives
+$\varphi(a)\ge a/(j+1)\ge a/(1+\log_2 a)$.
+The absolute exceptional count is $o(\varphi(a))$.
+\end{proof}
+
+\section{What is lost by discarding an operand}
+
+\begin{lemma}[Forced alternation]\label{lem:forced}
+The pairs $(O_n,E_n)$ and $(E_{n+1},O_n)$ are coprime, with
+two-register costs without reloads $2n+1$ and $2n+2$ respectively.
+For $m\ge1$, $2^{m+1}\le E_m\le 8^m$.
+\end{lemma}
+\begin{proof}
+The recurrence gives $1<E_n<O_n<E_{n+1}$, $E_n$ even and $O_n$
+an odd multiple of three. Each update adds a multiple of the other
+entry, so coprimality persists. We have
+\[
+      O_{n+1}\rem E_{n+1}=O_n,\qquad E_{n+1}\rem O_n=E_n.
+\]
+On either pair, keeping the larger entry with the new remainder
+leaves two multiples of three or two multiples of two.
+Every further remainder has the same common divisor. Hence
+Lemma~\ref{lem:path} forces the ordinary Euclidean step until
+$(3,2)$, which needs one call. This proves both costs. Finally
+$E_{n+1}>2E_n$, $E_1=8$ and direct substitution gives
+$E_{n+2}=8E_{n+1}-E_n$.
+\end{proof}
+
+\subsection{The four-call path}
+
+Take $n=20j+5$ with $j\ge0$ and put $r=E_n$, $w=O_n$.
+Then
+\begin{equation}\label{eq:residue}
+               r\equiv0,\qquad w\equiv-2\pmod{19}.
+\end{equation}
+Indeed the update on the column $(E_n,O_n)$ has matrix
+$\left(\begin{smallmatrix}1&2\\3&7\end{smallmatrix}\right)$.
+Its fifth power modulo 19 is
+$\left(\begin{smallmatrix}8&1\\11&11\end{smallmatrix}\right)$,
+with square $-I$. Apply the fifth power to $(2,3)$.
+
+\begin{proposition}[A forbidden shortcut without reloads]\label{prop:four}
+If $b>w$, $b\equiv r\pmod w$, $b\equiv2\pmod r$ and $a=b+w$,
+then $a,b$ are coprime and
+\[
+ G_2(a,b)=2n+3,\qquad G(a,b)=G_3(a,b)=G_2^+(a,b)=4 .
+\]
+The first round in which one occurs in the parallel closure is four.
+\end{proposition}
+\begin{proof}
+We have $\gcd(a,b)=\gcd(w,r)=1$. The number $b$ is even and
+$a$ is odd. Compute
+\[
+ a\rem b=w,\qquad b\rem w=r,\qquad b\rem r=2,\qquad a\rem 2=1 .
+\]
+Keep $b$ for the first three calls. Recover $a$ by one read or
+keep it in a third slot throughout. In the parallel closure, the
+only new positive value in round one is $w$, and in round two
+both $a\rem w$ and $b\rem w$ give $r$. The only possibilities for
+new positive values in round three are $a\rem r$, $2$ and
+$w\rem r=O_{n-1}$. The first is a multiple of 19 by
+\eqref{eq:residue}, and the last exceeds one.
+
+Without reloads, the first two new values must again be $w,r$.
+Keeping $a$ with $r$ now leaves two multiples of 19. Keeping $b$
+with $r$ leaves two even numbers. The only successful continuation
+uses $(w,r)$, with the cost of Lemma~\ref{lem:forced}. Conversely
+that pair can be kept, which gives equality.
+\end{proof}
+
+For example, $n=5$ gives $r=30248$ and $w=103947$. The 32-bit
+inputs
+\[
+                 (a,b)=(2332496981,2332393034)
+\]
+have costs 13 and four. At the third round the residues of
+$a,b,w$ modulo $r$ are $13205,2,13203$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+The coprimality of $w,r$ gives a simultaneous solution
+$0\le z<P=wr$ of the two congruences for $b$.
+For any $l$ with $l+6(n+1)\le M$ take
+\[
+ T=2^M,\qquad B=z+(\fl{T/P}+1)P,\qquad
+              b_i=B+iP\quad (0\le i<2^l).
+\]
+We have $4P\le E_{n+1}^2\le2^{6(n+1)}$, since $E_{n+1}$
+exceeds both $2w$ and $2r$. Thus $2^l4P\le T$, $w\le P$,
+and $T<B<T+2P$. Consequently
+\[
+         T<b_i<b_i+w<T+(2^l+2)P\le2T .
+\]
+All pairs have the stated profile by Proposition~\ref{prop:four}.
+Set $j=\fl{M/240}$ and $l=\fl{M/2}-36$.
+Then $l+6(n+1)\le M$ and $M\le6(2n+3)+161$.
+\end{proof}
+
+\section{The same alternation with small quotients}
+
+Return to $a=E_m$, $b=O_{m-1}$. These inputs have a fast
+way to generate \emph{two} without any reload. Retaining $a$
+at the first call gives the even pair $(E_m,E_{m-1})$.
+Once two has been generated, reloading the odd $b$ or keeping
+it in a third slot allows a final call $b\rem2=1$.
+
+\begin{lemma}[Two operations on an index]\label{lem:ternary}
+From two live values $(E_{pd},E_{(p-1)d})$, for $p,d\ge1$,
+two calls suffice to
+\begin{enumerate}
+\item replace $p$ by $p-1$ if $p\ge2$, leaving $d$ fixed, or
+\item replace $p$ by $p/3$ and $d$ by $3d$ if $3$ divides $p$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The trace recurrence in Lemma~\ref{lem:forced} yields
+\[
+                 E_{j+d}E_d=E_{j+2d}+E_j\qquad(j,d\ge0).
+\]
+For instance $E_i=\lambda^i+\lambda^{-i}$ for
+$\lambda=4+\sqrt{15}$ by the recurrence and initial values.
+Write $A=E_{pd}$, $B=E_{(p-1)d}$, $C=E_{(p-2)d}$ for
+$p\ge2$. Then $A=E_d B-C$ and $B>2C$. The first remainder
+is $B-C$. Keeping $B$ gives $B\rem(B-C)=C$, so we may
+shift to $(B,C)$. If $p\ge3$ set $D=E_{(p-3)d}$.
+Now $E_d C=B+D$, whence
+\[
+                 A=(E_d+1)(B-C)+D,\qquad 0<D<B-C .
+\]
+Keeping $A$ instead gives the pair $(A,D)$. This is the second
+operation when $3\mid p$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bounded}]
+The size, gcd and no-reload cost follow from
+Lemma~\ref{lem:forced}. The Euclidean path alternates quotients
+two and three until $(3,2)$, which contributes one and two.
+Start at $p=m,d=1$ after the first remainder. For $p\ge3$,
+decrement $p$ at most twice to make it divisible by three,
+then divide by three as in Lemma~\ref{lem:ternary}. This replaces
+$p$ by $\fl{p/3}$ for at most six calls. At $p=2$ one shift
+suffices. At $p=1$ we have $E_0=2$. Including the first and
+last calls gives the stated bounds.
+
+For the parallel lower bound we give the bounded-quotient argument
+of~\cite{lucas} in this special case. If
+$z=ha+kb>0$ with $h,k\in\mathbb Z$ and $|k|\le H$, $H\ge1$,
+then $a\le5Hz$. To see this, start with the pair $x=a,y=b$,
+writing $a=Cx+By$ and $z=h'x+k'y$. Initially $C=1,B=0$.
+Follow Euclid until $y=0$ or $C>H$. At each step with quotient
+$q$ the coefficient rows become
+$(qC+B,C)$ and $(qh'+k',h')$. We have
+\[
+ 0\le B\le C\le4H,\qquad B\le H,\qquad |Bh'-Ck'|=|k|\le H .
+\]
+At $y=0$ we have $x\le z$. At $C>H$, positivity of $z$ and the
+determinant bound force $h'\ge1$ and $k'\ge0$. Indeed $h'\le0$
+would require $k'\ge1$, and once $h'\ge1$ a negative $k'$ is
+also impossible. Again $x\le z$, so $a\le(C+B)z\le5Hz$.
+
+All values after zero rounds have second coefficient of magnitude
+at most one. If the bound is $H$ at some round, a positive divisor
+is at least $a/(5H)$, so any quotient is at most $5H$.
+A bound for the next round is $H+5H^2\le6H^2$.
+After $k$ rounds we may therefore take $H=6^{2^k-1}$.
+At $z=1$ this gives $a\le6^{2^k}$.
+\end{proof}
+
+\section{Verification}
+
+In the shared library the files in \path{ShortGCD/TwoSlots}
+use the namespace \texttt{ShortGCD.TwoSlots}. The live-set
+semantics are those of \path{ShortGCD/Hierarchy/Trace.lean}.
+At widths at least two the tuple comparison is
+\texttt{Hierarchy.register\_iff} in the \texttt{ShortGCD} namespace.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declarations in \texttt{ShortGCD.TwoSlots}\\
+\midrule
+Lemma~\ref{lem:path} & \texttt{route\_iff}, \texttt{Route.realize}\\
+Lemma~\ref{lem:slope} & \texttt{Fits.control}, \texttt{Fits.originalB}\\
+Proposition~\ref{prop:count} & \texttt{estimate}, \texttt{small\_bound}, \texttt{grid\_bound}\\
+Theorem~\ref{thm:grid} & \texttt{decay}, \texttt{relative}, \texttt{hard}\\
+Lemma~\ref{lem:forced} & \texttt{Solo.hard\_lower}, \texttt{Solo.hard\_upper}, \texttt{bits}\\
+Proposition~\ref{prop:four} & \texttt{Shortcut.early}, \texttt{profile}, \texttt{shortcut}\\
+Theorem~\ref{thm:gap} & \texttt{progression}, \texttt{many}\\
+Lemma~\ref{lem:ternary} & \texttt{shift}, \texttt{triple}\\
+Theorem~\ref{thm:bounded} & \texttt{bounded}, \texttt{power\_three}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The predicate \texttt{FinalRead} specifies a no-reload
+computation of two followed by one read for the final remainder.
+The theorem \texttt{FinalRead.both} converts this into both fast
+bounds. The theorem \texttt{route\_iff} treats all four choices
+of $F$ and every positive target below $b$.
+
+The independent Python checks compare live-set search with the
+path recurrence on all $1128$ pairs $1\le b<a\le48$ for zero, one
+and unlimited reloads. With just one input available for free reads,
+both choices are checked on a total of $9891$ positive targets.
+The checks also enumerate positive quotient classes
+through six calls on five grids, test every index $1\le m\le243$,
+and check 46 members of the exact-width progressions. Run
+\begin{verbatim}
+./scripts/check.sh two-register-generation
+./scripts/replay.sh two-register-generation
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{cert}
+The \texttt{remainder-complexity} project.
+\emph{The exact cost of certifying a greatest common divisor}.
+Companion research draft, \texttt{paper/remainder-certificates.tex}.
+\bibitem{hierarchy}
+The \texttt{remainder-complexity} project.
+\emph{An exact register hierarchy for generating a gcd}.
+Companion research draft, \texttt{paper/register-hierarchy.tex}.
+\bibitem{six}
+The \texttt{remainder-complexity} project.
+\emph{A square-root logarithmic lower bound for six remainder moves}.
+Companion research draft, \texttt{paper/six-moves.tex}.
+\bibitem{lucas}
+The \texttt{remainder-complexity} project.
+\emph{A deterministic remainder algorithm for Fibonacci and Lucas pairs}.
+Companion research draft, \texttt{paper/lucas-gcd.tex}.
+\end{thebibliography}
+\end{document}

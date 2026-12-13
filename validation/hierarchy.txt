@@ -1,0 +1,5 @@
+Cones by size [1, 2, 6, 25]. Matched 272 bounded profiles below 6 calls.
+Height 0, 1025-bit maximum, minimum costs at widths 2 through 3 with either reload rule [5, 5].
+Height 0, 4097-bit maximum, minimum costs at widths 2 through 3 with either reload rule [7, 5].
+Height 0, 32769-bit maximum, minimum costs at widths 2 through 3 with either reload rule [10, 5].
+Height 1, abstract table, minimum costs at widths 2 through 4 with either reload rule [17, 17, 13].

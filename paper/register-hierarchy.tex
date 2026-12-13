@@ -1,0 +1,464 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{tikz}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={An exact register hierarchy for generating a gcd},
+  pdfsubject={Prescribing the time and space needed to obtain one by remainders}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small An exact register hierarchy}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\nnode}{\mathop{\mathrm{node}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\emergencystretch=2em
+\title{\bfseries An exact register hierarchy\\for generating a gcd}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Given $a,b$, generate their greatest common divisor by applying
+remainder to two values currently held in registers. A call can
+overwrite either operand. For every $k\ge2$ put $w=2^{k+1}-3$.
+For every $L\ge w$ there are arbitrarily large coprime inputs on
+which the minimum number of calls is exactly $L$ with any
+number of registers from two through $k$, and exactly $w$ with
+$k+1$ or more. The same inputs work with and without free
+reloading of the inputs. The larger input can have any sufficiently
+large prescribed bit length $N$, with a gap of order $\log N$ at
+fixed $k$. More generally, on any finite time interval we realize
+the time and storage requirements of a class of directed acyclic
+graphs by actual remainder computations. We give a proof and
+a Lean formalization.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+
+\section{Results}
+
+A live set initially contains $a,b$. A call takes $x,y$ in this set
+with $y>0$ and makes $x\rem y$ available. We may discard any
+values at the same time, including either or both operands. Capacity
+is measured on the live sets before and after a call. Deletion is
+free and recomputation is allowed. We consider two conventions.
+In the first, a discarded input can only be recovered by computation.
+In the second, we can freely reload either input, still respecting
+the capacity. A register holds one number. Repeated copies never
+help. No numerical constant is supplied.
+
+For $s\ge2$, let $G_s(a,b)$ and $G_s^+(a,b)$ be the least numbers
+of calls needed to hold $\gcd(a,b)$ under the first and second
+conventions, respectively. With unlimited space write $G(a,b)$.
+Euclidean division gives a finite upper bound even for $G_2$.
+The schedule can depend on the input. There is no charge for
+finding it and no requirement to certify the answer.
+
+\begin{theorem}\label{thm:hierarchy}
+Fix $k\ge2$ and write $w=2^{k+1}-3$. For any integers $L\ge w$,
+$B\ge0$ and $m\ge0$ satisfying
+\begin{equation}\label{eq:size}
+           (B+3)^{2^{w+L-1}}\le 2^m,
+\end{equation}
+there exist coprime integers $a>b>B+1$ with $2^m<a<2^{m+1}$ and
+$G(a,b)=w$ such that, simultaneously for every $s\ge2$,
+\[
+       G_s^+(a,b)=G_s(a,b)=
+          \begin{cases}
+             L & 2\le s\le k,\\
+             w & s\ge k+1.
+          \end{cases}
+\]
+\end{theorem}
+
+In particular, for each fixed $k$, no function of $G$ alone
+bounds $G_k^+$. The first case has $k=2$ and $w=5$. Five calls
+with three registers can beat \emph{every} two-register computation
+by an arbitrarily large factor on the same pair.
+
+\begin{corollary}\label{cor:log}
+For every $m$ with $\fl{\log_2 m}\ge2w$ we may take
+$B=0$ and $L=\fl{\log_2 m}-w$. Thus the gap can grow
+logarithmically in the bit length $m+1$ at each fixed $k$.
+\end{corollary}
+\begin{proof}
+Replacing $3$ by $4$ on the left of \eqref{eq:size} gives
+$2^{2^{w+L}}\le2^m$.
+\end{proof}
+
+\paragraph{Context.}
+Computation with a bounded number of registers is classically
+modelled by pebbling a prescribed graph
+\cite{sethi,nordstrom}. Our rule permits sliding a pebble from
+a parent, and charges only placements at nonsources. The issue
+for gcd is that the graph itself is an optimization variable.
+A pair of live numbers permits a call even if the intended graph
+contains no corresponding edge. We arrange for every such deviation
+to be slow.
+
+The construction uses finite remainder tables as in \cite{search}
+and the storage argument of \cite{recursion}. We include both
+arguments here. The transfer below preserves the entire set of
+feasible time and space budgets up to a chosen horizon, and
+also controls the input size. The related question about the
+number of calls of a program correct on \emph{all} inputs
+\cite{certificates} adds a requirement of correctness away from
+the given input. In particular our fast two-register route will
+use the correct stopping time as part of the schedule.
+
+\section{Prescribing an arbitrary finite time horizon}\label{sec:transfer}
+
+Start from sources $0,1$. The numbers here are \emph{names} for
+values. For $i<j$ set
+\[
+               \nnode(i,j)=j^2+i+2.
+\]
+The name is larger than both parents and determines them, since
+the intervals for successive $j$ are disjoint. Take a finite
+set $S$ consisting of the two sources, a root $d>1$, and all
+its iterated parents. Each nonsource has the indicated form,
+and both sources occur. In particular $d$ is the greatest name.
+We call $S$ the cone of $d$. Every acyclic graph with two sources,
+one sink, two distinct parents per nonsource, and no repeated
+unordered pair of parents has such a representation. Indeed,
+name the vertices in topological order, sorting each pair of
+parent names. Distinctness follows by induction.
+
+A graph computation starts with the two sources. A call uses
+two live names $i<j$ to produce $\nnode(i,j)$, provided that
+name belongs to $S$. Storage, deletions and optional reloading
+of sources follow the same rules as above. The goal is to hold
+$d$. Write $p_s$ for the minimum time, with $p_s=\infty$ if no
+schedule fits. In statements involving $p_s$ use the same
+reload convention for the corresponding numerical cost $g_s$.
+The minimum with unlimited space is $|S|-2$, since every ancestor
+must occur and topological order computes each nonsource once.
+
+\begin{theorem}[Finite transfer]\label{thm:transfer}
+Let $T\ge3$. If
+\[
+              (B+3)^{2^{|S|+T-3}}\le 2^m,
+\]
+there are coprime $a>b>B+1$, $2^m<a<2^{m+1}$, such that for both
+reload conventions, every $s\ge2$ and every $t<T$,
+\[
+                     g_s(a,b)\le t\quad\Longleftrightarrow\quad p_s\le t.
+\]
+If $|S|-2\le T$, then $G(a,b)=|S|-2$. Moreover if
+\begin{equation}\label{eq:missing}
+         c=\nnode(0,1)\ne d,\qquad \nnode(0,c)\notin S,
+\end{equation}
+then $g_s(a,b)=\min(p_s,T)$ for every $s\ge2$.
+\end{theorem}
+
+\subsection{Realizing the table}
+
+\begin{lemma}\label{lem:crt}
+For $0\le i<j\le n$ prescribe indices $R(i,j)>j$.
+There are strictly decreasing, pairwise coprime integers
+$E_0,\ldots,E_n>B+1$ such that
+\[
+ E_i\rem E_j =
+   \begin{cases}
+     E_{R(i,j)} & R(i,j)\le n,\\
+     1 & R(i,j)>n.
+   \end{cases}
+\]
+For any $m$ with $(B+3)^{2^{n+1}}\le2^m$ we can in addition
+require $2^m<E_0<2^{m+1}$.
+\end{lemma}
+\begin{proof}
+Work downwards. If the later entries have product $P$, the
+prescribed residues are positive, smaller than their moduli
+and coprime to them. By the Chinese remainder theorem choose
+the common solution $u$ in $[0,P)$, taking $u=0$ for the empty
+system. Set $E_i=(B+2)P+u$. This preserves the required coprimality
+and order. When $P$ becomes $E_iP$, the quantity $(B+3)P$
+increases to at most its square. Thus with $P$ now the product
+of all $n+1$ entries, $(B+3)P\le(B+3)^{2^{n+1}}$.
+
+Finally increase $E_0$ by $(\fl{2^m/P}+1)P$. Every residue and
+pairwise gcd is preserved. The new $E_0$ exceeds $2^m$ and is
+at most $2^m+2P<2^{m+1}$.
+\end{proof}
+
+\subsection{The only fast calls}
+
+List the names in $S$ in increasing order, numbering positions
+from zero. Write $M=|S|-1$, $r=T-3$, and $n=M+r$.
+Use the lemma on positions $0,\ldots,n$. Each nonroot name $i$
+is represented by the label $E_{\sigma(i)}$, where $\sigma(i)$
+is its position. The root, of position $M$, is represented by
+the integer $1$. The remaining labels
+\[
+                    U_0=E_M,\quad U_1=E_{M+1},\quad\ldots,\quad U_r=E_n
+\]
+are disjoint from these representatives. Take $a=E_0$, $b=E_1$.
+For each strict pair of labels prescribe its remainder as follows.
+
+\begin{enumerate}
+\item Two graph representatives with an allowed call give the
+representative of the resulting name, including $1$ at the root.
+\item Any other strict pair of nonroot graph representatives gives $U_0$.
+\item With smaller label $U_j$ the result is $U_{j+1}$ if $j<r$,
+and $1$ if $j=r$.
+\end{enumerate}
+All indices satisfy Lemma~\ref{lem:crt}. Dividing by the root
+representative $1$ gives zero. Dividing a smaller number by a
+larger one only copies the smaller. Thus a graph schedule can be
+followed exactly, without any increase in time or storage.
+
+\begin{proof}[Proof of Theorem~\ref{thm:transfer}]
+For the converse, the first new positive remainder must be the
+representative of $c=\nnode(0,1)$, since the least nonsource
+in $S$ has just these parents. Hence $U_0$ cannot appear before
+call two. Inductively $U_j$ cannot appear before call $j+2$.
+Indeed the only new positive result from outside the graph,
+apart from entry at $U_0$, advances one place when the smaller
+operand is $U_j$. Consequently the third rule cannot produce $1$
+before call $r+3=T$.
+
+Project a numerical live set to the names whose representatives it
+contains, ignoring zero and every $U_j$. This never increases its
+cardinality. Before call $T$, a newly appearing name other than
+a reloaded source has both its parents present in the preceding
+projected set. Every other call may be replaced by deletions
+alone. This yields a graph schedule with at most the original
+cost. In particular no computation using fewer than $|S|-2$
+calls can succeed when $|S|-2\le T$, regardless of its storage.
+The upper bound comes from evaluating in topological order.
+
+Finally, under \eqref{eq:missing}, keep $a$ fixed and repeatedly replace
+the other register $y$ by $a\rem y$. The first
+call gives the representative of $c$, the second $U_0$, and after
+$r$ advances one more call gives $1$. This uses exactly $T$
+calls and no reload. Together with the transfer below $T$, it
+gives the asserted minimum for all widths.
+\end{proof}
+
+\section{A graph with a sharp storage threshold}\label{sec:family}
+
+Define a chain of names
+\[
+    c_0=0,\qquad c_1=1,\qquad c_{j+2}=\nnode(c_j,c_{j+1}).
+\]
+It is strictly increasing. Group its first $6\cdot 2^h$ names
+into $2^h$ consecutive blocks of six. For block $i$ use
+\[
+     d_{0,i}=\nnode(c_{6i+2},c_{6i+5}),\qquad
+     d_{j+1,i}=\nnode(d_{j,i},d_{j,i+2^j}).
+\]
+For fixed $j$ the names $d_{j,i}$ increase strictly in $i$ by
+induction, since both parent names do. Take the complete binary
+tree with root $d_{h,0}$ and leaves $d_{0,i}$ and include the chain.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=0.95cm,>=latex,
+ vertex/.style={draw=MidnightBlue,fill=white,circle,inner sep=1.5pt,
+ minimum size=7mm,font=\small},edge/.style={->,draw=MidnightBlue},
+ branch/.style={->,draw=ForestGreen,thick}]
+\foreach \b in {0,3,6,9}
+  \draw[rounded corners,fill=MidnightBlue!4,draw=MidnightBlue!30]
+     (\b-.39,-.48) rectangle (\b+2.39,.48);
+\foreach \i in {0,...,11} \node[vertex] (C\i) at (\i,0) {$c_{\i}$};
+\foreach \i [evaluate=\i as \j using int(\i+1),evaluate=\i as \l using int(\i+2)] in {0,...,9}{
+  \draw[edge] (C\j) -- (C\l);
+  \draw[edge] (C\i) to[bend right=43] (C\l);
+}
+\node[vertex,draw=ForestGreen] (A) at (3.5,1.45) {$d_{0,0}$};
+\node[vertex,draw=ForestGreen] (B) at (9.5,1.45) {$d_{0,1}$};
+\node[vertex,draw=ForestGreen] (D) at (6.5,2.95) {$d_{1,0}$};
+\foreach \i in {2,5} \draw[branch] (C\i) -- (A);
+\foreach \i in {8,11} \draw[branch] (C\i) -- (B);
+\draw[branch] (A) -- (D);
+\draw[branch] (B) -- (D);
+\end{tikzpicture}
+\caption{Height one. The shaded triples give four disjoint
+two-register requirements. Four registers suffice for ten chain calls
+and three tree calls.}
+\label{fig:tree}
+\end{figure}
+
+\begin{lemma}\label{lem:graph}
+The cone of $d_{h,0}$ consists of the $6\cdot 2^h$ chain
+names and $2\cdot2^h-1$ additional tree names.
+It satisfies \eqref{eq:missing}.
+\end{lemma}
+\begin{proof}
+Each leaf combines nonconsecutive chain entries. It is
+therefore off the chain. Following the larger parent repeatedly
+from a tree vertex first reaches a leaf before entering the chain.
+For two disjoint subtrees these leaves are distinct. More explicitly,
+the first leaf encountered from $d_{j,i}$ is $d_{0,i+2^j-1}$.
+The path and where it enters the chain are determined by the
+name. Thus two vertices with different rightmost leaves differ,
+and two with the same rightmost leaf have different distances
+to it unless they coincide. No tree name is a chain name.
+The last leaf needs the last chain name, which forces all earlier
+ones. This proves the count. Finally
+$\nnode(0,c_2)$ lies strictly between $c_2$ and $c_3$, below all
+the leaves, proving the missing-edge condition.
+\end{proof}
+
+\subsection{The storage lower bound}
+
+Temporarily start from the empty set and permit free loading
+of one source at a time. This includes the usual start by
+loading both sources successively. Given a set $A$ of names
+and a distinguished name $x\in A$, say that it requires $q$
+places within $A$ if, on every interval of a run starting with
+$A$ empty and ending with $x$ live, there is a position with
+at least $q$ live names from $A$.
+
+\begin{lemma}\label{lem:join}
+Suppose $x$ and $y$ each require $q$ places within disjoint
+sets $A$ and $B$, respectively. Their parent in the expression
+tree, $z=\nnode(x,y)$ with $x<y$, requires $q+1$ places within
+$A\cup B\cup\{z\}$.
+\end{lemma}
+\begin{proof}
+Start at a position where all three parts are empty. Immediately
+before the first appearance of $z$, both $x$ and $y$ must be live.
+Up to that position consider the last time $A$ was empty and
+the last time $B$ was empty. Suppose that $A$ became empty last,
+allowing equality. From that time until both operands are live,
+the requirement for $x$ forces $q$ places within $A$ at some
+strictly later position. At that position $B$ already contributes
+at least one. The other order is symmetric.
+\end{proof}
+
+This argument allows edges between the two sets. In particular,
+the chain in Figure~\ref{fig:tree} may run through all four triples.
+For a triple $\{c_j,c_{j+1},c_{j+2}\}$, producing its last member
+from an empty triple requires both earlier members at once.
+Apply Lemma~\ref{lem:join} to two consecutive disjoint triples
+in a block. The leaf requires three places within that block
+including the leaf. Iterating the lemma up the tree proves
+that $d_{h,0}$ requires $h+3$ places. This applies to runs of
+arbitrary length and permits repeated recomputation.
+
+\subsection{A matching schedule}
+
+Enter block $i$ with the pair $(c_u,c_{u+1})$, where
+$u=\max(0,6i-2)$. Advance by ordinary chain calls to
+$(c_{6i+1},c_{6i+2})$. Keep $c_{6i+2}$ while advancing three
+more times to $(c_{6i+4},c_{6i+5})$. Produce $d_{0,i}$,
+overwriting the saved operand. This uses three places, since
+the saved operand is already in the pair when the second
+advance starts. We finish with the next entry pair and the
+leaf.
+
+Inductively process the left subtree, keep its root throughout
+the right subtree, then combine both roots while retaining the
+next entry pair. A subtree of height $h$ uses at most $h+3$
+places. For an internal vertex the two child roots and the
+pair need only four places at the last call. No reloads are
+used and every nonsource is produced once. Thus with
+$s\ge h+3$ the minimum graph cost is
+\[
+          6\cdot2^h-2+2\cdot2^h-1=8\cdot2^h-3.
+\]
+It is infinite for $2\le s\le h+2$ under either convention.
+
+\begin{proof}[Proof of Theorem~\ref{thm:hierarchy}]
+Take $h=k-2$ and $T=L$ in Theorem~\ref{thm:transfer}.
+The graph has $|S|=w+2$ and satisfies \eqref{eq:missing}
+by Lemma~\ref{lem:graph}. Its two graph costs above become
+$w$ and $L$ on the numerical pair. The bound on $m$ is
+exactly \eqref{eq:size}.
+\end{proof}
+
+\section{Verification and scope}
+
+The library directory \texttt{ShortGCD/Hierarchy} contains the
+formal proof. In the namespace \texttt{ShortGCD.Hierarchy},
+\texttt{Trace} records live sets, permitted reloads, width and
+paid calls. The definition \texttt{Can} uses at most the stated
+number of calls and takes a Boolean flag for reloading. The
+following correspondences use the names of the declarations
+in the source.
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Claim & Lean declarations\\
+\midrule
+Lemma~\ref{lem:crt} & \texttt{budget}, \texttt{enlarge}, \texttt{exact\_width}\\
+Theorem~\ref{thm:transfer} & \texttt{transfer}, \texttt{Model.capped}\\
+Lemma~\ref{lem:graph} & \texttt{cone}, \texttt{forest\_size}, \texttt{gap}\\
+Storage lower bound & \texttt{ShortGCD.Space.Needs.join}, \texttt{impossible}\\
+Matching schedule & \texttt{schedule}, \texttt{graph\_profile}\\
+Theorem~\ref{thm:hierarchy} & \texttt{hierarchy}, \texttt{unbounded}\\
+Corollary~\ref{cor:log} & \texttt{logarithmic}\\
+\bottomrule
+\end{tabular}
+\end{center}
+Lean uses the term names directly. The elementary relabelling
+of an abstract acyclic graph in Section~\ref{sec:transfer}
+explains which graphs the theorem covers.
+
+From the repository root, run
+\begin{verbatim}
+./scripts/check.sh register-hierarchy
+./scripts/replay.sh register-hierarchy
+\end{verbatim}
+The finite check independently compares shortest paths on live
+sets for every cone with at most four calls, for widths two to
+five and both reload rules below time six. It also checks the
+following examples. The first three use actual integer remainders.
+The last uses the abstract table before numerical realization.
+\begin{center}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$h$ & $L$ & Bit length of $a$ & $G_2$ & $G_3$ & $G_4$\\
+\midrule
+0 & 5  & 1025  & 5  & 5 & \textemdash\\
+0 & 7  & 4097  & 7  & 5 & \textemdash\\
+0 & 10 & 32769 & 10 & 5 & \textemdash\\
+1 & 17 & table & 17 & 17 & 13\\
+\bottomrule
+\end{tabular}
+\end{center}
+The entries are the same with free reloads. A dash indicates a
+width omitted from the check. These finite computations play
+no role in the proofs.
+
+\begin{thebibliography}{9}
+\bibitem{sethi}
+R.~Sethi. Complete register allocation problems.
+\emph{SIAM Journal on Computing} \textbf{4} (1975), 226--248.
+\href{https://doi.org/10.1137/0204020}{doi:10.1137/0204020}.
+\bibitem{nordstrom}
+J.~Nordstr\"om.
+\href{https://jakobnordstrom.se/docs/publications/PebblingSurveyTMP.pdf}{\emph{New Wine into Old Wineskins: A Survey of Some Pebbling Classics with Supplemental Results}}.
+Draft of 25 March 2015, Section~2.
+\bibitem{search}
+The \texttt{remainder-complexity} project.
+\emph{The cost of finding a short remainder computation}.
+Companion research draft, \texttt{paper/remainder-search.tex}.
+\bibitem{recursion}
+The \texttt{remainder-complexity} project.
+\emph{Recursion is stronger than iteration over remainders}.
+Companion research draft, \texttt{paper/recursion-over-remainders.tex}.
+\bibitem{certificates}
+The \texttt{remainder-complexity} project.
+\emph{The exact cost of certifying a greatest common divisor}.
+Companion research draft, \texttt{paper/remainder-certificates.tex}.
+\end{thebibliography}
+\end{document}

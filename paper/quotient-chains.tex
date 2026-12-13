@@ -1,0 +1,696 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Counting remainder programs by histories and divisor ranks},
+  pdfsubject={Joint descriptions of cuts in straight-line remainder computations}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Histories and divisor ranks}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+\newcommand{\fl}[1]{\left\lfloor#1\right\rfloor}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cC}{\mathcal C}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\lb}{\log_2}
+\newcommand{\card}[1]{\lvert #1\rvert}
+\newcommand{\HH}{\mathcal H}
+\emergencystretch=2em
+\title{\bfseries Counting remainder programs\\by histories and divisor ranks}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A straight-line program applies $x\rem y$ to any two available
+values. We bound the number of inputs on which a short program
+hits 1 or 2 and admits a description of cost at most $Y$. The
+description works forward from the inputs and backward from the
+hit. Its two parts meet on an arbitrary set of intermediate values.
+A single chain of quotient choices encodes the forward part, even
+for a wide cut. For $N$-bit inputs and $k$ calls the bound is
+\[
+  2^N \sqrt Y\,
+     2^{O((k+1)\lb(2+N/(k+1)))}
+       \qquad (1\le Y\le 2^{2N}).
+\]
+We give a condition in terms of last uses and divisor ranks under
+which almost all inputs require $\Omega(N/\lb N)$ calls. In the
+other direction, for each large $N$ a single much shorter optimal
+program hits $2^{2N-o(N)}$ coprime pairs. Each of those pairs
+requires description cost $2^{2N-o(N)}$ even allowing a change of
+program within the short budget.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent review.
+Lean verifies the finite bounds, the last-use theorem and the
+simultaneous obstruction. Section~\ref{sec:verification} identifies
+the written deductions.
+
+\section{Why count descriptions?}
+
+Write $G(a,b)$ for the fewest remainder calls needed to obtain
+$\gcd(a,b)$ starting with $a,b$. A program of $k$ calls chooses
+both operands of each call from the two inputs and the previous
+results. It may reuse any vertex. A different program may be
+chosen for each input. For the numerical output 1 this already
+requires coprimality. The question here is how many inputs can
+share one short program.
+
+A power saving over the area $2^{2N}$, even with a factor
+$2^{O(k\lb(k+2))}$, would imply an almost-everywhere lower
+bound of order $N/\lb N$ by counting all programs. The packed
+divisors construction~\cite{packed} rules this out. A program can
+be optimal on almost the full exponential scale of inputs even
+when $k\lb(k+2)=o(N)$. The problem remains to say what a program
+achieving such coverage must do.
+
+We give two measures of the information carried by its calls.
+One ranks quotients by the number of inputs on which each can
+occur after the operands' histories have been fixed. The other
+ranks possible divisors of the difference between a dividend
+and a remainder. We can multiply the charges even when the two
+measurements use overlapping parts of the graph. The product is
+a cost for describing the input, separate from the number of
+calls. Almost all pairs have high cost in this sense for
+\emph{all} short programs. This distinction is essential for
+interpreting the lower bound.
+
+Our starting point is the two-value argument of~\cite{note} and
+the harmonic estimate in~\cite[Section~7]{packed}. We replace
+that estimate by finite encodings, extend the interface to
+arbitrary sets and derive a last-use inequality at each stage of
+reverse traversal. The tuple estimate also appears in the
+six-move setting~\cite{six}. We include its proof.
+
+\section{The cost of describing a hit}\label{sec:model}
+
+Use any finite grid $\cG$ of integer pairs
+$2<a\le X$, $0<b<a$, ordered by $b/a$. Ties are allowed.
+A \emph{strict} call has $x>y>z>0$ where $z=x\rem y$.
+We count executions strict throughout. Repeated values are
+allowed. The usual shortest derivation of 1 from coprime
+$a>b>1$ can be taken strict. In fact, delete calls returning
+zero and bypass copies, then discard unused calls. A zero
+dividend cannot lead to a positive result and divisors must
+be positive. A \emph{hit} designates any vertex with value
+$w\in\{1,2\}$ as the root. The root and the choices below may
+all depend on the input.
+
+\subsection{A chain of histories}
+
+For one vertex require strictness only in its ancestry, including
+its own call. Its history records all quotients in that ancestry.
+The points realizing the history form a cell. The input cells
+are the entire grid. Each cell is an interval in grid order.
+Indeed, the row of a vertex is an integral pair $(A,B)$
+giving its value $Aa+Bb$. Start with $(1,0),(0,1)$ and subtract
+the quotient times the divisor row from the dividend row.
+With operand histories fixed, strictness and a prescribed
+quotient $q\ge1$ amount to $y>0$ and $0<x-qy<y$.
+These are linear inequalities in $b/a$ after division by $a$.
+Induction gives the interval assertion, including all grid ties.
+
+For a call, intersect the two operand cells to form $J$.
+Retain in $J'$ just the points of $J$ on which the call is strict.
+Order the nonempty quotient classes in $J'$ by decreasing size,
+breaking ties by increasing quotient. If the class for $q$ is $I$,
+denote its one-based rank by $\rho(q)$ and charge
+\[
+       f(I)=\min(q,\rho(q)).
+\]
+This improves or matches the charge in~\cite{note} since, with
+$m$ nonempty classes,
+\[
+       \rho(q)\le m,\qquad \rho(q)\card I\le\card{J'}\le\card J.
+\]
+The history price $H_v$ is one on input vertices. At a call it
+is $f(I)$ times the price of the parent with the \emph{smaller}
+cell by cardinality, breaking ties in favor of the dividend.
+Thus it involves just one dependency chain.
+
+\subsection{A backward guide}
+
+The root value is given. Supply any subset of the vertices,
+paying each supplied value once. Forward evaluation of a call
+whose operands are known is free. For each call choose at most
+one of the following three extra rules.
+\begin{enumerate}
+\item From $y,z$ recover $x$ by giving $q$ in $x=qy+z$.
+Pay $q$.
+\item From $x,z$ give the one-based rank of $y$ in the increasing
+list of positive divisors of $x-z$ above $z$. Pay this rank.
+\item From $x,z$ put $j=\fl{\lb(y/z)}$ and give $j$ together
+with the one-based rank $r$ of $y$ in that list restricted to
+$[2^jz,2^{j+1}z)$. Pay $(1+j)r$.
+\end{enumerate}
+The divisor list is exact since $x-z=qy>0$ and $z<y$.
+Denote the product of all payments by $B$. Known vertices are
+the least set closed under the chosen deductions, starting with
+the root and the supplies. A cyclic dependency alone cannot
+establish knowledge of any vertex.
+
+\subsection{The meeting set}
+
+Choose a nonempty set $S$ of known vertices whose values have
+gcd at most two. This holds whenever the root can be computed
+from $S$ alone, since every common divisor survives a remainder.
+Use a reference vertex $u$ whose history cell is no larger than
+any cell in $S$. One can always take a smallest cell in $S$.
+The reference need not itself belong to $S$ or be known.
+The joint cost is
+\begin{equation}\label{eq:cost}
+                         H_u B .
+\end{equation}
+Two special cases will be useful. Take $S$ to be the root alone,
+refer to the root and supply nothing. This tests just its
+history. Or recover both inputs and take them as $S$,
+referring to the first. Then the history price is one.
+
+For example, the set of values $15,21,35$ has gcd one although
+every pair has gcd greater than two. A condition imposed only
+on pairs would miss such sets. The proof below pays for just
+one forward history even when $S$ is large.
+
+\section{How many inputs can have low cost?}\label{sec:count}
+
+For a program $P$ of $k$ calls, let $\cC_P(Y)$ be the set of
+grid points having a strict hit with some joint cost at most $Y$.
+For positive integers $Y$ put
+\begin{align*}
+ T_m(W)&=\#\{(t_1,\ldots,t_m)\in\Z_{\ge1}^m:\textstyle\prod_i t_i\le W\},\\
+ m&=4k+2,\qquad W=2\cdot8^kY,\\
+ D_k&=2(k+2)^2\,2^{3(k+2)}4^k,\qquad Z_k(Y)=D_k T_m(W).
+\end{align*}
+
+\begin{theorem}\label{thm:count}
+At each fixed $a$ there are at most $Z_k(Y)$ values of $b$ in
+$\cC_P(Y)$. For any family $\mathcal P$ of $M$ such programs
+on the same grid,
+\begin{equation}\label{eq:box}
+ \card{\bigcup_{P\in\mathcal P}\cC_P(Y)}
+   \le 15X\left(\fl{\sqrt{M Z_k(Y)}}+1\right).
+\end{equation}
+Furthermore
+\begin{equation}\label{eq:rankin}
+ Z_k(Y)\le D_k W\left[e\left(1+\frac{\ln W}{m}\right)\right]^m.
+\end{equation}
+\end{theorem}
+
+\subsection{Encoding the history}
+
+Give a numerical field containing the nonnegative integer $d$
+weight $1+d$ and take products of weights. To encode the
+history of a vertex, use one field at each call on its selected
+chain, padded with zeros to length $k$.
+
+At that call the selected parent cell intersects the other
+parent cell, which is at least as large. The other cell contains
+at least one endpoint of the selected one. Otherwise it is
+strictly inside it. This works also for a singleton, with
+a fixed representative at either extreme in case of ties.
+Give a tag in $\{0,1,2,3\}$ specifying the selected parent and
+one endpoint in the other cell. Choose the left endpoint when
+possible. Put
+\[
+     d=\text{tag}+4\min\{2(q-1),\,2(\rho(q)-1)+1\}.
+\]
+The tag determines which parent history to recover recursively.
+That history identifies its cell. The other parent's history is
+determined by its evaluation at the indicated endpoint. We now
+know $J'$ and its order of quotients, so the parity after removing
+the tag says whether to use a quotient or a rank. This recovers
+the call history. The field has weight at most $8 f(I)$.
+Induction gives total weight at most $8^k H_u$ for the reference
+vertex. This also explains why a branch with a very large but
+predictable quotient need cost only one in the price.
+
+Give one more endpoint bit per vertex, used for members of $S$
+only. The same interval argument recovers every selected history,
+since the reference cell is at most as large as each of them.
+This stores just the rows needed at the meeting set. No extra
+chain is charged.
+
+\subsection{Encoding the numbers}
+
+Specify root, reference, root value, set $S$, endpoint bits,
+supplied set, and four modes per equation including no backward
+rule. These discrete choices account for $D_k$. For every
+vertex use one field of weight its supplied value, or weight
+one if unsupplied. For each equation use two fields with weights
+the one or two charges of its mode, padding by ones. The $3k+2$
+fields have total weight $B$.
+
+Equal records on strict hits give equal known values. This follows
+by induction on deductions, since the rule for determining each
+value is single valued. Equivalently, start with the supplied
+values and the root and perform all possible deductions to
+closure. There is no need to describe their order. The two parts
+of the record thus have $m$ fields in all and product at most
+$8^kH_uB\le W$. The factor 2 in $W$ ensures $W\ge2$ even in
+the smallest case.
+
+For each record, we have both the row and the numerical value
+of every vertex in $S$. Apply B\'ezout's identity to the values
+in a fixed order. Use the resulting integer coefficients on
+the rows. The record therefore determines a constraint
+\begin{equation}\label{eq:affine}
+                      A a+C b=t,\qquad 1\le t\le2
+\end{equation}
+where $t$ is the gcd of the selected values. This works
+without any independence assumption on the rows.
+
+\subsection{Counting points on the lines}
+
+Since $a>2$, a realized constraint has $C\ne0$. One record
+specifies at most one $b$ for any $a$. For the entire grid
+include the program index in the record and put
+$T=\fl{\sqrt{M Z_k(Y)}}+1$. We may assume $T\le X$, since
+otherwise the box estimate follows just from its area.
+Choose a single record for each point counted.
+
+For $|C|<T$ the tuple
+$(a,C,t,\fl{tb/a})$ determines $b$. Indeed $Cb\equiv t\bmod a$,
+so two candidates satisfy $tb\equiv tb'\bmod a$ by multiplying
+the congruences by $b'$ and $b$, respectively. Equality of the
+integer parts gives equality of the products. There are at most
+$X(2T+1)\cdot2\cdot2\le12XT$ such tuples.
+
+For $|C|\ge T$ give the record and $\fl{2a/T}$. If two points
+agree on these data then
+\[
+           C(ab'-a'b)=t(a-a'),\qquad
+                  |t(a-a')|<T.
+\]
+Thus $a=a'$ and then $b=b'$. These records number at most
+$T^2(2X/T+1)\le3XT$, proving~\eqref{eq:box}.
+
+Finally, for $\alpha=1+m/\ln W$ majorize the indicator defining
+$T_m(W)$ by $(W/\prod_i t_i)^\alpha$. Summing gives
+$W^\alpha\zeta(\alpha)^m$.
+The decreasing integral bound
+$\zeta(\alpha)\le1+1/(\alpha-1)$ gives~\eqref{eq:rankin}.
+This completes the proof of Theorem~\ref{thm:count}.
+
+\section{Counting all operand choices}\label{sec:family}
+
+From now on $X=2^N$ and $1\le Y\le 2^{2N}$. Theorem~\ref{thm:count}
+gives
+\begin{equation}\label{eq:fixed}
+ \card{\cC_P(Y)}
+ \le 2^N\sqrt Y\,2^{O((k+1)\lb(2+N/(k+1)))} .
+\end{equation}
+Here $\ln W=O(N+k+1)$ and $\lb D_k=O(k+1)$. The logarithm of the
+overhead is $o(N)$ for $k=o(N)$, uniformly in $Y$ in this range.
+In particular it is at most $\eta N+O_\eta(k+1)$ for any fixed
+$\eta>0$, by $\lb(2+s)\le\eta s+O_\eta(1)$ with the coefficient
+adjusted to absorb the absolute constant.
+
+\begin{corollary}\label{cor:restricted}
+Fix $0<\eps<2$. Outside $O(2^{(2-\delta)N})$ points,
+no program of at most $cN/\lb N$ calls has a strict hit of joint
+cost at most $2^{(2-\eps)N}$. The constants $c,\delta>0$
+depend only on $\eps$. If for each $k$ a family has at most
+$D^{k+1}$ programs, one may replace the budget by $c_D N$
+for sufficiently small $c_D>0$ depending on $\eps,D$.
+\end{corollary}
+
+\begin{proof}
+The number of programs of at most $K$ calls is at most
+$(K+2)^{3K}$, allowing two indices per call and a choice of
+length. The root was already counted. Sum~\eqref{eq:fixed},
+choosing $c$ small enough to absorb the program count in the
+saving of $\eps N/2$ bits. For an exponential family the
+overhead at $k\le c_DN$ is bounded in bits by
+$O(c_D\lb(2+1/c_D)N)$ for all sufficiently large $N$.
+This follows from monotonicity of $s\ln(2+N/s)$ for $s>0$.
+Take $c_D$ small and absorb also $(K+1)D^{K+1}$, taking
+$D\ge1$.
+\end{proof}
+
+Here is an explicit integer form. Write $L(N)=1+\fl{\lb N}$
+for $N\ge1$ and let $U(K,Y)$ be the union over lengths up to $K$.
+For $K\le2N$,
+\begin{align}
+ \card{\cC_P(Y)}^2&\le 2^{2N}Y\,2^{50(k+1)L(N)}
+       &&(k\le K),\label{eq:one}\\
+ \card{U(K,Y)}^2&\le 2^{2N}Y\,2^{70(K+1)L(N)}.\label{eq:integer}
+\end{align}
+Indeed $D_k\le 2^{9(k+1)}$ and
+$e(1+\ln W/m)\le33N\le2^{7L(N)}$.
+Thus $Z_k(Y)\le Y2^{40(k+1)L(N)}$.
+Squaring~\eqref{eq:box} with $M=1$ costs at most an additional
+factor $900$ beyond $X^2$ times this last upper bound. For the
+union square the program count as well, using
+$K+2\le2^{3L(N)}$. Consequently
+\begin{equation}\label{eq:loss}
+ 2^r\card{U(K,Y)}\le2^{2N}
+ \quad\text{if}\quad
+ \lb Y+2r+70(K+1)L(N)\le 2N
+\end{equation}
+for any integer $r\ge0$. The weaker constants here allow simple
+integer comparisons in the formal proof.
+
+\section{A test using last uses}\label{sec:last}
+
+The previous bound applies to a large class of descriptions.
+We give one computed directly from a traversal of the program.
+Start with the root exposed, and distinguish it. Read a list of
+distinct calls in reverse order. Each call expanded must have
+its output vertex $z$ exposed. Replace $z$ in the exposed set by
+its two operands $x,y$, retaining everything else. When $z$ was
+distinguished, distinguish $y$ in its place. Labels refer to
+vertices, even when different vertices have the same value.
+
+Every reversed topological ordering of the ancestors works,
+and one can stop at any cut. In this case an operand already
+exposed before its call is expanded has a later use in the
+chosen forward order. A full traversal to the inputs exists
+by scanning backwards and skipping every call whose output is
+not exposed.
+
+Let $F$ consist of steps with both operands already exposed.
+For a step in $F$, charge $y$ if the output was distinguished
+and $z$ otherwise. Let $D_P$ be the product of these charges,
+where $P$ denotes the path obtained by following divisors
+from the root. At steps where only $x$ was already exposed,
+charge
+\[
+  r^*=\min\{\text{global rank},\ (1+j)\,\text{local rank}\}
+\]
+as in Section~\ref{sec:model}, and let $R^*$ be their product.
+At the stopping set $S$ let $p$ be the distinguished vertex and
+write $V(S,p)=\prod_{v\in S\setminus\{p\}}v$, using vertex
+names for their numerical values.
+
+\begin{theorem}\label{thm:last}
+For every such traversal and every reference $u$ admissible
+for its stopping set, there is a joint description of cost at most
+\begin{equation}\label{eq:reserve}
+                     H_u V(S,p)D_P R^*.
+\end{equation}
+For a full traversal to the inputs the upper bound becomes
+$XD_P R^*$.
+\end{theorem}
+
+\begin{proof}
+The gcd of the exposed values divides the root value, by tracing
+common divisors through the expanded calls from operands to
+results. All exposed values can be recovered using the table.
+The two middle rows apply when exactly the displayed operand
+was already exposed.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Already exposed & Data added & Payment $b_i$ \\
+\midrule
+$x,y$ & none & $1$\\
+$y$   & quotient & $q\le x/y$\\
+$x$   & cheaper divisor rule & $r^*$\\
+neither & supply $y$ and the quotient & $yq\le x$\\
+\bottomrule
+\end{tabular}
+\end{center}
+If the same node is supplied again it needs to be paid for
+only once. Each equation uses at most one extra rule.
+
+Let $S',p'$ be the new set and distinguished vertex. Write
+$e_x=x$ if $x$ is newly exposed and $e_x=1$ otherwise, and
+similarly for $e_y$. Then
+\[
+  \frac{V(S',p')}{V(S,p)}=\frac{e_xe_y}{c_i},
+  \qquad c_i=\frac{zp'}{p}=
+    \begin{cases}
+       y & \text{when the distinguished vertex changes},\\
+       z & \text{otherwise}.
+    \end{cases}
+\]
+In all cases $c_i\le y$. If $d_i,r_i^*$ are the current
+factors in $D_P,R^*$, including ones at uncharged steps,
+the table gives $b_i c_i\le e_xe_y d_i r_i^*$.
+Multiplication proves~\eqref{eq:reserve} since the initial
+$V$ is one. At the inputs the reference price is one and at
+most one vertex remains in the product $V$.
+\end{proof}
+
+\subsection{Consequences for ranks alone}
+
+Let $R$ be the product of just the local ranks at steps charged
+in $R^*$. Since each scale $j\le N$, we have
+$R^*\le (N+1)^k R$. For the full program and fixed $0<\eps<1$,
+Corollary~\ref{cor:restricted} shows that, outside a set of
+size $O(2^{(2-\delta)N})$, \emph{every} strict hit of length
+$k\le cN/\lb N$ satisfies
+\begin{equation}\label{eq:ranks}
+                            D_P R>2^{(1-\eps)N}
+\end{equation}
+for every full traversal. Use $\eps/2$ in the corollary and
+reduce $c$ to cover the scale factors.
+Thus even with unlimited sharing, a class in which each hit
+has some order with $D_P\le X^\alpha$ and $R\le C^k$, for fixed
+$\alpha<1$ and $C\ge1$, needs $\Omega(N/\lb N)$ calls on
+almost all pairs. For example, take $\eps=(1-\alpha)/2$ in
+\eqref{eq:ranks}. The exceptional bound applies simultaneously
+to all orders because the data are attached to vertices and
+equations. No permutation is encoded.
+
+For families of size at most $D^{k+1}$ the same conclusion
+holds with $\Omega(N)$ in place of $\Omega(N/\lb N)$.
+Here we justify the sharper accounting of scales. Set
+$Q=\prod_{i\notin F} y_i/z_i$ and $Z=\prod_{i\in F}z_i$ for
+a full reverse topological traversal with both inputs in the
+ancestor graph. Multiplying all newly exposed operands counts
+each vertex except the root once. Thus their product is
+$ab\prod z_i/w$. At each step outside $F$ the table costs at
+most the product of newly exposed operands divided by $y_i$,
+times any rank and scale factor. For $0<\eta<1$ use
+$1+j\le C_\eta 2^{\eta j}$ with a finite constant $C_\eta$.
+It follows that the backward cost is at most
+\[
+            \frac{ab}{w}\frac{Z}{Q^{1-\eta}}C_\eta^k R .
+\]
+The factors $y_i/z_i$ on $P$ telescope to at least
+$\min(a,b)/w$, and $D_P=Z\prod_{i\in P\cap F} y_i/z_i$.
+Consequently
+$Q\ge(\min(a,b)/w)Z/D_P$ and $Z\le D_P$.
+The bound becomes $X^{1+\eta}D_P C_\eta^k R$.
+Take $\eta<\eps/3$ and $c_D$ small enough that
+$C_\eta^{c_D N}\le X^{\eps/3}$, and apply the exponential-family
+version of Corollary~\ref{cor:restricted}. A strict hit requiring
+a call uses both inputs in its ancestry. Hits on an input account
+for just $O(X)$ pairs.
+
+\subsection{A suffix with two live values}
+
+Suppose a prefix leaves $u,v$ and a suffix reaches 1 or 2 by
+repeatedly replacing one of two values by their positive
+remainder. If it keeps the divisor, reversing a step needs
+the quotient. If it keeps the dividend, reversing needs the
+scale and local rank. Supply the other final value $M$,
+the larger one. A final call may keep either operand in the
+unused slot. At steps keeping the divisor the larger coordinate
+falls by $x/y\ge q$, and otherwise is unchanged. The smaller
+coordinate falls by $y/z$ at every step. Hence
+\[
+ M\prod_{\text{keep divisor}}q\le\max(u,v),\qquad
+ \sum_{\text{keep dividend}}j\le\lb X .
+\]
+If $R_{\rm suf}$ multiplies just the local ranks at the latter
+steps and $H$ is the price of the smaller of the two starting
+history cells, there is a description of cost at most
+$H X^{1+\eta} C_\eta^k R_{\rm suf}$. The gcd of the pair divides
+the output. This yields the same necessary inequality
+as~\eqref{eq:ranks} for $H R_{\rm suf}$ in place of $D_P R$,
+including the linear budget for exponential families. A free
+choice of a two-value suffix after a fixed prefix adds at most
+an exponential factor, since the starting vertices and one
+retention bit per step suffice once their initial order is given.
+
+The rank condition cannot be replaced by a bound on quotients
+without changing the class. Take $a=60t-1$, $b=a-5$, for $t\ge1$,
+and keep $a$. The remainders are $5,4,3,2,1$.
+After the first quotient, which is one, the suffix has
+quotient product asymptotic to $a^4/120$. Yet at every suffix
+step $y=z+1$ has rank one even in the unrestricted divisor list.
+
+\section{Simultaneous high costs on a single optimal program}\label{sec:optimal}
+
+Use the grid $\cG$ of coprime pairs $2^{N-1}\le b<a<2^N$.
+Let $K$ be the maximum of $G$ on nonnegative inputs bounded by
+$2^N$ and set $A=(K+2)L(N)$. The packed divisors
+bound~\cite{packed} gives
+\[
+        K+2=O\left(\frac{N L(L(N))}{L(N)^2}\right),
+           \qquad A=o(N).
+\]
+It is the only sublinear upper bound we need. We also use two
+elementary facts from that paper. First, $K\le 2N$ by Euclid's
+two-step halving. Second, for $N\ge4$ the grid has at least
+$2^{2N}/1024$ points. For example one can count the primitive
+pairs in a smaller square and inject them into the upper half
+by elementary unimodular transformations, as in~\cite{packed}.
+
+\begin{theorem}\label{thm:expensive}
+For all sufficiently large $N$ there is one program of length
+$k\le K$ optimal on a set of at least $2^{2N-11A}$ points
+such that on \emph{each} of them every strict hit of 1 or 2 by
+\emph{any} program of length at most $K$ has
+\begin{equation}\label{eq:hard}
+                 H_u B > 2^{2N-100A}
+\end{equation}
+for every admissible description. In particular the history
+price at the hit and the cost of recovering the two inputs
+are separately above this threshold. Every full traversal
+of every such hit satisfies $D_P R^*>2^{N-100A}$.
+\end{theorem}
+
+\begin{proof}
+For each grid point select a shortest strict program with last
+output one. Counting programs as in Section~\ref{sec:family}
+gives one with at least $2^{2N-10A}$ such hits, since
+$1024(K+2)^{3K}\le 2^{10A}$. Take $N>100A$ and use
+\eqref{eq:loss} with $Y=2^{2N-100A}$ and $r=10A+1$.
+At most $2^{2N-10A-1}$ points admit a description of this cost
+or less across all programs of length at most $K$. Subtraction
+leaves the claimed set. The two extreme choices in
+Section~\ref{sec:model} and Theorem~\ref{thm:last} prove the
+remaining statements.
+\end{proof}
+
+In particular $k\lb(k+2)=o(N)$, so no universal hit bound
+$2^{(2-\delta)N+O(k\lb(k+2))}$ can hold. This is compatible with
+\eqref{eq:fixed} since the high prices in~\eqref{eq:hard} occur
+simultaneously. Supplying the inputs always costs $ab<2^{2N}$.
+Thus the lower bound on the \emph{minimum} joint cost is tight
+up to a factor $2^{o(N)}$ on the indicated scale.
+
+\section{A restriction on the last call}\label{sec:shifted}
+
+The exceptional bounds remain useful on families with independent
+arithmetic restrictions. Here is an example in which a tempting
+final call can be excluded. Choose primes $p,q$ with
+\[
+  2q+1<p<3q,\qquad a=p+1,\quad b=2q+1,\quad \gcd(a,b)=1 .
+\]
+Every generated value except the inputs is at most
+$a\rem b=p-2q<q$. Indeed this holds for the first new result
+and persists whenever a new operand is used. A call
+$a\rem y=1$ would need $y=p$, which is unavailable.
+For $b\rem y=1$, the divisor must divide $2q$, be larger than
+one and be smaller than $q$, so $y=2$. Thus if the first hit
+of the set $\{1,2\}$ is 1, its dividend was computed. The
+case of a first hit equal to 2 remains possible.
+
+For large $X=2^N$ there are $\gg X^2/(\ln X)^2$ such pairs on
+the exact-width grid. Take
+$0.80X<p<0.85X$ and $0.30X<q<0.35X$.
+The prime number theorem in fixed residue classes and the
+Brun--Titchmarsh inequality in~\cite[Section~11]{LP} suffice.
+Before testing coprimality the number of prime pairs is
+asymptotic to $0.05^2X^2/(\ln X)^2$. For each fixed odd prime
+$s$ a common factor requires one reduced residue class for each
+prime, excluding a limiting fraction $1/(s-1)^2$.
+Their sum over odd primes is at most
+$\frac14\sum_{m\ge1}m^{-2}<1/2$, and 2 does not divide $b$.
+For $J<s\le\sqrt X$ Brun--Titchmarsh bounds each count by
+$4X/((s-1)\ln X)$, so the excluded fraction here is $O(1/J)$.
+For larger $s$, even summing $(X/s+1)^2$ over all integers
+$\sqrt X<s\le X$ gives $O(X^{3/2})$ pairs. Taking $J$ large,
+then $X$ large, proves the assertion.
+
+Consequently the power-saving exclusion of
+Corollary~\ref{cor:restricted} costs a vanishing fraction of
+this family. One can also retain~\eqref{eq:hard} on
+$2^{2N-o(N)}$ members sharing one shortest program. Indeed
+the excluded count in its proof has relative size
+$O((\ln X)^2 2^{-10A})=o(1)$ even here, since $A\ge2L(N)$.
+Pigeonhole the survivors over at most $2^{10A}$ programs.
+
+\section{Verification and scope}\label{sec:verification}
+
+The main development is in \texttt{ShortGCD/Counting}.
+The namespace is \texttt{ShortGCD.Counting}. The proof uses
+unrolled expressions of depth at most $k$, one per vertex,
+with equations identifying the calls. This allows extra
+presentations of a program. The lemmas \texttt{compile\_run}
+and \texttt{compile\_hit} relate the list of instructions in
+the packed construction to this presentation. To count every
+length up to a budget the code also allows out-of-range
+references reduced modulo the available length. This only
+increases the union in the upper bound.
+
+\begin{itemize}
+\item Theorem~\ref{thm:count} uses \texttt{Expr.encode},
+\texttt{Graph.decode\_cut}, \texttt{Graph.recover},
+\texttt{Graph.encoding}, \texttt{Graph.joint\_fixed},
+\texttt{Graph.joint\_family} and \texttt{rankin}.
+\item For a single program \texttt{Graph.joint\_bits}
+gives~\eqref{eq:one}. For all lengths up to the budget,
+\texttt{family\_bits} and \texttt{restricted\_lower} give
+\eqref{eq:integer} and \eqref{eq:loss}.
+\item Theorem~\ref{thm:last} is expressed contrapositively in
+\texttt{Graph.last\_uses} and \texttt{Graph.whole}.
+The theorem \texttt{full\_exists} gives a traversal to the
+inputs for every list program.
+\item Theorem~\ref{thm:expensive} uses \texttt{many\_hard},
+\texttt{all\_costly}, \texttt{hard\_hit} and \texttt{hard\_ranks}.
+The packed bound enters through \texttt{Packed.Graph.popular}
+and \texttt{Packed.Graph.negligible}.
+\item The restriction on the last dividend uses
+\texttt{ShortGCD.Shifted.last\_original}. The prime counting
+argument, asymptotic deductions from the finite estimates,
+the two-slot specialization and the refined accounting of
+scales for exponential families are written proofs.
+\end{itemize}
+
+The command below includes a check of $193\,199$ descriptions
+on the grid $3\le a\le32$, $1\le b<a$ for strict graphs of
+one to four calls whose last output is 1 or 2. It tries every
+reverse topological order of the ancestors, every intermediate
+cut and every admissible reference, with the guide of
+Theorem~\ref{thm:last}. The figure counts tests, including
+repeated descriptions. Additional tests reproduce the companion
+note~\cite{note}. Neither the estimates nor the Lean proofs
+depend on these enumerations. The second command replays
+the selected formal results and their dependencies.
+\begin{verbatim}
+./scripts/check.sh quotient-chains
+./scripts/replay.sh quotient-chains
+\end{verbatim}
+
+\begin{thebibliography}{9}
+\bibitem{LP}
+H.~W. Lenstra Jr. and C.~Pomerance.
+\emph{Primality testing with Gaussian periods}.
+\href{https://math.dartmouth.edu/~carlp/aks040111.pdf}{Version of 1 April 2011},
+Section~11 and Lemma~11.1.
+\bibitem{note}
+The \texttt{remainder-complexity} project.
+\emph{Counting short remainder computations in both directions}.
+Companion note, \texttt{paper/quotient-chains.md}.
+\bibitem{packed}
+The \texttt{remainder-complexity} project.
+\emph{Shorter remainder derivations by extracting small prime factors}.
+Companion research draft, \texttt{paper/packed-divisors.tex}.
+\bibitem{six}
+The \texttt{remainder-complexity} project.
+\emph{A square-root logarithmic lower bound for six remainder moves}.
+Companion research draft, \texttt{paper/six-moves.tex}.
+\end{thebibliography}
+\end{document}

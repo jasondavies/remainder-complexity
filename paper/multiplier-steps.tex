@@ -1,0 +1,732 @@
+\pdfoutput=1
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\hypersetup{pdftitle={Euclidean steps with multipliers and cancellation},
+  pdfsubject={Matching counts and step bounds on coprime pairs}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Euclidean steps with multipliers}
+\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlist{itemsep=2pt,topsep=4pt}
+\setcounter{tocdepth}{1}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newcommand{\rem}{\mathbin{\mathrm{rem}}}
+\newcommand{\N}{\mathbb N}
+
+\newcommand{\fl}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\cl}[1]{\left\lceil #1\right\rceil}
+
+\newcommand{\size}[1]{\lvert#1\rvert}
+\newcommand{\bits}{\ell}
+\newcommand{\E}{\mathcal E}
+\newcommand{\M}{\mathcal M}
+\newcommand{\U}{\mathcal U}
+\newcommand{\V}{\mathcal V}
+\newcommand{\W}{\mathcal W}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\Div}{\operatorname{Div}}
+\emergencystretch=2em
+\title{\bfseries Euclidean steps with multipliers\\and cancellation}
+\author{The \texttt{remainder-complexity} project}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Before taking a remainder, multiply the dividend by an integer from a
+fixed list. Cancel the gcd of the multiplier and the quotient from the
+two coefficients defining the remainder. Replace the old pair by the
+divisor and this reduced remainder. For coprime inputs of $N$ bits,
+polynomially many multipliers of polynomial bit length allow a sharp
+worst-case bound of
+\[
+                    \Theta\!\left(\frac{N\log\log N}{(\log N)^2}\right)
+\]
+steps to reach 1. One list works on the whole grid. The lower bound
+holds for almost all inputs even when the choices can depend on the
+entire input. A fixed sequence with this length and bit bound succeeds on at most
+$2^{2N-\Omega(N\log\log N/\log N)}$ pairs. Some sequence is optimal for its list
+on $2^{2N-O(N\log\log N/\log N)}$ pairs. The proof counts possible
+predecessors using a weighted divisor sum. Two updates suffice to shorten large inputs while preserving
+the gcd. The finite bounds are formalized in Lean.
+\end{abstract}
+
+\noindent\textbf{Status.} AI-assisted research draft for independent
+review. Section~\ref{sec:verify} describes the formal statements.
+
+\section{Two questions about one update}\label{sec:model}
+
+Let $x>y>0$ be integers. We choose an integer $A>0$ and put
+\begin{equation}\label{eq:update}
+ v=x\rem y,\qquad m=\fl{Av/y},\qquad F=\gcd(A,m),\qquad
+ z=\frac{Av\rem y}{F}.
+\end{equation}
+One step replaces $(x,y)$ by $(y,z)$ and requires $z>0$.
+Indeed $z=(A/F)v-(m/F)y$ is an integer. Using $x$ in place of $v$
+changes $m$ by a multiple of $A$ and leaves the answer the same. The
+name \emph{cancellation} refers to the two coefficients in this identity.
+For $A=1$ the step is ordinary Euclid. On input $(18,13)$, taking
+$A=6$ gives $m=2$, $F=2$ and $z=2$. The multiplier 1 then gives 1.
+The same target takes four ordinary Euclidean steps.
+
+The current pair is the only numerical state. Old entries cannot
+be used as operands. At each step the multiplier may be selected
+with full knowledge of the input, the history and all the choices
+that would succeed. We charge one for the entire update, including
+the cancellation. We study the length of a successful sequence and
+charge nothing for locating it. A pair with second entry 1 is
+terminal. The update commutes with multiplication of both entries
+by the same positive integer. We work on coprime pairs, which
+therefore also describe the computation down to the input gcd
+after scaling.
+
+The multiplier can introduce a new common factor. For example
+$A=2$ sends $(13,8)$ to $(8,2)$. Every common divisor persists
+under~\eqref{eq:update}, so that run can no longer reach 1.
+The construction below keeps the entries coprime at every step.
+
+Write $\bits(u)=1+\fl{\log_2 u}$ for $u\ge1$, and set
+\[
+ b=\bits(N),\qquad t=\bits(b),\qquad
+ \E_N=\{(x,y):2^{N-1}\le y<x<2^N,\ \gcd(x,y)=1\}.
+\]
+A list $S$ is a finite set of positive multipliers chosen once for
+the given $N$. Write $D_S(x,y)$ for the least length of a successful
+sequence over $S$, with value $+\infty$ if none exists. We ask
+how small $D_S$ can be throughout the grid, and how often a
+\emph{single} sequence can succeed.
+
+\begin{theorem}[Choice from a list]\label{thm:adaptive}
+For every $N\ge1$ there is a list $S$ with
+\[
+       1\in S,\qquad \size S\le N^3,\qquad
+       A\le2^{3N}\quad(A\in S)
+\]
+and a budget $K$ satisfying $(K+1)b^2\le C_0Nt$ for an absolute
+$C_0$. For all coprime $x>y\ge1$ with $y\le2^N$ we have $D_S(x,y)\le K$.
+
+Conversely, let $C\ge1$ be an integer. Suppose $\size S\le N^C$
+and $A\le2^{N^C}$ throughout $S$. For integers $k,r\ge0$ satisfying
+\begin{equation}\label{eq:low}
+        4096(k+1)(Cb)^2\le Nt,\qquad 16rCb\le Nt ,
+\end{equation}
+at most $2^{2N-r}$ pairs in $\E_N$ have $D_S\le k$.
+In particular every budget $k$ covering $\E_N$, $N\ge4$, satisfies
+$4096(k+1)(Cb)^2>Nt$.
+\end{theorem}
+
+Taking $C=3$ in the lower bound covers the upper construction
+for $N\ge2$. The estimate is uniform in $S$. The exceptional set
+may depend on $S$. A different list for every pair would change
+the problem.
+
+\begin{theorem}[A fixed sequence]\label{thm:fixed}
+Fix positive integers $B,C$. For all sufficiently large $N$, each
+fixed sequence $c$ of $k$ multipliers at most $2^{N^C}$ with
+$(k+1)b^2\le BNt$ succeeds on at most
+\[
+                         2^{2N-\fl{Nt/(16Cb)}}
+\]
+pairs of $\E_N$. Success means reaching 1 at the end, with every
+earlier step legal and no earlier terminal pair.
+
+For the lists and budgets of Theorem~\ref{thm:adaptive}, $N\ge4$,
+some fixed sequence over $S$ of length $k\le K$ is optimal on at least
+\[
+                         2^{2N-11-3bK}
+\]
+pairs of $\E_N$, and $4096(k+1)(3b)^2>Nt$.
+Here optimality is relative to $S$.
+\end{theorem}
+
+Thus both the step bound and the order $Nt/b$ of the loss in the
+exponent of the largest hit set are sharp. The constants in these
+bounds are far from sharp.
+
+\subsection{Relation to remainder generation}
+
+The operation $Ax\rem y$ has appeared in several approaches to
+gcd computation. Sedjelmaci~\cite[Section 2]{sedjelmaci} studies a
+basis of such remainders. Sorenson~\cite[Sections 2--4]{sorenson}
+samples multiples, removes small prime factors of the resulting
+residues and analyses a parallel algorithm. Our division by $F$
+uses a factor of both coefficients, so all common divisors of the
+input persist. We will need precise control of the common factors
+that can arise from a multiplier.
+
+The packed-divisors construction~\cite{packed} uses a related
+linear combination to generate a gcd by ordinary remainders.
+It implements auxiliary arithmetic and retains additional inputs
+to repair a possible increase in the gcd. The cost of a step here
+is a different unit. In particular the lower bound below concerns
+successive pairs, even with very general choices of decoder. The
+construction in~\cite{packed} reuses older values. A matching lower
+bound for unrestricted generation by ordinary remainder calls
+remains open.
+
+\section{Counting possible predecessors}\label{sec:reverse}
+
+The following conditions isolate the information needed for a
+backward count. All states are integer pairs with first coordinate
+strictly greater than the positive second coordinate. A rule has
+an integer stretch $J\ge1$. At every output $q=(w,z)$ it has a
+finite menu $\M(q)$ of entries $e=(A,i)$, where $A$ is a positive
+multiplier and $i$ a nonnegative integer label. A decoder is a fixed
+function of $q,e,F,v$. The rule admits a step from $p=(x,y)$ to
+$q$ only if
+\begin{enumerate}
+\item $w\le Jy$ and $\gcd(x,y)\mid\gcd(w,z)$,
+\item for some $e\in\M(q)$ and $F\mid A$, $F>0$, there is a
+      $0\le v<w$ with
+\begin{equation}\label{eq:read}
+          Fz<w,\qquad z=((A/F)v)\rem w ,
+\end{equation}
+\item on these data the decoder returns $(x\rem y,y)$.
+\end{enumerate}
+The decoder may be an arbitrary table. A successful path ends with
+second coordinate 1. All of its states are coprime by the first
+condition.
+
+For~\eqref{eq:update}, take $J=1$, $w=y$, $e=(A,0)$
+and decoder output $(v,w)$. Equation~\eqref{eq:read} follows from
+$Fz=Av-my$ and $F\mid m$. The same argument allows any positive
+divisor of $\gcd(A,m)$ in place of $F$.
+
+Choose $0<\gamma\le1$, $s\ge0$ and $\gamma+s\le1$. Write
+\[
+ a=1+\gamma,\quad \rho(x,y)=x^{-a}y^{-s},\quad
+ D_s(A)=\sum_{F\mid A}F^{-s},\qquad Z=\frac4\gamma .
+\]
+We use $\sum_{j\ge1}j^{-a}\le Z$. Indeed the block
+$2^i\le j<2^{i+1}$ contributes at most $2^{-\gamma i}$, and
+$1/(1-2^{-\gamma})\le 1+1/(\gamma\ln 2)\le Z$.
+
+\begin{lemma}[Reverse count]\label{lem:fiber}
+For any coprime output $q$ and any finite set $V$ of predecessors,
+\[
+            \sum_{p\in V}\rho(p)
+            \ \le\ ZJ^2\,\rho(q)\sum_{e\in\M(q)}D_s(A_e).
+\]
+Here $A_e$ is the multiplier of entry $e$.
+\end{lemma}
+
+\begin{proof}
+Fix $e,F$. Since $(A/F)v\equiv z\pmod w$ and $\gcd(w,z)=1$,
+the coefficient $A/F$ is invertible modulo $w$. Thus $v$ is
+unique. Once the decoder has given $(x\rem y,y)$, the old quotient
+$j=\fl{x/y}\ge1$ determines $x$. There is at most one predecessor
+for each $j$.
+
+We have $Jx\ge jw$ and $Jy\ge w>Fz$. Hence
+\[
+              \rho(p)\le J^{a+s}j^{-a}F^{-s}\rho(q).
+\]
+Summing first over $j$, then $F$ and $e$, proves the claim since
+$a+s\le2$. Overcounting a predecessor admitted in several ways
+does no harm.
+\end{proof}
+
+For each output define the charge
+\[
+        T(q)=1+2ZJ^2\sum_{e\in\M(q)}D_s(A_e).
+\]
+Only the entry lists at the visited states contribute to the
+following bound. The starting state carries no charge.
+
+\begin{proposition}[Arbitrary stopping times]\label{prop:product}
+From each member $p$ of a finite set $V$ choose any successful
+path $p=p_0,p_1,\ldots,p_k$, allowing a different length for each
+$p$. Then
+\[
+             \sum_{p\in V}\frac{\rho(p)}{\prod_{j=1}^{k(p)} T(p_j)}
+                    \le 2 Z .
+\]
+\end{proposition}
+
+\begin{proof}
+Give each starting point a nonnegative credit at most the reciprocal
+of its path product. We bound the sum of credit times mass by $2Z$,
+by induction on the maximum length. Paths stopping at once contribute
+at most $\sum_{x\ge2}x^{-a}\le Z$. Group the others by their next
+state $q$. In each group retain a predecessor with maximal credit
+$u_q$ and its chosen continuation from $q$. Credit $T(q)u_q$ at
+$q$ is admissible for that continuation.
+Lemma~\ref{lem:fiber} bounds the group's original contribution by
+$T(q)u_q\rho(q)/2$. Summing and applying induction gives at most $Z$
+from these paths. The case of maximum length zero uses just the
+terminal sum.
+\end{proof}
+
+\section{Divisor weights with a bit budget}\label{sec:weights}
+
+In this section $L\ge1$ is an integer and $1\le A\le2^{2^L}$. Put
+\begin{equation}\label{eq:tilt}
+        \gamma=\frac{\bits(L)}{8L},\qquad s=1-2\gamma,\qquad
+        \alpha=\frac1{2L}.
+\end{equation}
+In particular $\gamma\le1/8$ and $s\ge1/2$.
+
+\begin{lemma}\label{lem:weight}
+If $H$ is a positive integer and $H^4\le L$, then
+\[
+              \ln D_s(A)\le \frac{200L}{H},
+              \qquad \ln(2Z)\le\frac{16L}{H}.
+\]
+For $H=1$ one also has $\ln D_s(A)\le132L$ and
+$\ln(2Z)\le8L$.
+\end{lemma}
+
+\begin{proof}
+Write $P$ for the prime divisors of $A$. There are at most $2^L$
+of them. Factoring the divisor sum and bounding each finite
+geometric progression gives
+\[
+           \ln D_s(A)\le\sum_{p\in P}-\ln(1-p^{-s})
+                        \le 4\sum_{p\in P}p^{-s}.
+\]
+Indeed $p^{-s}\le1/\sqrt{2}<3/4$.
+Primes greater than $2^{2L}$ contribute at most 1 to the last
+sum before the factor 4. For smaller primes,
+\[
+ p^{1+\alpha-s}\le 2^{1+\bits(L)/2}\le 2\sqrt{2L}.
+\]
+The products of distinct members of $P$ are all different. Expanding
+a product and applying the dyadic estimate from Section~\ref{sec:reverse}
+therefore gives
+\[
+       \prod_{p\in P}(1+p^{-1-\alpha})
+             \le\sum_{j\ge1} j^{-1-\alpha}\le8L.
+\]
+Since $u\le2\ln(1+u)$ on $0\le u\le1$, it follows that
+\begin{equation}\label{eq:prime}
+         \sum_{p\in P}p^{-s}
+           \le 1+4\sqrt{2L}\ln(8L).
+\end{equation}
+The bound $\ln(8L)\le 2\sqrt{8L}$ gives $33L$ on the right.
+Also $2Z\le64L$ and $\ln(64L)\le8L$.
+
+For the dependence on $H$, write
+$\ln(8L)=2\ln H+2\ln(\sqrt{8L}/H)$ and use $\ln u\le u$.
+As $H^2\le\sqrt L$,
+$\sqrt{2L}\ln(8L)\le 12L/H$. Substitution into~\eqref{eq:prime}
+gives the claimed $200L/H$ estimate. Finally
+$\ln(64L)\le16\sqrt L\le16L/H$.
+\end{proof}
+
+\section{The lower bounds}\label{sec:lower}
+
+\begin{theorem}[Finite counts]\label{thm:finite}
+Take $\gamma,s$ as in~\eqref{eq:tilt}. Let $X$ count distinct
+successful starting pairs with $0<y<x\le 2^N$.
+\begin{enumerate}
+\item For a rule with stretch and maximum menu size at most
+$2^L$ and all multipliers at most $2^{2^L}$, allowing any
+successful path of length at most $k$,
+\begin{equation}\label{eq:any}
+            X\le 2^{(2-\gamma)N}\exp\bigl(144(k+1)L\bigr).
+\end{equation}
+\item For a prescribed sequence of $k$ updates~\eqref{eq:update}
+with the same bound on the multipliers and $1\le H^4\le L$,
+\begin{equation}\label{eq:single}
+            X\le 2^{(2-\gamma)N}\exp\bigl(216(k+1)L/H\bigr).
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each starting point has mass at least $2^{-(2-\gamma)N}$.
+In the first case $T(q)\le 1+\exp((8+3+132)L)\le\exp(144L)$
+by Lemma~\ref{lem:weight}. Apply Proposition~\ref{prop:product}
+and absorb $2Z$ into one more factor.
+
+In the second case work backward from the terminal states. At
+each stage use Lemma~\ref{lem:fiber} with stretch 1 and just the
+one prescribed multiplier for that stage. The set of paths
+being counted is finite. Collecting repeated intermediate states
+only once at each level is valid because the set at the preceding
+level is contained in the union of their predecessor sets.
+The factor at each stage is at most $Z D_s(A)\le\exp(216L/H)$,
+and the terminal mass is at most $Z$. This proves~\eqref{eq:single}.
+\end{proof}
+
+\begin{proof}[Proof of the lower and fixed-sequence estimates]
+Use $L=Cb$, so $N^C\le2^L$ and $\bits(L)\ge t$. Under~\eqref{eq:low}
+the term $144(k+1)L$ is at most $\gamma N\ln(2)/2$ and
+$r\le\gamma N/2$. Equation~\eqref{eq:any} gives the count of
+Theorem~\ref{thm:adaptive}, even in the decoder model. The size
+$\size{\E_N}\ge2^{2N}/1024$ for $N\ge4$ is proved below in
+Lemma~\ref{lem:pairs}. If the first inequality of~\eqref{eq:low}
+holds, $r=11$ satisfies the second. This rules out full coverage.
+
+For Theorem~\ref{thm:fixed}, take $H=8192BC^2$ and $N$ large
+enough that $H^4\le L$. We have
+$8192(k+1)L^2\le HN\bits(L)$, so $216(k+1)L/H$ is at most
+$\gamma N\ln(2)/2$. Apply~\eqref{eq:single} with the same
+choice of $r$ as in the statement. This proves the upper
+bound on the number of successes for every fixed leading constant
+$B$. The existence assertion is proved in Section~\ref{sec:freq}.
+\end{proof}
+
+\section{Keeping the entries coprime}\label{sec:lists}
+
+We construct two lists. The first arranges that the next denominator
+is coprime to a prescribed integer $T$. The second uses $T$ as part
+of a multiplier. Cancellation then makes the next remainder small,
+without introducing a common divisor. Both lists are selected before
+the input is given.
+
+\subsection{Intervals of units}
+
+For a positive integer $w$ write $\omega(w)$ for its number of
+distinct prime factors. We will use
+\begin{equation}\label{eq:support}
+       2^{\omega(w)}\le w,\qquad 4^{\omega(w)}\le256w .
+\end{equation}
+The product of the distinct prime factors divides $w$, and at most
+four of the factors are below 4. This proves both inequalities.
+
+\begin{lemma}\label{lem:interval}
+Let $P$ be a set of $r$ primes and let $n,m$ be nonnegative
+integers. If $m\ge4(r+1)2^r$, at least $m/(2(r+1))$ of the
+integers in $(n,n+m]$ are divisible by none of the primes in $P$.
+\end{lemma}
+
+\begin{proof}
+Put $\theta(P)=\prod_{p\in P}(1-1/p)$. Counting the primes in
+increasing order gives $\theta(P)\ge1/(r+1)$, since the $j$-th
+prime in $P$ is at least $j+1$. If $B_P(n)$ is the number
+avoiding $P$ in $[1,n]$, then
+\[
+       |B_P(n)-n\theta(P)|\le2^r-1 .
+\]
+Indeed on adjoining a prime $p$ subtract $B_P(\fl{n/p})$ from
+$B_P(n)$. The old error bound doubles and rounding costs at most
+one. Taking the difference of the counts at the endpoints of the
+interval proves the result.
+\end{proof}
+
+\subsection{A finite covering argument}
+
+Throughout this section let $N,T,d,D$ be positive integers. Put
+\[
+ Q=2^{2N},\quad R_0=2N+1,\quad
+ Y=65536 R_0^2 T^2,\quad B(D)=16D R_0(4N+1).
+\]
+Write
+\[
+      E=\{0\le i<T:\gcd(T,i)\ge2^d\},
+                  \qquad T\le D\size E .
+\]
+The last inequality will be our density hypothesis for the
+second list. For clarity, we prove the selection argument used
+in~\cite{packed}.
+
+\begin{lemma}\label{lem:cover}
+Suppose a nonempty finite candidate set and fewer than $2^h$
+tests are given. Each test accepts at least a fraction $1/M$
+of the candidates for a positive integer $M$. A subset of at
+most $Mh$ candidates contains a witness for every test.
+\end{lemma}
+
+\begin{proof}
+By double counting, some candidate meets at least a fraction
+$1/M$ of the remaining tests. Choosing such a candidate $M$
+times leaves at most half the original number of tests,
+since $(1-1/M)^M\le e^{-1}$ for $M>1$. For $M=1$ one choice
+suffices when any test remains. Repeat for $h$ blocks.
+\end{proof}
+
+\begin{lemma}[Two lists]\label{lem:lists}
+There are sets $\U,\V$ of positive integers with
+\[
+  \size{\U}\le B(1),\quad A\le Q\ (A\in\U),\qquad
+  \size{\V}\le B(D),\quad A\le TQ\ (A\in\V).
+\]
+For every $Y\le w<Q$ and every $0\le v<w$ coprime to $w$, use
+$z$ from~\eqref{eq:update} with divisor $w$ and reduced
+dividend $v$.
+\begin{enumerate}
+\item If $wT\le Q$, some $A\in\U$ gives $0<z<w$,
+      $\gcd(w,z)=1$ and $\gcd(T,z)=1$.
+\item If $\gcd(w,T)=1$, some $A\in\V$ gives $0<2^d z<w$
+      and $\gcd(w,z)=1$.
+\end{enumerate}
+Only the second assertion uses the density hypothesis.
+\end{lemma}
+
+\begin{proof}
+Take candidates $0\le u<Q$ and one test for each relevant
+$(v,w)$. There are fewer than $2^{4N+1}$ such tests. Each
+complete block of $w$ consecutive candidates sends
+$u\mapsto a=uv\rem w$ bijectively onto the residues modulo $w$,
+preserving coprimality to $w$. The complete blocks together contain
+at least $Q/2$ candidates.
+
+For the first list require $\gcd(a,wT)=1$. With $r=\omega(wT)$
+we have $r+1\le R_0$ and
+\[
+       16(r+1)2^r\le w .
+\]
+For the last inequality square the left side, use~\eqref{eq:support}
+to bound it by $65536 R_0^2 wT\le w^2$, and take square roots.
+Lemma~\ref{lem:interval} applies to $[1,w-1]$ and gives at least
+$w/(4R_0)$ admissible residues. Each test therefore accepts at
+least a fraction $1/(16R_0)$ of all candidates. Choose the
+first list by Lemma~\ref{lem:cover}, discarding zero, which
+cannot pass. With $A=u$ the value $z$ divides the positive
+integer $a$, proving the first assertion.
+
+For the second list, take $r=\omega(w)$, again with
+$r+1\le R_0$. This time $16(r+1)2^rT\le w$ by the same argument.
+For each $i\in E$ use the integer interval
+\[
+  \left(\fl{wi/T},\,\fl{wi/T}+\fl{w/(2T)}\right].
+\]
+All its elements $a$ satisfy $a<w$ and $\fl{Ta/w}=i$.
+The intervals are disjoint. Each has length at least
+$4(r+1)2^r$ and at least $w/(4T)$. Lemma~\ref{lem:interval}
+gives at least $w/(8TR_0)$ units modulo $w$ in each. Thus
+the union has at least $w/(8DR_0)$ units, and the fraction
+of accepted candidates is at least $1/(16DR_0)$.
+
+Select witnesses $u$ by Lemma~\ref{lem:cover}. Discard zero
+and take the products $A=Tu$ as $\V$. For an accepted candidate,
+$\gcd(u,w)=1$ and hence $\gcd(Av,w)=1$. Moreover
+\[
+              \fl{Tuv/w}\rem T=\fl{Ta/w}\in E .
+\]
+Consequently $F=\gcd(A,m)\ge \gcd(T,m)\ge2^d$. The positive
+remainder $Av\rem w$ is coprime to $w$. Dividing by $F$ gives
+the claimed $z$.
+\end{proof}
+
+\section{The length of a successful sequence}\label{sec:construction}
+
+We give the estimates on the prime pool so the proof can be
+read independently. The density construction comes from~\cite{packed}.
+
+\begin{lemma}\label{lem:primes}
+Let $k\ge8$, $P=2^{2k}$, $r=\fl{k/\bits(k)}$ and $d=kr$.
+There is a product $T$ of $s$ distinct primes between $2^k$
+and $P$, each at least $2s$, such that
+\[
+      2k\le s\le P,\qquad T\le2^{P^2},\qquad T\le P^4\size E.
+\]
+\end{lemma}
+
+\begin{proof}
+Take $s=\fl{P/(16k)}$. We have $s\ge2^k$ since $16k\le2^k$.
+At least $P/(4k)$ primes are at most $P$. For example the
+central binomial coefficient of order $P$ is at least $2^P/(P+1)$.
+Each power of a prime contributes at most one to the exponent
+of that prime by the factorial valuation formula. The coefficient
+is therefore at most $P^{\pi(P)}$, giving the stated estimate.
+There are enough primes even after discarding all integers below
+$2s$. The product bound follows from $T\le P^P$.
+
+A uniform residue modulo $T$ is divisible by exactly a prescribed
+$r$ of these primes with probability at least $P^{-r}/2$. Indeed
+the divisibility events are independent by the Chinese remainder
+theorem and the sum of the reciprocals of all $s$ primes is at
+most $1/2$. The events specifying different subsets are disjoint
+and every such residue belongs to $E$. As $2r\le s$ and
+$P\le32ks$,
+\[
+       \frac{\size E}{T}\ge\frac{\binom sr}{2P^r}
+          \ge\frac1{2(64kr)^r}\ge P^{-4}.
+\]
+For the last step use $2r\le k\le2^{\bits(k)}$ and
+$r\bits(k)\le k$. Thus $1+6r+2r\bits(k)\le8k$.
+\end{proof}
+
+\begin{proof}[Proof of the upper bound in Theorem~\ref{thm:adaptive}]
+Set $k=\fl{(\log_2 N)/512}$ in this proof. Take $k\ge2^{40}$
+for the estimates, and use the parameters of Lemma~\ref{lem:primes}.
+Then
+\[
+                P^{256}\le N,\qquad b\le1024k\le P,
+                \qquad d\le P.
+\]
+In particular $T\le 2^N$, and $Y\le2^{P^4}$ since
+$16+2(P+1)+2P^2\le P^4$. Choose the two lists of
+Lemma~\ref{lem:lists} with $D=P^4$, and put
+$S=\{1\}\cup\U\cup\V$. Every multiplier is at most $2^{3N}$.
+For the size, $B(P^4)\le240P^4N^2$ and
+$2B(P^4)+1\le N^3$ by $P^{256}\le N$.
+
+Whenever $y>2^{P^4}$ use a multiplier of the first list on
+$(x,y)$. The new denominator $w$ is less than $y$ and coprime
+to $T$. If $w>2^{P^4}$ use a multiplier of the second list on
+$(y,w)$. The second coordinate then drops below $y/2^d$.
+All pairs stay coprime. Throughout, the second coordinate is
+at most $2^N$, so the hypotheses on $wT$ and $w$ in the
+two parts of Lemma~\ref{lem:lists} hold at the respective uses.
+
+As soon as the second coordinate is at most $2^{P^4}$, finish
+with multiplier 1. Two ordinary divisions at least halve the
+second entry unless the target has already been reached. Indeed
+if $r$ is the first positive remainder then the next is at most
+both $r$ and $y-r$. Thus a sufficient budget is
+\[
+             K=2P^4+2\bigl(\fl{N/d}+1\bigr),\qquad (K+1)d\le7N.
+\]
+Here $P^4d\le N$ and $d\le N$. Since
+$k^2\le2d\bits(k)$ and $\bits(k)\le t$, we get
+$(K+1)b^2\le14\cdot1024^2 Nt$. In the remaining finite
+range take $S=\{1\}$ and $K=2N$. Enlarging the absolute
+constant completes the proof.
+\end{proof}
+
+\subsection{A one-step variation}
+
+There is another way to prepare a denominator. In one move choose
+an integer $1\le j\le P+1$ and form
+\[
+                w=x\rem y+jy,\qquad v=y.
+\]
+Apply the multiplier and cancellation of~\eqref{eq:update} to $(v,w)$,
+and take $(w,z)$ as the new pair. Allow ordinary Euclid as well.
+
+\begin{proposition}\label{prop:shear}
+For the large parameters of Section~\ref{sec:construction} and
+coprime $x>y$ with $2^{P^4}<y\le2^N$, this variation admits a move preserving
+coprimality and giving $2^{\fl{d/2}}z\le y$. The choices of $j$
+and of the second-list multiplier, together with the ordinary move,
+require at most $N^3$ entries. The lower bound of
+Theorem~\ref{thm:adaptive} applies with $C=3$.
+\end{proposition}
+
+\begin{proof}
+Each of the $s$ primes of Lemma~\ref{lem:primes} excludes at most
+one $j$ in $[1,s+1]$ by the condition $p\mid w$. Indeed
+$\gcd(w,y)=1$, so a prime dividing $w$ cannot divide $y$, and
+the difference of two distinct choices has magnitude at most
+$s<p$. Some choice makes $w$ coprime to $T$. Now
+$y<w<(P+2)y<Q$ and we may use the second list.
+Since $k\ge2^{40}$ gives $d\ge8k$, we have
+$(P+2)2^{\fl{d/2}}\le2^d$. This proves the decrease.
+The entry count is bounded by $(P+1)B(P^4)+1\le N^3$.
+
+For a multiplier entry include $j$ in the label. The decoder outputs
+$(w-jv,v)$ and the stretch is at most $P+2$. The ordinary move uses
+its original decoder. Thus the reverse count applies with the
+asserted budget.
+\end{proof}
+
+\section{How many pairs share a shortest sequence?}\label{sec:freq}
+
+\begin{lemma}\label{lem:pairs}
+For $N\ge4$, $\size{\E_N}\ge2^{2N}/1024$.
+\end{lemma}
+
+\begin{proof}
+Take $X=2^{N-4}$. In $[1,X]^2$ the proportion of pairs with a
+common factor above 1 is at most
+$\sum_{j\ge2} j^{-2}\le1/4+\sum_{j\ge3}1/(j(j-1))=3/4$.
+For each coprime pair $(u,v)$ in that square put $s=u+v$,
+$y=v+s(\fl{8X/s}+1)$ and $x=y+s$. Then
+$8X<y<x\le13X$ and $\gcd(x,y)=1$. The difference $x-y$
+and the residue $y\rem s$ recover $s$ and $v$, giving the
+desired injection.
+\end{proof}
+
+\begin{proof}[Completion of Theorem~\ref{thm:fixed}]
+Fix a list and budget as in Theorem~\ref{thm:adaptive}. Discard
+the pairs of $\E_N$ with $4096(D_S+1)(3b)^2\le Nt$.
+If there are any, apply~\eqref{eq:low} to the largest $D_S$
+among them with $C=3$ and $r=11$. At least $2^{2N}/2048$
+pairs remain. On each remaining input choose a shortest sequence.
+There are at most $(\size S+1)^K\le2^{3bK}$ possible sequences,
+by padding the end with a new symbol and using $N^3<2^{3b}$.
+Pigeonholing gives the result. In particular, since
+$(K+1)b^2\le C_0Nt$,
+\[
+                (11+3bK)b\le11C_0Nt .
+\]
+The upper estimate for one fixed sequence counts all its successes,
+including those on which a shorter sequence is available.
+\end{proof}
+
+\section{Verification and scope}\label{sec:verify}
+
+The Lean statements use the namespace \texttt{ShortGCD.Pivot}.
+The files below are in \texttt{ShortGCD/Pivot/}. Formal statements
+of growth rates use finite inequalities in binary lengths. The
+logarithms inside the weighted count are natural.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Files & Entry points\\
+\midrule
+\texttt{Path}, \texttt{Rules} & \texttt{Path}, \texttt{Possible}, \texttt{Rules.Code.unique}\\
+\texttt{Pull}, \texttt{Credit} & \texttt{Range.fiber}, \texttt{Range.adaptive}\\
+\texttt{Euler}, \texttt{Divisors}, \texttt{Tuning} & \texttt{divisor\_bound}, \texttt{rankin}, \texttt{Precision.divisor}\\
+\texttt{Bound}, \texttt{Obstruction} & \texttt{finite\_count}, \texttt{polynomial}, \texttt{necessary}\\
+\texttt{Fixed}, \texttt{Matching} & \texttt{Precision.fixed\_count}, \texttt{fixed\_sequence}, \texttt{matched}\\
+\texttt{Avoid}, \texttt{Units}, \texttt{Blocks} & \texttt{interval\_count}, \texttt{slots\_many}, \texttt{rotate}\\
+\texttt{Priming}, \texttt{Cover}, \texttt{Stages} & \texttt{preparation}, \texttt{menu}, \texttt{stages}\\
+\texttt{Turn}, \texttt{TurnRate}, \texttt{Shears} & \texttt{avoids}, \texttt{design}, \texttt{Move.encode}\\
+\texttt{Uniform}, \texttt{Words} & \texttt{uniform}, \texttt{hard\_many}, \texttt{popular}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The proof also uses \texttt{Packed.prime\_family},
+\texttt{Packed.dense\_residues}, \texttt{Packed.select\_list}
+and \texttt{Packed.Graph.pairs\_many} under \texttt{ShortGCD}.
+Run the following from the repository root.
+\begin{verbatim}
+./scripts/check.sh multiplier-steps
+./scripts/replay.sh multiplier-steps
+\end{verbatim}
+
+The separate script \texttt{scripts/check\_multiplier\_steps.py}
+checks the reverse decoding with maximal and nonmaximal cancellation.
+It constructs lists on the reduced grid $36\le w\le128$ for
+$T=6$, $d=1$, and enumerates shortest sequences on $\E_N$
+for $4\le N\le9$ with alphabet $\{1,2,3,5,6,10,15,30\}$.
+These are finite examples. None of the proofs uses the output.
+
+Counting updates leaves aside the computational costs of choosing
+a successful multiplier, constructing it and evaluating~\eqref{eq:update}. A translation to
+a model charging those costs would need separate upper estimates.
+For lower bounds with additional storage, the central question is
+whether the previous state can still be recovered with sufficiently
+few extra labels.
+
+\begin{thebibliography}{9}
+\bibitem{packed}
+The \texttt{remainder-complexity} project.
+\emph{Shorter remainder derivations by extracting small prime factors}.
+Companion research draft, \texttt{paper/packed-divisors.tex}.
+
+\bibitem{sedjelmaci}
+S.~M. Sedjelmaci.
+\emph{Arithmetic of Remainders and $\Delta$-GCD algorithm}.
+\href{https://lipn.univ-paris13.fr/~sedjelmaci/issac13.pdf}{Author-hosted manuscript},
+12 January 2013.
+
+\bibitem{sorenson}
+J.~P. Sorenson.
+\emph{A randomized sublinear time parallel GCD algorithm for the
+EREW PRAM}. \href{https://arxiv.org/pdf/0907.0718}{arXiv:0907.0718}.
+\end{thebibliography}
+\end{document}

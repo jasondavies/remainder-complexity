@@ -1,0 +1,11 @@
+Decoded 93774 predecessors, including 26616 nonmaximal factors and 67847 sheared steps. Excluded 39063 nonprimitive outputs.
+Preparation on 4638 pairs with [1, 97, 73, 109, 106, 72, 113, 94, 21, 29, 68, 4].
+Reduction on 2332 pairs with [6, 12, 48, 144].
+Alphabet (1, 2, 3, 5, 6, 10, 15, 30)
+bits pairs worst assigned accepted word
+4 18 2 7 7 (1,)
+5 82 3 19 25 (1, 1)
+6 306 3 62 63 (1, 1)
+7 1251 4 179 179 (1, 1)
+8 4952 4 482 963 (1, 1, 1)
+9 19978 4 1774 2683 (1, 1, 1)

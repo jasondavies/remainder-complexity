@@ -57,6 +57,26 @@
       "Moments.obstruction"
     ]
   },
+  "multiplier-steps": {
+    "title": "Euclidean steps with multipliers and cancellation",
+    "source": "paper/multiplier-steps.tex",
+    "modules": [
+      "Pivot.Matching"
+    ],
+    "checks": [
+      "multiplier_steps"
+    ],
+    "highlights": [
+      "Pivot.uniform",
+      "Pivot.polynomial",
+      "Pivot.fixed_sequence",
+      "Pivot.matched",
+      "Pivot.necessary"
+    ],
+    "also": [
+      "Packed.Graph.pairs_many"
+    ]
+  },
   "fixed-register-gcd": {
     "title": "Sublogarithmic gcd with a fixed number of registers",
     "source": "paper/fixed-register-gcd.tex",

@@ -110,7 +110,7 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Packed.totient_half`](../../ShortGCD/Packed/Density.lean#L52)
 - [`ShortGCD.Packed.subset_hit`](../../ShortGCD/Packed/Density.lean#L60) private
 - [`ShortGCD.Packed.good_card`](../../ShortGCD/Packed/Density.lean#L74)
-- [`ShortGCD.Packed.dense_residues`](../../ShortGCD/Packed/Density.lean#L102)
+- [`ShortGCD.Packed.dense_residues`](../../ShortGCD/Packed/Density.lean#L102) ✓
 
 ## ShortGCD.Packed.Design
 
@@ -478,10 +478,10 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 - [`ShortGCD.Packed.sixteen`](../../ShortGCD/Packed/Prime.lean#L18)
 - [`ShortGCD.Packed.prime_lower`](../../ShortGCD/Packed/Prime.lean#L23)
-- [`ShortGCD.Packed.prime_family`](../../ShortGCD/Packed/Prime.lean#L44)
-- [`ShortGCD.Packed.density_cost`](../../ShortGCD/Packed/Prime.lean#L77)
+- [`ShortGCD.Packed.prime_family`](../../ShortGCD/Packed/Prime.lean#L44) ✓
+- [`ShortGCD.Packed.density_cost`](../../ShortGCD/Packed/Prime.lean#L77) ✓
 - [`ShortGCD.Packed.Pool.pos`](../../ShortGCD/Packed/Prime.lean#L102)
-- [`ShortGCD.Packed.Pool.bound`](../../ShortGCD/Packed/Prime.lean#L104)
+- [`ShortGCD.Packed.Pool.bound`](../../ShortGCD/Packed/Prime.lean#L104) ✓
 - [`ShortGCD.Packed.ready_list`](../../ShortGCD/Packed/Prime.lean#L110) ✓
 
 ## ShortGCD.Packed.Print
@@ -503,8 +503,8 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 ## ShortGCD.Packed.Rate
 
-- [`ShortGCD.Packed.schedule_range`](../../ShortGCD/Packed/Rate.lean#L20)
-- [`ShortGCD.Packed.square_speed`](../../ShortGCD/Packed/Rate.lean#L40)
+- [`ShortGCD.Packed.schedule_range`](../../ShortGCD/Packed/Rate.lean#L20) ✓
+- [`ShortGCD.Packed.square_speed`](../../ShortGCD/Packed/Rate.lean#L40) ✓
 - [`ShortGCD.Packed.configured`](../../ShortGCD/Packed/Rate.lean#L52)
 - [`ShortGCD.Packed.size_bound`](../../ShortGCD/Packed/Rate.lean#L77) ✓
 - [`ShortGCD.Packed.by_left`](../../ShortGCD/Packed/Rate.lean#L94)
@@ -629,7 +629,7 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 
 - [`ShortGCD.Packed.most_hits`](../../ShortGCD/Packed/Selection.lean#L23)
 - [`ShortGCD.Packed.reduce_tests`](../../ShortGCD/Packed/Selection.lean#L39)
-- [`ShortGCD.Packed.select_list`](../../ShortGCD/Packed/Selection.lean#L60)
+- [`ShortGCD.Packed.select_list`](../../ShortGCD/Packed/Selection.lean#L60) ✓
 
 ## ShortGCD.Packed.Sides
 

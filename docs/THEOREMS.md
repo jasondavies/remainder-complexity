@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,580** explicit theorem and lemma declarations across **514** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,721** explicit theorem and lemma declarations across **540** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 723 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 804 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -31,6 +31,16 @@ Verify 97 selected statements with `./scripts/check.sh seeded-gcd --only lean`.
 - [`ShortGCD.Packed.Prefix.cluster_calls`](../ShortGCD/Packed/Disjoint.lean#L265)
 
 Verify 48 selected statements with `./scripts/check.sh packed-divisors --only lean`.
+
+### [Euclidean steps with multipliers and cancellation](../paper/multiplier-steps.tex)
+
+- [`ShortGCD.Pivot.uniform`](../ShortGCD/Pivot/Uniform.lean#L86)
+- [`ShortGCD.Pivot.polynomial`](../ShortGCD/Pivot/Obstruction.lean#L25)
+- [`ShortGCD.Pivot.fixed_sequence`](../ShortGCD/Pivot/Matching.lean#L28)
+- [`ShortGCD.Pivot.matched`](../ShortGCD/Pivot/Matching.lean#L59)
+- [`ShortGCD.Pivot.necessary`](../ShortGCD/Pivot/Obstruction.lean#L62)
+
+Verify 82 selected statements with `./scripts/check.sh multiplier-steps --only lean`.
 
 ### [Sublogarithmic gcd with a fixed number of registers](../paper/fixed-register-gcd.tex)
 
@@ -196,6 +206,7 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Lucas](index/Lucas.md) contains 168 entries.
 - [Modulus](index/Modulus.md) contains 180 entries.
 - [Packed](index/Packed.md) contains 456 entries.
+- [Pivot](index/Pivot.md) contains 141 entries.
 - [Recent](index/Recent.md) contains 157 entries.
 - [Residues](index/Residues.md) contains 112 entries.
 - [Search](index/Search.md) contains 208 entries.

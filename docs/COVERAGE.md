@@ -82,6 +82,15 @@ model is faithfully represented by a Lean type.
   The direct proof using harmonic sums is given in the paper.
   The [distributional corollary](MOMENTS.md)
   counts only optimal productive hits for its lower estimate.
+* **[Multiplier steps](../paper/multiplier-steps.pdf).** The [Pivot
+  library](../ShortGCD/Pivot/) proves the finite bounds for an adaptive
+  path and a prescribed sequence, the two lists giving short paths,
+  and the variant that first changes the divisor. The asymptotic
+  orders follow in the text from inequalities in binary lengths.
+  The procedure counts a multiplication, remainder and cancellation
+  together as one step. Its backward argument allows arbitrary decoders
+  satisfying the recovery conditions. It does not bound unrestricted
+  computations with access to old operands.
 * **[Histories and divisor ranks](../paper/quotient-chains.pdf).**
   The product bound charges one compatible pair of descriptions.
   The formal proof counts distinct syntactic expressions even with

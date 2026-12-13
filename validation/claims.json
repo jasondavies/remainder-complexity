@@ -1149,5 +1149,124 @@
         "TwoSlots.powers"
       ]
     ]
+  },
+  "multiplier-steps": {
+    "thm:adaptive": [
+      "Lean",
+      "A common list covers the grid. The converse bounds the number covered under a polynomial budget.",
+      [
+        "Pivot.uniform",
+        "Pivot.polynomial",
+        "Pivot.necessary",
+        "Pivot.Size.fits",
+        "Pivot.Possible.encode"
+      ]
+    ],
+    "thm:fixed": [
+      "Lean",
+      "Finite thresholds for every fixed sequence, and one sequence optimal on many pairs.",
+      [
+        "Pivot.fixed_sequence",
+        "Pivot.matched",
+        "Pivot.hard_many",
+        "Pivot.popular"
+      ]
+    ],
+    "lem:fiber": [
+      "Lean",
+      "Unique reconstruction for given data and a weighted sum over predecessors.",
+      [
+        "Pivot.Range.fiber",
+        "Pivot.Range.pull",
+        "Pivot.Rules.Code.unique"
+      ]
+    ],
+    "prop:product": [
+      "Lean",
+      "The credit recurrence handles different finite stopping times, using only the stretch bound.",
+      [
+        "Pivot.Range.adaptive",
+        "Pivot.Range.merge",
+        "Pivot.Range.reverse_step",
+        "Pivot.Range.terminal"
+      ]
+    ],
+    "lem:weight": [
+      "Lean",
+      "Exponential bounds for the divisor sum and dyadic factor with and without the precision parameter.",
+      [
+        "Pivot.Precision.divisor",
+        "Pivot.Precision.price",
+        "Pivot.rankin",
+        "Pivot.base_exp"
+      ]
+    ],
+    "thm:finite": [
+      "Lean",
+      "Adaptive and fixed counts for inputs up to a power of two.",
+      [
+        "Pivot.finite_count",
+        "Pivot.Precision.fixed_count",
+        "Pivot.saving",
+        "Pivot.Precision.fixed_saving"
+      ]
+    ],
+    "lem:interval": [
+      "Lean",
+      "An interval count for avoiding any finite set of primes.",
+      [
+        "Pivot.interval_count",
+        "Pivot.free_bounds",
+        "Pivot.density_lower"
+      ]
+    ],
+    "lem:cover": [
+      "Lean",
+      "A finite witness set via repeated selection.",
+      [
+        "Packed.select_list"
+      ]
+    ],
+    "lem:lists": [
+      "Lean",
+      "Separate lists prepare a coprime denominator and extract a large common factor.",
+      [
+        "Pivot.preparation",
+        "Pivot.menu",
+        "Pivot.window_size",
+        "Pivot.slots_many",
+        "Pivot.rotate"
+      ]
+    ],
+    "lem:primes": [
+      "Lean",
+      "A prime family, density of the residues, density cost and modulus bound.",
+      [
+        "Packed.prime_family",
+        "Packed.dense_residues",
+        "Packed.density_cost",
+        "Packed.Pool.bound"
+      ]
+    ],
+    "prop:shear": [
+      "Lean",
+      "Another choice of denominator and a valid decoder with polynomially many entries.",
+      [
+        "Pivot.design",
+        "Pivot.turn",
+        "Pivot.avoids",
+        "Pivot.Move.encode",
+        "Pivot.Solves.encode",
+        "Pivot.list_bound",
+        "Pivot.table_fits"
+      ]
+    ],
+    "lem:pairs": [
+      "Lean",
+      "A lower bound on the number of ordered coprime pairs of exact width.",
+      [
+        "Packed.Graph.pairs_many"
+      ]
+    ]
   }
 }

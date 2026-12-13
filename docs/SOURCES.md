@@ -52,9 +52,15 @@ availability of a URL.
 
 ## Arithmetic and storage
 
+* Sidi Mohamed Sedjelmaci, [Arithmetic of Remainders and Δ-GCD algorithm](https://lipn.univ-paris13.fr/~sedjelmaci/issac13.pdf),
+  author-hosted manuscript dated 12 January 2013. Section 2 and
+  Proposition 2.1 give a basis for multiples reduced modulo an odd
+  divisor. The multiplier-steps paper cites this for the choice of
+  operation before cancellation.
 * Jonathan P. Sorenson, [A Randomized Sublinear Time Parallel GCD Algorithm for the EREW PRAM](https://arxiv.org/pdf/0907.0718),
-  Sections 2–4. The packed-divisors paper compares the use of smooth
-  factors. It does not transfer a PRAM time estimate to remainder calls.
+  Sections 2–4. The packed-divisors and multiplier-steps papers compare his
+  sampling of multiples and removal of small prime factors. The PRAM
+  time estimate concerns its own computation model.
 * H. W. Lenstra Jr. and Carl Pomerance,
   [Primality testing with Gaussian periods](https://math.dartmouth.edu/~carlp/aks040111.pdf#page=35),
   version of 1 April 2011. Section 11 states the prime number theorem
@@ -111,6 +117,10 @@ of [packed divisors](../paper/packed-divisors.pdf).
 The direction of logical dependence is important. Only the earlier
 upper bound and graph cover enter the obstruction in the histories
 paper. The packed-divisors theorem is independent of the refinement.
+The [multiplier paper](../paper/multiplier-steps.pdf) gives the prime
+selection, covering and coprime-pair arguments from packed divisors in
+full. Their proofs are shared in Lean. The update in this paper counts
+cancellation as part of one step.
 Likewise the [search paper](../paper/remainder-search.pdf) proves the
 finite cost formula without using the leading constants in the
 [tree paper](../paper/shared-subtrees.pdf).

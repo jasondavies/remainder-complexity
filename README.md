@@ -4,7 +4,7 @@
 
 [Main Conjecture paper](paper/seeded-gcd.pdf) · [Packed divisors](paper/packed-divisors.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
 
-This repository contains 15 research manuscripts, a shared Lean 4 library
+This repository contains 16 research manuscripts, a shared Lean 4 library
 and reproducible computations. The papers are drafts for independent review.
 [Coverage](docs/COVERAGE.md) distinguishes results proved in Lean,
 arguments completed in the text and results that have a written proof only.
@@ -97,6 +97,21 @@ $\varepsilon>0$. **A matching unrestricted lower bound remains open.**
 The stronger restricted results below specify which operand choices
 or storage rules they use.
 
+**A matching bound for multiplier steps.** In a related model the state
+is just two numbers. A step chooses a positive multiplier $A$ from a
+fixed list and replaces $(x,y)$ by
+$(y, (Ax\bmod y)/\gcd(A,\lfloor Ax/y\rfloor))$ when the result is
+positive. One step costs one, including the cancellation. The
+[multiplier paper](paper/multiplier-steps.pdf) proves that on coprime
+$N$-bit pairs a polynomial list of multipliers of polynomial bit length
+gives optimal worst-case length $\Theta(N\log\log N/(\log N)^2)$.
+Even with input-dependent choices almost every pair needs this order of
+steps. Among sequences of this order, the largest hit set of a fixed
+sequence has size $2^{2N-\Theta(N\log\log N/\log N)}$.
+The [formal bounds](ShortGCD/Pivot/Matching.lean) use a weighted count
+of predecessors. Unrestricted generation can reuse any earlier value,
+so the lower bound here leaves that question open.
+
 ## Manuscripts
 
 Each TeX source contains its own bibliography and builds in isolation.
@@ -107,6 +122,7 @@ to check a single development.
 | --- | --- |
 | [Deterministic sublogarithmic gcd by remainders](paper/seeded-gcd.pdf) · [TeX](paper/seeded-gcd.tex) | One algorithm including unsuccessful searches, tested against the Main Conjecture. |
 | [Shorter remainder derivations by extracting small prime factors](paper/packed-divisors.pdf) · [TeX](paper/packed-divisors.tex) | The shorter unrestricted upper bound, large hit sets and arbitrary input weights. |
+| [Euclidean steps with multipliers and cancellation](paper/multiplier-steps.pdf) · [TeX](paper/multiplier-steps.tex) | Matching step and hit bounds when the state is a pair and the multiplier comes from a fixed list. |
 | [Sublogarithmic gcd with a fixed number of registers](paper/fixed-register-gcd.pdf) · [TeX](paper/fixed-register-gcd.tex) | One nondeterministic program under minimum convergent cost, including an all-branches-terminate variant. |
 | [The exact cost of certifying a greatest common divisor](paper/remainder-certificates.pdf) · [TeX](paper/remainder-certificates.tex) | Pointwise classification, equality with decision costs and exact register effects. |
 | [A deterministic remainder algorithm for Fibonacci and Lucas pairs](paper/lucas-gcd.pdf) · [TeX](paper/lucas-gcd.tex) | Logarithmic time in the index and sharp generation thresholds on Fibonacci pairs. |
@@ -137,7 +153,8 @@ The mathematical dependencies are easier to follow by question.
   construction. The deterministic and fixed-register papers develop
   arithmetic on differences. Packed divisors uses that arithmetic for
   generation. The weighted and joint counting obstructions use its
-  resulting cover by short graphs.
+  resulting cover by short graphs. The multiplier paper uses its
+  prime selection and covering lemmas in a different model.
 * **Can a program certify or find it?** [Exact certificates](paper/exact-certificates.md)
   explains the role of tests for one. For $a>b>0$ and $\ell$ Euclidean
   divisions through the last exact division, the zero-test certificate

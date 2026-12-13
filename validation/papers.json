@@ -186,6 +186,61 @@
     },
     "tex_sha256": "9a47eb5d0926f7843afe5c84f8a2d5a4a85abbda8c080d187256fd529268d5ff"
   },
+  "multiplier-steps": {
+    "pages": 9,
+    "pdf_sha256": "a27079d539fba1efd0ed5a0db8718e67f40126d46d5b62b5d870e910226fa3e4",
+    "results": {
+      "lem:cover": [
+        "5.2",
+        6
+      ],
+      "lem:fiber": [
+        "2.1",
+        3
+      ],
+      "lem:interval": [
+        "5.1",
+        5
+      ],
+      "lem:lists": [
+        "5.3",
+        6
+      ],
+      "lem:pairs": [
+        "7.1",
+        8
+      ],
+      "lem:primes": [
+        "6.1",
+        7
+      ],
+      "lem:weight": [
+        "3.1",
+        4
+      ],
+      "prop:product": [
+        "2.2",
+        4
+      ],
+      "prop:shear": [
+        "6.2",
+        8
+      ],
+      "thm:adaptive": [
+        "1.1",
+        2
+      ],
+      "thm:finite": [
+        "4.1",
+        5
+      ],
+      "thm:fixed": [
+        "1.2",
+        2
+      ]
+    },
+    "tex_sha256": "0cb36163c0209ea5543f02f3be9529350e8f7798a1c237bdf6bba22e43a3bd71"
+  },
   "packed-divisors": {
     "pages": 18,
     "pdf_sha256": "91d0e3bc2458e5f376321bddf701b440b7cbaef214552f96db566e1e7a0cad7d",

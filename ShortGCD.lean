@@ -43,6 +43,7 @@ public import ShortGCD.Space.Unary
 public import ShortGCD.Choice.Forbidden
 
 public import ShortGCD.Packed.Hits
+public import ShortGCD.Pivot.Matching
 public import ShortGCD.Packed.RealList
 public import ShortGCD.Packed.Packets
 public import ShortGCD.Packed.Elementary

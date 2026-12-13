@@ -2,10 +2,12 @@
 
 **How much work is needed to compute a greatest common divisor when the only arithmetic operation is remainder?**
 
-[Main Conjecture paper](paper/seeded-gcd.pdf) · [Packed divisors](paper/packed-divisors.pdf) · [Circuit transfer](paper/parallel-arithmetic.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
+[Main Conjecture paper](paper/seeded-gcd.pdf) · [Hexagon submissions](submission/hexagon/README.md) · [Packed divisors](paper/packed-divisors.pdf) · [Circuit transfer](paper/parallel-arithmetic.pdf) · [Verification](docs/VERIFICATION.md) · [Claim map](docs/CLAIMS.md) · [Theorem index](docs/THEOREMS.md) · [Dependencies](docs/DEPENDENCIES.md)
 
 This repository contains 18 research manuscripts, a shared Lean 4 library
-and reproducible computations. The papers are drafts for independent review.
+and reproducible computations. The two lead papers have local
+[submission notes](submission/hexagon/README.md). The other
+manuscripts are drafts for independent review.
 [Coverage](docs/COVERAGE.md) distinguishes results proved in Lean,
 arguments completed in the text and results that have a written proof only.
 [Sources](docs/SOURCES.md) gives the editions, problem numbers and
@@ -155,7 +157,7 @@ to check a single development.
 
 | Paper | Main question or result |
 | --- | --- |
-| [Deterministic sublogarithmic gcd by remainders](paper/seeded-gcd.pdf) · [TeX](paper/seeded-gcd.tex) | One algorithm including unsuccessful searches, tested against the Main Conjecture. |
+| [The Euclidean Algorithm Is Not Optimal Among Its Peers](paper/seeded-gcd.pdf) · [TeX](paper/seeded-gcd.tex) | One algorithm including unsuccessful searches, tested against the Main Conjecture. |
 | [Shorter remainder derivations by extracting small prime factors](paper/packed-divisors.pdf) · [TeX](paper/packed-divisors.tex) | The shorter unrestricted upper bound, large hit sets and arbitrary input weights. |
 | [Euclidean steps with multipliers and cancellation](paper/multiplier-steps.pdf) · [TeX](paper/multiplier-steps.tex) | Matching step and hit bounds when the state is a pair and the multiplier comes from a fixed list. |
 | [Threshold circuits, integer division and short remainder derivations](paper/parallel-arithmetic.pdf) · [TeX](paper/parallel-arithmetic.tex) | A two-way simulation with integer programs and a conditional circuit depth lower bound. |

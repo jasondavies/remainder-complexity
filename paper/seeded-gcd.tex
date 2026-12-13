@@ -7,14 +7,16 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,microtype}
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
-\hypersetup{pdftitle={Deterministic sublogarithmic gcd by remainders},
-  pdfsubject={Remainder programs with a fixed number of registers}}
+\hypersetup{pdftitle={The Euclidean Algorithm Is Not Optimal Among Its Peers},
+  pdfauthor={Jason Davies},
+  pdfsubject={A deterministic counterexample to the Main Conjecture for gcd},
+  pdfkeywords={Euclidean algorithm, greatest common divisor, remainder, intrinsic complexity}}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Deterministic sublogarithmic gcd}
-\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyhead[L]{\small The Euclidean Algorithm Is Not Optimal Among Its Peers}
+\fancyhead[R]{\small Jason Davies}
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 \setlist{itemsep=2pt,topsep=4pt}
@@ -41,35 +43,38 @@
 \newcommand{\eqz}{\mathrm{eq}_0}
 \newcommand{\bitlen}{\operatorname{bits}}
 \newcommand{\seed}{\mathcal A}
-\title{\bfseries Deterministic sublogarithmic gcd by remainders\\[2pt]
-\large A fixed finite program for the worst case}
-\author{The \texttt{remainder-complexity} project}
+\title{\bfseries The Euclidean Algorithm\\Is Not Optimal Among Its Peers}
+\author{\href{https://orcid.org/0009-0009-2264-445X}{Jason Davies}}
 \date{13 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-We disprove Moschovakis's Main Conjecture for gcd. One fixed
-deterministic register program over remainder and the zero test
-takes $O(L/\log L)$ instructions in the worst case, where $L$ is
-the bit length of $\min(a,b)/\gcd(a,b)$ on positive inputs. This
-counts the entire search for operands, all unsuccessful trials
-and the halt.
+Van den Dries and Moschovakis asked whether the Euclidean
+algorithm is worst-case optimal among algorithms using the
+same primitives. We give a negative answer. One fixed deterministic
+program computes the greatest common divisor using only remainder
+and tests for zero. On positive inputs $a,b$ it takes
+$O(L/\log L)$ instructions, where $L$ is the bit length of
+$\min(a,b)/\gcd(a,b)$. The bound includes the search for operands,
+unsuccessful trials and the halt. In particular, the number of
+remainder calls is $o(\log a)$ uniformly for $a>b\ge 1$,
+disproving Moschovakis's Main Conjecture.
 
-A zero test on a chain of remainders selects a short interval of
-Euclidean divisions. A bounded number of its entries generate an
-arithmetic progression from which the program builds its table
-and clock. The proof and the transfer to deterministic tail
-recursion are formalized in Lean.
+A zero test selects a short interval of the Euclidean path.
+From a bounded number of entries the program generates an
+arithmetic progression and uses it to build its own table and
+clock. The register program and its translation to deterministic
+tail recursion are formalized in Lean 4.
 
-For every $\ell\ge1$ we also exhibit inputs forcing every correct
-program to make at least the $\ell$ remainder calls made by Euclid.
-For streams we separate one pass from two and determine exactly
-when one pass admits a time bound in terms of the least positive entry.
+For each $\ell\ge 1$ there are also inputs on which every correct
+program needs all $\ell$ remainder calls made by Euclid. For
+streams of inputs we separate one pass from two and determine
+when one pass admits a time bound in terms of the least positive
+entry.
 \end{abstract}
 
-\noindent\textbf{Status.} AI-assisted research draft for independent
-review. Section~\ref{sec:checks} identifies the formal statements,
-the machine models and the scope of the verification.
+{\small\noindent\textit{2020 Mathematics Subject Classification.} 03D15, 11A05, 68Q17, 11Y16.\par
+\noindent\textit{Keywords.} Euclidean algorithm, greatest common divisor, remainder, intrinsic complexity.\par}
 
 {\small\tableofcontents}
 
@@ -77,7 +82,9 @@ the machine models and the scope of the verification.
 
 The Euclidean algorithm uses two primitives on natural numbers.
 It tests for zero and, for a positive divisor, takes a remainder.
-Moschovakis's Main Conjecture \cite[pp.~2, 4, 188]{mosch} asks
+Van den Dries and Moschovakis \cite[p.~390]{peers} asked whether
+one can improve its worst-case order of growth while keeping
+these primitives. Moschovakis's Main Conjecture \cite[pp.~2, 4, 188]{mosch} asks
 whether every algorithm computing the gcd from these primitives
 must make more than $r\log_2 a$ remainder calls for infinitely many
 $a>b\ge1$, for some $r>0$ depending on the algorithm. We give a
@@ -121,13 +128,30 @@ $r\log a$ instructions. This disproves the conjecture. Taking
 $u=\min(a,b)/g$ gives a bound independent of both the common factor
 and the first Euclidean quotient.
 
-The order in \eqref{eq:bits} matches the upper bound of \cite{earlier}
+\paragraph{Comparison with earlier bounds.}
+The conjecture of \cite[p.~390]{peers} takes $a>b>1$ and a positive
+rational coefficient. Our bound includes these inputs and every
+positive real coefficient. Every executed division has a positive
+divisor, so the convention $a\rem 0=a$ of \cite[p.~391]{peers}
+leaves the program unchanged. The zero conditional of
+\cite[p.~394]{peers} suffices for every branch.
+
+The order in \eqref{eq:bits} matches the bound in \cite{earlier}
 for derivations that may choose any two earlier values freely.
+The program families there depend on a prescribed positive
+coefficient. Here a single finite program beats every positive
+coefficient for all sufficiently large first inputs.
 A companion paper~\cite{packed} improves that unrestricted
 generation bound to $O(L\log\log L/(\log L)^2)$. A fixed
 program must also find the operands, keep the necessary values in
 finitely many registers and recognize the answer. The constants
 here are enormous. A matching lower bound in $L$ remains open.
+
+Bshouty \cite{bshouty} obtained the same asymptotic order for a
+random access machine equipped with shifts and indirect addressing
+\cite[p.~2]{earlier}. Here the program must build and access its
+table with a fixed number of registers using only the two Euclidean
+primitives.
 
 On some familiar inputs one can do much better. A companion
 paper \cite{lucas} combines the general bounds with a deterministic
@@ -2298,10 +2322,13 @@ and the least positive entry alone.
 \section{Checks and scope}\label{sec:checks}
 
 \paragraph{What the formal statements say.}
-All names below are in the \texttt{ShortGCD} namespace. In
-\texttt{Acceleration/Main.lean}, \texttt{Acceleration.counterexample}
-quantifies first over the register count and the program, then over
-all inputs and speed parameters. The program is deterministic.
+The accompanying \texttt{remainder-complexity} library uses
+Lean 4 \cite{lean} and Mathlib \cite{mathlib}.
+All names below are in the \texttt{ShortGCD} namespace.
+
+The theorem \path{Acceleration.counterexample} in
+\path{Acceleration/Main.lean} quantifies first over the register
+count and the program, then over all inputs and speed parameters. The program is deterministic.
 Every run from the two input registers, with arbitrary initial values
 elsewhere, returns the gcd within the instruction bound. The time
 used in \eqref{eq:allrates}--\eqref{eq:euclid} is the least such
@@ -2675,14 +2702,31 @@ for these scales when $S$ is large and $\sum_T D_T\le S$, the
 expected cost of all subsequent scales is $O(\Phi(S))$.
 \end{proof}
 
-\begin{thebibliography}{9}
+\paragraph{Provenance.} This work was done by GPT-6.3-Astra under my direction.
+
+\begingroup
+\small\raggedright
+\begin{thebibliography}{99}
+\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
+\bibitem{peers} L.~van den Dries and Y.~N. Moschovakis.
+Is the Euclidean algorithm optimal among its peers?
+\emph{Bulletin of Symbolic Logic} 10(3), 390--418, 2004.
+\href{https://doi.org/10.2178/bsl/1102022663}{doi:10.2178/bsl/1102022663}.
+
+\bibitem{bshouty} N.~H. Bshouty.
+\emph{Euclidean GCD algorithm is not optimal}.
+Research Report 1989-376-38, Department of Computer Science,
+University of Calgary, December 1989.
+\href{https://doi.org/10.11575/PRISM/30475}{doi:10.11575/PRISM/30475}.
+
 \bibitem{earlier} J.~Davies.
 \emph{The Euclidean algorithm is not optimal among uniform processes}.
 Preprint, October 2026.
 \href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
-\bibitem{packed} The \texttt{remainder-complexity} project.
+\bibitem{packed} J.~Davies.
 \emph{Shorter remainder derivations by extracting small prime factors}.
-Companion research draft, \texttt{paper/packed-divisors.tex}.
+Companion manuscript, December 2026.
+\texttt{paper/packed-divisors.tex}.
 \bibitem{fixed} The \texttt{remainder-complexity} project.
 \emph{Sublogarithmic gcd with a fixed number of registers}.
 Companion research draft.
@@ -2696,7 +2740,21 @@ Companion research draft.
 Companion research draft, \texttt{paper/remainder-certificates.tex}.
 \bibitem{mosch} Y.~N. Moschovakis.
 \emph{Abstract Recursion and Intrinsic Complexity}. Cambridge University
-Press, 2019.
+Press and Association for Symbolic Logic, 2019.
+\href{https://doi.org/10.1017/9781108234238}{doi:10.1017/9781108234238}.
 \href{https://www.math.ucla.edu/~ynm/lectures/aricplace/c-aric.pdf}{Author-hosted text}.
+
+\bibitem{lean}
+L.~de Moura and S.~Ullrich.
+The Lean 4 theorem prover and programming language.
+\emph{Automated Deduction --- CADE 28}, LNCS 12699,
+625--635. Springer, 2021.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib}
+The mathlib Community. The Lean mathematical library.
+\emph{CPP 2020}, 367--381. ACM, 2020.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 \end{thebibliography}
+\endgroup
 \end{document}

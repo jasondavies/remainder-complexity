@@ -8,13 +8,15 @@
 \usepackage[dvipsnames]{xcolor}
 \usepackage[colorlinks=true,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
 \hypersetup{pdftitle={Shorter remainder derivations by extracting small prime factors},
-  pdfsubject={An upper bound for gcd and a counterexample to a per-graph hit bound}}
+  pdfauthor={Jason Davies},
+  pdfsubject={Generating the gcd by a short sequence of remainders},
+  pdfkeywords={greatest common divisor, remainder, rational approximation, arithmetic complexity}}
 \usepackage{enumitem}
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small Shorter remainder derivations}
-\fancyhead[R]{\small Research draft \enspace$\cdot$\enspace For review}
+\fancyhead[L]{\small Shorter remainder derivations by extracting small prime factors}
+\fancyhead[R]{\small Jason Davies}
 \fancyfoot[C]{\thepage}
 \setlength{\headheight}{14pt}
 \setlist{itemsep=2pt,topsep=4pt}
@@ -38,39 +40,40 @@
 \DeclareMathOperator{\lcm}{lcm}
 \emergencystretch=2em
 \title{\bfseries Shorter remainder derivations by\\extracting small prime factors}
-\author{The \texttt{remainder-complexity} project}
+\author{\href{https://orcid.org/0009-0009-2264-445X}{Jason Davies}}
 \date{13 December 2026}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Let $G(a,b)$ be the fewest remainder calls that generate the gcd
-from $a,b$, with all earlier values available. For $N$-bit inputs we prove
-\[
-       G(a,b)=O\!\left(\frac{N\log\log N}{(\log N)^2}\right).
-\]
-Consequently some single computation graph with $k\log k=o(N)$
-is optimal on $2^{2N-o(N)}$ coprime $N$-bit pairs.
-This rules out a per-graph bound $2^{(2-\delta)N+O(k\log k)}$
-for every fixed $\delta>0$.
-The gain comes from a rational approximation in which both coefficients
-have many small prime factors in common. A polynomial evaluated
-on packed integers recovers the whole common factor. We give the
-remainder operations implementing the calculation and charge for
-constructing its constants. The choice of operands can use full
-knowledge of the input.
+How many remainder calls suffice to generate the greatest common
+divisor of two $N$-bit integers if every earlier result remains
+available? We give an upper bound of
+$O(N\log\log N/(\log N)^2)$ calls. The choice of operands may depend
+on the input. We find a rational approximation whose two coefficients
+share a large product of small primes. Evaluating a polynomial
+on packed integers recovers this common factor. The bound includes
+the remainder calls that implement the arithmetic and generate
+its constants.
+
+For every sufficiently large $N$, a single graph of
+$k=O(N\log\log N/(\log N)^2)$ remainder calls is optimal on
+$2^{2N-o(N)}$ coprime $N$-bit pairs. This rules out an upper bound
+of $2^{(2-\delta)N+O(k\log(k+2))}$ on the number of pairs solved
+by one graph for any fixed $\delta>0$. Both results are formalized
+in Lean 4.
 \end{abstract}
 
-\noindent\textbf{Status.} AI-assisted research draft for independent review.
-Lean 4 verifies the generation bound and the single-graph
-counterexample, including optimality on every counted pair.
-Section~\ref{sec:count} gives a separate counting argument.
+{\small\noindent\textit{2020 Mathematics Subject Classification.} 11Y16, 11A05, 03D15, 68Q17.\par
+\noindent\textit{Keywords.} greatest common divisor, remainder, rational approximation, arithmetic complexity.\par}
 
 \tableofcontents
 
 \section{The counting question}
 
-A derivation starts with $a,b\in\N$. Each call appends $x\rem y$
+Let $G(a,b)$ denote the least number of calls in a derivation
+that produces $\gcd(a,b)$. A derivation starts with $a,b\in\N$.
+Each call appends $x\rem y$
 for two earlier entries with $y>0$. We may reuse an entry any number
 of times. A graph specifies the operand indices and the output.
 Its cost $k$ counts calls. In particular a choice between two
@@ -162,7 +165,7 @@ nonempty subset cannot repair it. The order of quantifiers matters.
 The graph can depend on the distribution and the width.
 
 \paragraph{What changes in the construction.}
-Davies~\cite{davies} stores a Euclidean prefix. Reducing its entries
+The construction in \cite{davies} stores a Euclidean prefix. Reducing its entries
 modulo a current value $m$ and taking a close pair of residues
 saves order $\log N$ bits in a bounded number of calls.
 We use the prefix to get either an immediate larger saving or
@@ -922,7 +925,7 @@ $0\le y'<x'\le x$ and $\gcd(x',y')=\gcd(x,y)$.
 The same remainder choices on a positive scaled copy give
 the correspondingly scaled results. This lemma and the one-layer
 arithmetic recalled in Section~\ref{sec:clock} are the two
-implementation results we use from that draft.
+implementation results we use from the companion paper.
 
 The first block, including the entire growing list, needs
 $O(\sqrt W)$ multiples of $x$ with coefficients of $O(W)$
@@ -1316,7 +1319,9 @@ unrestricted graphs because Corollary~\ref{cor:hits} contradicts
 the bound itself.
 
 \section*{Verification and scope}
-The Lean proofs in \texttt{ShortGCD/Packed} use integer inequalities.
+The accompanying \texttt{remainder-complexity} library uses
+Lean 4 \cite{lean} and Mathlib \cite{mathlib}.
+The proofs in \texttt{ShortGCD/Packed} use integer inequalities.
 Write $L(n)=1+\lfloor\log_2 n\rfloor$ for $n\ge1$. In the namespace
 \texttt{ShortGCD.Packed}, \texttt{size\_bound} and \texttt{generation}
 prove Theorem~\ref{thm:short}, the latter in the form
@@ -1398,7 +1403,12 @@ dependencies, run both commands from the repository root.
 ./scripts/replay.sh packed-divisors
 \end{verbatim}
 
+\paragraph{Provenance.} This work was done by GPT-6.3-Astra under my direction.
+
+\begingroup
+\small\raggedright
 \begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}
 
 \bibitem{davies}
 J.~Davies. \emph{The Euclidean algorithm is not optimal among uniform
@@ -1406,9 +1416,10 @@ processes}. Preprint, October 2026.
 \href{https://hexagonmath.org/2610.00604v1}{hexagon:2610.00604v1}.
 
 \bibitem{seeded}
-The \texttt{remainder-complexity} project.
-\emph{Deterministic sublogarithmic gcd by remainders}.
-Companion research draft, \texttt{paper/seeded-gcd.tex}.
+J.~Davies.
+\emph{The Euclidean Algorithm Is Not Optimal Among Its Peers}.
+Companion manuscript, December 2026.
+\texttt{paper/seeded-gcd.tex}.
 
 \bibitem{chains}
 The \texttt{remainder-complexity} project.
@@ -1426,5 +1437,18 @@ J.~P. Sorenson.
 EREW PRAM}. \href{https://arxiv.org/pdf/0907.0718}{arXiv:0907.0718},
 Sections 2--4.
 
+
+\bibitem{lean}
+L.~de Moura and S.~Ullrich.
+The Lean 4 theorem prover and programming language.
+\emph{Automated Deduction --- CADE 28}, LNCS 12699,
+625--635. Springer, 2021.
+\href{https://doi.org/10.1007/978-3-030-79876-5_37}{doi:10.1007/978-3-030-79876-5\_37}.
+
+\bibitem{mathlib}
+The mathlib Community. The Lean mathematical library.
+\emph{CPP 2020}, 367--381. ACM, 2020.
+\href{https://doi.org/10.1145/3372885.3373824}{doi:10.1145/3372885.3373824}.
 \end{thebibliography}
+\endgroup
 \end{document}

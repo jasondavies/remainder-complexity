@@ -73,13 +73,19 @@ the [target catalog](../validation/catalog.json).
 
 ## Authorship and review
 
-The manuscripts use the project name and are marked as AI-assisted
-research drafts for independent review. AI assistance included exploring
-proofs and counterexamples, writing Lean and Python, revising arguments,
-organizing manuscripts and running checks. The author declaration of the
-earlier preprint applies to that preprint. The project byline records no
-individual approval, peer review or journal acceptance. The dates on
-the drafts identify this research edition.
+The [Main Conjecture paper](../paper/seeded-gcd.pdf) and
+[packed-divisors paper](../paper/packed-divisors.pdf) use the
+[Jason Davies](https://orcid.org/0009-0009-2264-445X) byline.
+Both papers and their [local submission sheets](../submission/hexagon/README.md)
+give the contributor's statement.
+
+> This work was done by GPT-6.3-Astra under my direction.
+
+The remaining manuscripts are AI-assisted drafts for independent review
+and use the project name. The earlier preprint's authorship declaration
+and registry comparison apply to that preprint alone. The dates on the
+manuscripts identify this research edition. Checks run here do not
+establish human understanding, peer review or acceptance.
 
 The original code license is retained in [LICENSE](../LICENSE). External
 papers and books are cited through links and bibliographies.

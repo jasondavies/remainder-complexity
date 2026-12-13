@@ -44,7 +44,7 @@
   },
   "fixed-register-gcd": {
     "pages": 20,
-    "pdf_sha256": "4132c76b38c11fc7ae36a1d8e8d300e0d069ada297e0a1722dd464feed51b368",
+    "pdf_sha256": "e2bbe24504cd4c050ed7a208a23692c3519076410127a1dbfa7e365531de35ec",
     "results": {
       "cor:total": [
         "8.1",
@@ -71,11 +71,11 @@
         2
       ]
     },
-    "tex_sha256": "a5f1da1140043ab62d57e6961151a2bf2f087a59aeb24310d235519bcacb62d6"
+    "tex_sha256": "0b54352c15cbaedf5ba5dacacf2bd20d9445e22c6495f2949127b15d52415b89"
   },
   "lower-bounds": {
     "pages": 8,
-    "pdf_sha256": "c709de2526e7467579854c7060aa829be5e07e7cbd378087d59f2c5a1aeda75e",
+    "pdf_sha256": "6bc49c6dfbec0dc494e69e2a99e4e0f0cc50c9310b2a281dde9c9da8c25ae86e",
     "results": {
       "lem:backward": [
         "6.1",
@@ -110,11 +110,11 @@
         5
       ]
     },
-    "tex_sha256": "e188a6fd36285b67cbbd5310818619848143cc05e5a32d80cac7f8f1ba5ad08e"
+    "tex_sha256": "53d8ccb11ed4920475f193d6f009a159543ec9f19588150c978563e41d26fdb7"
   },
   "lucas-gcd": {
     "pages": 10,
-    "pdf_sha256": "1b52d4d9ac328fe511db94190a79766c81644782b035c95651155408d98839ed",
+    "pdf_sha256": "6bdbe683de18c9fe4b05b2a3e874ec3b3f99b1ea8417f11521e99fb4e6ac488c",
     "results": {
       "lem:band": [
         "2.1",
@@ -153,7 +153,7 @@
         2
       ]
     },
-    "tex_sha256": "6dab202d1f0a935363308e5b8cec1126dedfa8e94055bd9722f49e25a93de137"
+    "tex_sha256": "dc7cdac363c015acfd8d12dc5c0a0f449cf8211d9de4e35d9bbcb1b3f664ef2a"
   },
   "marked-trees": {
     "pages": 6,
@@ -188,7 +188,7 @@
   },
   "multiplier-steps": {
     "pages": 9,
-    "pdf_sha256": "a27079d539fba1efd0ed5a0db8718e67f40126d46d5b62b5d870e910226fa3e4",
+    "pdf_sha256": "7891935358b6c1f8e69820e2b0c6251da798bd0ae5622564463077f48f1ba808",
     "results": {
       "lem:cover": [
         "5.2",
@@ -239,11 +239,11 @@
         2
       ]
     },
-    "tex_sha256": "0cb36163c0209ea5543f02f3be9529350e8f7798a1c237bdf6bba22e43a3bd71"
+    "tex_sha256": "a5ecd9ebb826968591e2252e8943fce24faf3d76d06c40f195267d507c07db68"
   },
   "packed-divisors": {
     "pages": 18,
-    "pdf_sha256": "91d0e3bc2458e5f376321bddf701b440b7cbaef214552f96db566e1e7a0cad7d",
+    "pdf_sha256": "a3fcb769dd284c63e297e895290a3c3ddef09b9e16e97acb27f80cf51835708d",
     "results": {
       "cor:distribution": [
         "1.3",
@@ -298,11 +298,11 @@
         2
       ]
     },
-    "tex_sha256": "81b88518d92367c254a4fe57ab837ade07f0285c9a3372ed62dcd9ed296c0017"
+    "tex_sha256": "e0a0a3d3fffd4a2c6a35f35c86328c0af1af6587464558ed974db9776b748a0a"
   },
   "parallel-arithmetic": {
     "pages": 15,
-    "pdf_sha256": "a3ff22a86da72f6cb00b6ca8e891413c9e6f749823710bc69544314aa8294966",
+    "pdf_sha256": "aaed66ab24b3cba0064e2e0595fd764ea7a87c5a57f35ce5ce7509c2be06d0df",
     "results": {
       "cor:depth": [
         "1.2",
@@ -381,11 +381,11 @@
         2
       ]
     },
-    "tex_sha256": "318d56fd20ff8418603d307a8956dcd246598dd030dbdb510e6590ae3e73d621"
+    "tex_sha256": "f70940340d96af203e420075390fd804ededd5437b3ab9e5df8834c0e2be7f4a"
   },
   "parallel-bezout": {
     "pages": 9,
-    "pdf_sha256": "13f978e5d8b33e1fec38cf089c5c93ad875b759c42817b9818402585a9107bd6",
+    "pdf_sha256": "99af04f3bb3ed547bc1d8631055c38b1e42fc83e8690eaa625ac29977308600a",
     "results": {
       "cor:program": [
         "1.3",
@@ -440,11 +440,11 @@
         2
       ]
     },
-    "tex_sha256": "d239fb2f0afaf2264b856751b21d0477c46998f1d1dffa5bf294cd4d017464af"
+    "tex_sha256": "b52f2b1845b45f3c7322c6e799f8cef0ff875e6d18784adfa73b6e40183fa35f"
   },
   "quotient-chains": {
     "pages": 11,
-    "pdf_sha256": "e83369005b104195cc4f4cf340c7d16e69a8210c6d6f1da953cf9b29fc94ba99",
+    "pdf_sha256": "8320f4f64690bc237ac6e588a5831eea8b19e663aaa4bd27a3765af104e32248",
     "results": {
       "cor:firm": [
         "6.2",
@@ -475,7 +475,7 @@
         5
       ]
     },
-    "tex_sha256": "5c68e75c551276798bde63e62f77848603331e70298720e402369d0db00df14c"
+    "tex_sha256": "078955d105ea4e1e496b35ecfb4d65f8fbdf47e20bf1975fa5c8de0d2cfbeae9"
   },
   "recursion-over-remainders": {
     "pages": 8,
@@ -545,7 +545,7 @@
   },
   "remainder-certificates": {
     "pages": 9,
-    "pdf_sha256": "0be22d2fd2f8740a3103bc063d309aec7fb2ab06293ced15b0b9740d55461b6d",
+    "pdf_sha256": "a70cc6466f35b67ac10b3c8d836ed183bd2daea3df3ef7eb2f9f9b97aee04968",
     "results": {
       "lem:basic": [
         "2.1",
@@ -584,11 +584,11 @@
         6
       ]
     },
-    "tex_sha256": "049e975b0d3b93e9473e15936931591ba857e61ad76b149dcef4dc96c137d872"
+    "tex_sha256": "9fab35c7ff927d2e6343b0350d3ed930e09ab6b73f2a9321b9e2609313b13e83"
   },
   "remainder-search": {
     "pages": 11,
-    "pdf_sha256": "07f779814b55198d48f2117e9097324464731099b02929b22f4a9756ed56744f",
+    "pdf_sha256": "5af21dad672f8d3b5ff33dab20b76e317415a853782749e95ef387cc2de1515e",
     "results": {
       "lem:counts": [
         "2.1",
@@ -635,11 +635,11 @@
         7
       ]
     },
-    "tex_sha256": "5fe9bae8946e485949628978f762fbd3de2574eb39e59d1dc56a4080cde941c2"
+    "tex_sha256": "43f4c025c46d357f3dabd8a927852ce39fc3e3eecd11b4e11bad538d4a6eeafe"
   },
   "seeded-gcd": {
     "pages": 36,
-    "pdf_sha256": "6e0f51c02eae4d1ef74b746eb1b3416955ef706419bb528f5f37b9fbc2749356",
+    "pdf_sha256": "bf6290e9e8242082c32079be3b84138c55485fa8a74de07cadd0eff4a0a11b60",
     "results": {
       "cor:copies": [
         "2.4",
@@ -691,7 +691,7 @@
       ],
       "prop:sample": [
         "2.2",
-        3
+        4
       ],
       "thm:det": [
         "A.1",
@@ -718,7 +718,7 @@
         2
       ]
     },
-    "tex_sha256": "57c6fd509a3a7101086367e5cf79125b2a929c047b78add4200bdbf30b548691"
+    "tex_sha256": "8dc8272671f3acfd7ba90730306db8ed9ab9d1a9c6aedec529638fe2bca363c8"
   },
   "shared-subtrees": {
     "pages": 10,
@@ -753,7 +753,7 @@
   },
   "six-moves": {
     "pages": 8,
-    "pdf_sha256": "fce0233daf9a157cc155698f96fd983e681c134b2dc0af85fa4fb2511c3f2475",
+    "pdf_sha256": "6f9e22dbf6b7d9dc918ccaf04aab6a86b8cf9649982647f0a0129049a418f04a",
     "results": {
       "cor:main": [
         "1.2",
@@ -792,7 +792,7 @@
         2
       ]
     },
-    "tex_sha256": "8492f5c1202f5e50debfbb3b497df13475ed5ca7a8770756b8f0eec304c507a4"
+    "tex_sha256": "49051f337b0345b5186ad41091df995c5b8504f6d2ca1253f39d5f04e00d2ec1"
   },
   "two-register-generation": {
     "pages": 7,

@@ -126,7 +126,7 @@ def main():
     setup()
     pages = check_catalog()
     sources = [Path("README.md"), *sorted(Path("docs").rglob("*.md")),
-               *sorted(Path("paper").rglob("*.md"))]
+               *sorted(Path("paper").rglob("*.md")), *sorted(Path("submission").rglob("*.md"))]
     for path in ["VERIFICATION", "COVERAGE", "CLAIMS", "SOURCES", "THEOREMS", "DEPENDENCIES"]:
         require(Path(f"docs/{path}.md").is_file(), f"Missing docs/{path}.md")
     counts = Counter()

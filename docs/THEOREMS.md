@@ -8,7 +8,7 @@ The [claim map](CLAIMS.md) links each numbered result to its proof status. The [
 
 ## Results by paper
 
-### [Deterministic sublogarithmic gcd by remainders](../paper/seeded-gcd.tex)
+### [The Euclidean Algorithm Is Not Optimal Among Its Peers](../paper/seeded-gcd.tex)
 
 - [`ShortGCD.Acceleration.primitive_counterexample`](../ShortGCD/Acceleration/Primitive.lean#L59)
 - [`ShortGCD.Recursive.not_main_conjecture`](../ShortGCD/Acceleration/Main.lean#L91)

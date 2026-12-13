@@ -42,6 +42,15 @@ saves compilation time for external modules. Allow several GiB for these
 and additional temporary space for the proof export and the local build.
 A lower value of `LEAN_NUM_THREADS` can help on machines with limited memory.
 
+## Hexagon submissions
+
+The [deposit guide](../submission/hexagon/README.md) links directly to
+the individual `.tex` files for the two lead papers. Run
+`python3 -B scripts/hexagon.py --exact-pdf` to compile each source by
+itself and compare the output byte for byte with the reviewed PDF.
+The ordinary paper checks also verify both form sheets against their
+sources. The script operates locally.
+
 ## Whole project
 
 ```sh

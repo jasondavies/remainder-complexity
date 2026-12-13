@@ -13,8 +13,10 @@ availability of a URL.
 
 * Lou van den Dries and Yiannis N. Moschovakis,
   [Is the Euclidean Algorithm Optimal Among Its Peers?](https://doi.org/10.2178/bsl/1102022663),
-  *Bulletin of Symbolic Logic* 10 (2004), 390–418. The fixed-register
-  paper cites this for the origins of the question.
+  *Bulletin of Symbolic Logic* 10 (2004), 390–418. The title of the deterministic paper answers the question
+  on [p. 390](https://www.math.ucla.edu/~ynm/papers/bslnote.pdf#page=1).
+  Page 391 sets the remainder at zero and p. 394 defines the conditional.
+  The fixed-register paper also cites this article.
 * Yiannis N. Moschovakis, [Absolute lower bounds for uniform processes](https://www.math.ucla.edu/~ynm/nadalb.pdf#page=19),
   draft of 25 January 2012, Conjecture 3.4. The quantifier is over a
   positive rational coefficient and infinitely many first inputs.
@@ -49,6 +51,26 @@ availability of a URL.
   The identifiers for the historical repository and Palomar comparison
   are those in the preprint and the local Git history. The historical
   registry comparison was not rerun in this project.
+
+* Nader H. Bshouty, [Euclidean GCD algorithm is not optimal](https://doi.org/10.11575/PRISM/30475),
+  Research Report 1989-376-38, University of Calgary, 1989.
+  The comparison of machine models follows the
+  [earlier paper, p. 2](https://hexagonmath.org/pdf/2610.00604v1#page=2).
+  No proof in this repository uses a result from the report.
+
+## Formal verification and submission metadata
+
+* Leonardo de Moura and Sebastian Ullrich, [The Lean 4 theorem prover and programming language](https://doi.org/10.1007/978-3-030-79876-5_37),
+  CADE 28, LNCS 12699, pp. 625–635 (2021), and the mathlib Community,
+  [The Lean mathematical library](https://doi.org/10.1145/3372885.3373824),
+  CPP 2020, pp. 367–381 ([preprint](https://arxiv.org/abs/1910.09336)).
+  The two manuscripts cite these for the proof system and library.
+  The exact versions are pinned in [lean-toolchain](../lean-toolchain)
+  and [lake-manifest.json](../lake-manifest.json).
+* [MSC 2020](https://msc2020.org/MSC_2020.pdf) gives the classifications
+  03D15, 11A05, 11Y16 and 68Q17. See [Hexagon's deposit guidance](https://hexagonmath.org/about)
+  for contributor identification and file formats. The contributor
+  link follows [the earlier public record](https://hexagonmath.org/2610.00604v1).
 
 ## Arithmetic and storage
 

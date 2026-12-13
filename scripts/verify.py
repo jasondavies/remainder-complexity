@@ -6,6 +6,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import hexagon
 from catalog import (
     AXIOMS, CATALOG, SNAPSHOT, checks, compare, expected_axioms, goals,
     modules, parse_axioms, require, run, setup,
@@ -69,6 +70,8 @@ def main():
     if args.only in (None, "papers"):
         run(sys.executable, "-B", "scripts/papers.py", args.target,
             *(["--exact"] if args.exact_pdf else []))
+        if args.target == "all" or args.target in hexagon.TAGS:
+            hexagon.check(args.target)
     if args.only == "docs" or (args.only is None and args.target == "all"):
         run(sys.executable, "-B", "scripts/links.py")
     print(f"Finished {args.only or 'verification'} for {args.target}.")

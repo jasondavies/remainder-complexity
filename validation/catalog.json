@@ -1,6 +1,6 @@
 {
   "seeded-gcd": {
-    "title": "Deterministic sublogarithmic gcd by remainders",
+    "title": "The Euclidean Algorithm Is Not Optimal Among Its Peers",
     "source": "paper/seeded-gcd.tex",
     "modules": [
       "Acceleration.Streaming",

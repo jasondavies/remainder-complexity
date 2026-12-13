@@ -1,16 +1,25 @@
 both operands used later: 24259
 capped quotient cells: 41885
+distinct labelled tables: 31370
 frequency rank saves over quotient: 3353
+guide witnesses: 56
 joint records tested: 193199
 local rank strictly cheaper: 240
 nonempty graph extensions: 759
 noninitial divisor ranks: 7605
 parent cells selected twice: 40
 productive history cells: 83001
+projected guides: 96068
 recovered graphs: 30353
 recovered paths: 53322
 reverse orders: 15699
+same expression with distinct paid modes: 762
 shifted prime pairs: 1430
 strict hits tested: 14493
 strict noncoprime hits: 1558
+strictly cheaper guides: 11696
+supports with 0 calls: 1
+supports with 1 calls: 4
+supports with 2 calls: 26
+supports with 3 calls: 256
 wide cuts: 5136

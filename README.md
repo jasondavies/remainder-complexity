@@ -79,11 +79,18 @@ arbitrary probability distribution on the coprime pairs, some graph
 is optimal on mass $2^{-o(N)}$ or more. The [moment supplement](docs/MOMENTS.md)
 gives the consequence for distributional lower-bound arguments.
 
-The [joint count](paper/quotient-chains.pdf) bounds the inputs admitting a
-cheap forward history and a cheap backward description by divisor ranks
-on the same cut. On some short successful graphs every such joint
-description is expensive. The [relative slope argument](paper/lower-bounds.pdf)
-does give an unrestricted lower bound. For every sufficiently large
+The [joint count](paper/quotient-chains.pdf) uses a forward history
+and a backward description by divisor ranks on the same cut. Let
+$s$ count distinct compound remainder expressions, ignoring repeated
+evaluations. For any $0 < c < \varepsilon < 2$, almost every input
+in the box avoids **all** strict hits of joint cost at most
+$2^{(2-\varepsilon)N}$ with $s \le cN/\log_2 N$. The exception
+has a power saving. Theorem 4.3 gives one exceptional set for all
+costs and all expression budgets at once. On some short successful
+graphs every description is expensive.
+
+The [relative slope argument](paper/lower-bounds.pdf) gives an
+unrestricted lower bound. For every sufficiently large
 $a$, almost every $1\le b<a$ requires more than
 $(5/\log_2(5/2)-\varepsilon)\log_2\log_2 a$ calls, for each fixed
 $\varepsilon>0$. **A matching unrestricted lower bound remains open.**
@@ -111,7 +118,7 @@ to check a single development.
 | [Counting short remainder derivations by relative slopes](paper/lower-bounds.pdf) · [TeX](paper/lower-bounds.tex) | A lower bound on each large grid, an adaptive moment estimate and a logarithmic bound for descent using the three latest values. |
 | [Double-logarithmic depth for gcd and finite tables](paper/closure-and-lookup.pdf) · [TeX](paper/closure-and-lookup.tex) | Matching orders of growth for parallel closure and the arithmetic depth of one gcd table. |
 | [A square-root logarithmic lower bound for six remainder moves](paper/six-moves.pdf) · [TeX](paper/six-moves.tex) | A lower bound for two fixed inputs and one changing modulus. |
-| [Counting remainder programs by histories and divisor ranks](paper/quotient-chains.pdf) · [TeX](paper/quotient-chains.tex) | A joint count at arbitrary cuts and graphs on which every short description is expensive. |
+| [Counting remainder programs by histories and divisor ranks](paper/quotient-chains.pdf) · [TeX](paper/quotient-chains.tex) | A factorial count of expression sets, a simultaneous cost bound for arbitrary cuts and examples with expensive descriptions. |
 | [Two-register remainder generation with and without reloads](paper/two-register-generation.pdf) · [TeX](paper/two-register-generation.tex) | An almost-all lower bound with reloading, and exact examples of how much a reload saves. |
 
 ## Reading the library

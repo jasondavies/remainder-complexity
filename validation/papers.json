@@ -246,12 +246,16 @@
     "tex_sha256": "81b88518d92367c254a4fe57ab837ade07f0285c9a3372ed62dcd9ed296c0017"
   },
   "quotient-chains": {
-    "pages": 9,
-    "pdf_sha256": "bb8f218248d9ca8062e2627a9d2d95ce858cccc4f9f8fd1aea85e2a123bb84d9",
+    "pages": 11,
+    "pdf_sha256": "e83369005b104195cc4f4cf340c7d16e69a8210c6d6f1da953cf9b29fc94ba99",
     "results": {
+      "cor:firm": [
+        "6.2",
+        9
+      ],
       "cor:restricted": [
-        "4.1",
-        5
+        "4.2",
+        6
       ],
       "thm:count": [
         "3.1",
@@ -259,14 +263,22 @@
       ],
       "thm:expensive": [
         "6.1",
-        7
+        9
       ],
       "thm:last": [
         "5.1",
+        7
+      ],
+      "thm:profile": [
+        "4.3",
         6
+      ],
+      "thm:support": [
+        "4.1",
+        5
       ]
     },
-    "tex_sha256": "b3d1ad1cacd89021d95a4b9511283e60a252b3dd34c4a8c026bb595647dbd9d7"
+    "tex_sha256": "5c68e75c551276798bde63e62f77848603331e70298720e402369d0db00df14c"
   },
   "recursion-over-remainders": {
     "pages": 8,

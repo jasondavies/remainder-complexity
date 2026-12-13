@@ -9,12 +9,31 @@
         "Counting.rankin"
       ]
     ],
-    "cor:restricted": [
-      "Mixed",
-      "Integer union bound in Lean. The choices of asymptotic budgets, including the exponential family case, are written.",
+    "thm:support": [
+      "Lean",
+      "Factorial bound using one table per syntactic support. All repetitions and all advice modes are allowed.",
       [
-        "Counting.restricted_lower",
-        "Counting.Graph.joint_family"
+        "Counting.ground_count",
+        "Counting.Table.covers",
+        "Counting.compact_tilted",
+        "Counting.exponential_tilted"
+      ]
+    ],
+    "cor:restricted": [
+      "Lean",
+      "All c below the cost gap with c + 2δ < ε, and a linear budget for exponential families.",
+      [
+        "Counting.compact_saving",
+        "Counting.covered_saving",
+        "Counting.exponential_saving"
+      ]
+    ],
+    "thm:profile": [
+      "Lean",
+      "A single exceptional set for all expression counts and costs, with explicit logarithmic overhead.",
+      [
+        "Counting.Profile.count",
+        "Counting.Profile.trade"
       ]
     ],
     "thm:last": [
@@ -33,6 +52,14 @@
         "Counting.all_costly",
         "Counting.hard_hit",
         "Counting.hard_ranks"
+      ]
+    ],
+    "cor:firm": [
+      "Lean",
+      "One optimal program on a large set of points satisfying the full tradeoff for all competitors.",
+      [
+        "Counting.Profile.many",
+        "Counting.Profile.price"
       ]
     ]
   },

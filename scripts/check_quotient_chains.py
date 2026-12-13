@@ -4,8 +4,8 @@
 from collections import Counter, defaultdict
 from fractions import Fraction
 from functools import lru_cache
-from itertools import permutations
-from math import gcd, isqrt, prod
+from itertools import permutations, product
+from math import factorial, gcd, isqrt, prod
 
 
 @lru_cache(None)
@@ -354,6 +354,108 @@ def check_records(limit, depth, counts):
     walk([left, right], [None, None], set(range(len(grid))))
 
 
+def check_supports(depth, counts):
+    """Enumerate also the disconnected and nonproductive syntactic supports."""
+    level = {frozenset(("a", "b"))}
+    for k in range(depth+1):
+        n = k+2
+        codes = set()
+        for support in level:
+            assert len(support) == n
+            for labelling in permutations(support):
+                address = {e: j for j, e in enumerate(labelling)}
+                code = tuple(e if isinstance(e, str) else tuple(address[t] for t in e)
+                             for e in labelling)
+                assert code not in codes
+                codes.add(code)
+        assert len(codes) == len(level)*factorial(n) <= (2+n*n)**n
+        assert len(level) <= 18**n*factorial(n)
+        counts[f"supports with {k} calls"] = len(level)
+        counts["distinct labelled tables"] += len(codes)
+        if k < depth:
+            level = {s | {pair} for s in level for pair in product(s, repeat=2) if pair not in s}
+
+
+def check_projection(limit, depth, counts):
+    """Check every advice mode and supplied subset for each realized graph and root.
+
+    Keep one strict example on the grid per (ordered program, root).
+    Vertex indices may repeat the same expression. The projection uses
+    expressions as vertices and a separate equation per activated mode.
+    """
+    def recover(equations, supplied, root):
+        known = {root} | supplied
+        while True:
+            previous = len(known)
+            for x, y, z, mode in equations:
+                if x in known and y in known:
+                    known.add(z)
+                if z in known:
+                    if mode == 1 and y in known:
+                        known.add(x)
+                    elif mode in (2, 3) and x in known:
+                        known.add(y)
+            if len(known) == previous:
+                return known
+
+    def visit(values, edges):
+        for j, z in enumerate(values):
+            if z <= 2:
+                examples.setdefault((edges, j), values)
+        if len(edges) == depth:
+            return
+        for l, r in permutations(range(len(values)), 2):
+            if values[l] > values[r] and (z := values[l] % values[r]):
+                visit(values+(z,), edges+((l, r),))
+
+    examples = {}
+    for a in range(3, limit+1):
+        for b in range(1, a):
+            visit((a, b), ())
+
+    for (edges, root), values in examples.items():
+        counts["guide witnesses"] += 1
+        names = ["a", "b"]
+        weights = []
+        for j, (l, r) in enumerate(edges, 2):
+            names.append((names[l], names[r]))
+            x, y, z = values[l], values[r], values[j]
+            level = (y//z).bit_length()-1
+            whole = [d for d in divisors(x-z) if d > z]
+            local = choices(x, z, level)
+            weights.append((1, x//y, 1+whole.index(y), (1+level)*(1+local.index(y))))
+        val = dict(zip(names, values))
+        assert all(val[e] == v for e, v in zip(names, values))
+        supplies = []
+        for mask in range(1 << len(values)):
+            given = {j for j in range(len(values)) if (mask >> j) & 1}
+            image = {names[j] for j in given}
+            supplies.append((given, image, prod(values[j] for j in given),
+                             prod(val[e] for e in image)))
+        for modes in product(range(4), repeat=len(edges)):
+            lines = [(l, r, j, m) for j, ((l, r), m) in enumerate(zip(edges, modes), 2)]
+            projected = {}
+            full_price = 1
+            for l, r, j, m in lines:
+                key = names[l], names[r], names[j], m
+                charge = weights[j-2][m]
+                assert projected.setdefault(key, charge) == charge
+                full_price *= charge
+            shared_price = prod(projected.values())
+            multi = len({(e, m) for _, _, e, m in projected if m})
+            counts["same expression with distinct paid modes"] += (
+                multi > len({e for _, _, e, m in projected if m}))
+            for given, image, old, new in supplies:
+                known = recover(lines, given, root)
+                transferred = recover(projected, image, names[root])
+                assert {names[j] for j in known} <= transferred
+                assert 0 < new*shared_price <= old*full_price
+                counts["projected guides"] += 1
+                counts["strictly cheaper guides"] += new*shared_price < old*full_price
+    assert counts["same expression with distinct paid modes"]
+    assert counts["strictly cheaper guides"]
+
+
 if __name__ == "__main__":
     counts = Counter()
     check_shifted(1000, counts)
@@ -361,6 +463,8 @@ if __name__ == "__main__":
     check_reverse(130, counts)
     check_last_uses(50, 6, counts)
     check_records(32, 4, counts)
+    check_supports(3, counts)
+    check_projection(12, 3, counts)
     for t in range(1, 101):
         a = 60*t-1
         y = a-5

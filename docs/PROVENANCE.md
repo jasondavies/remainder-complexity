@@ -55,7 +55,7 @@ uses [Lake and proof exports](VERIFICATION.md).
 | [Closure and lookup](../paper/closure-and-lookup.pdf) | Earlier radix construction extended by a faster recurrence and a Pell lower bound in [Depth](../ShortGCD/Depth/). |
 | [Register hierarchy](../paper/register-hierarchy.pdf) | The partial forest and size development completed with a numerical realization and exact cost transfer in [Hierarchy](../ShortGCD/Hierarchy/). |
 | [Six moves](../paper/six-moves.pdf) | The exploratory quotient transfer, six-move capacity and grid arguments reorganized in [Modulus](../ShortGCD/Modulus/), including composite first inputs. |
-| [Quotient histories](../paper/quotient-chains.pdf) | The earlier chain note and harmonic count extended to a common cut, rank costs and a quantitative obstruction in [Counting](../ShortGCD/Counting/). |
+| [Quotient histories](../paper/quotient-chains.pdf) | The chain note and harmonic count extended to a common cut, rank costs, a factorial bound for distinct expressions and a simultaneous quantitative obstruction in [Counting](../ShortGCD/Counting/). |
 | [Two-register generation](../paper/two-register-generation.pdf) | The two- and three-register examples extended with a path characterization, an almost-all lower bound, prescribed widths and a bounded-quotient construction in [TwoSlots](../ShortGCD/TwoSlots/). |
 | [Discrete moments](MOMENTS.md) | Local slope and Pierce calculations and a finite version of the majority reduction, together with the weighted obstruction from packed divisors in [Supplement](../ShortGCD/Supplement/). |
 

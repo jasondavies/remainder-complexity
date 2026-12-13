@@ -256,7 +256,8 @@
     "source": "paper/quotient-chains.tex",
     "modules": [
       "Counting.Traversal",
-      "ShiftedPrimes"
+      "ShiftedPrimes",
+      "Counting.Firm"
     ],
     "checks": [
       "quotient_chains"
@@ -268,7 +269,10 @@
       "Counting.Graph.last_uses",
       "Counting.many_hard",
       "Counting.hard_ranks",
-      "Shifted.last_original"
+      "Shifted.last_original",
+      "Counting.compact_saving",
+      "Counting.Profile.trade",
+      "Counting.Profile.many"
     ]
   },
   "two-register-generation": {

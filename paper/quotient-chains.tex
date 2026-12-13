@@ -50,8 +50,13 @@ for a wide cut. For $N$-bit inputs and $k$ calls the bound is
      2^{O((k+1)\lb(2+N/(k+1)))}
        \qquad (1\le Y\le 2^{2N}).
 \]
-We give a condition in terms of last uses and divisor ranks under
-which almost all inputs require $\Omega(N/\lb N)$ calls. In the
+For all programs together we count each distinct expression
+once. Factoring out the labels gives a factorial bound that
+also covers arbitrarily many repetitions. Outside a set of
+size at most $2^{2N-r}$, the logarithm of the description cost
+plus an explicit function of the expression count exceeds
+$2N-2r$ bits. A condition on last uses and divisor ranks then
+gives a lower bound of $\Omega(N/\lb N)$ calls. In the
 other direction, for each large $N$ a single much shorter optimal
 program hits $2^{2N-o(N)}$ coprime pairs. Each of those pairs
 requires description cost $2^{2N-o(N)}$ even allowing a change of
@@ -59,8 +64,9 @@ program within the short budget.
 \end{abstract}
 
 \noindent\textbf{Status.} AI-assisted research draft for independent review.
-Lean verifies the finite bounds, the last-use theorem and the
-simultaneous obstruction. Section~\ref{sec:verification} identifies
+Lean verifies the finite bounds, the expression count, the
+asymptotic budgets, the last-use theorem and the simultaneous
+obstruction. Section~\ref{sec:verification} identifies
 the written deductions.
 
 \section{Why count descriptions?}
@@ -322,29 +328,158 @@ In particular it is at most $\eta N+O_\eta(k+1)$ for any fixed
 $\eta>0$, by $\lb(2+s)\le\eta s+O_\eta(1)$ with the coefficient
 adjusted to absorb the absolute constant.
 
-\begin{corollary}\label{cor:restricted}
-Fix $0<\eps<2$. Outside $O(2^{(2-\delta)N})$ points,
-no program of at most $cN/\lb N$ calls has a strict hit of joint
-cost at most $2^{(2-\eps)N}$. The constants $c,\delta>0$
-depend only on $\eps$. If for each $k$ a family has at most
-$D^{k+1}$ programs, one may replace the budget by $c_D N$
-for sufficiently small $c_D>0$ depending on $\eps,D$.
-\end{corollary}
+\subsection{Counting expressions once}\label{sec:support}
 
+Unroll a program into expressions on the symbols $a,b$ and the
+binary operation $\rem$. Its \emph{support} is the set of all
+expressions at its vertices, including both inputs. The support
+is closed under taking subexpressions. Equality here is syntactic.
+For example, computing $a\rem b$ twice contributes just one
+compound expression even if the two calls have different uses.
+
+Let $V(K,Y)$ be the set of points having a strict hit of joint
+cost at most $Y$ on some program with at most $K$ distinct
+compound expressions. The number of calls is unrestricted. Put
+\[
+\begin{aligned}
+ d_\theta&=(12+3\theta)\ln 2+4(\theta-\ln\theta),\\
+ h_\theta&=\ln 900+2+4d_\theta,\qquad
+ b_\theta=h_\theta+2\ln 18.
+\end{aligned}
+\]
+
+\begin{theorem}\label{thm:support}
+For $\theta>0$ and positive integral $Y$,
+\begin{equation}\label{eq:support}
+        \card{V(K,Y)}^2
+  \le 2^{2N}Y^{1+\theta}(K+2)!\exp\big(b_\theta(K+1)\big).
+\end{equation}
+For at most $D^{k+1}$ prescribed programs of each length
+$k\le K$, $D\ge1$, the union of their sets $\cC_P(Y)$ has
+squared cardinality at most
+\[
+           2^{2N}Y^{1+\theta}\exp\big((h_\theta+\ln D)(K+1)\big).
+\]
+\end{theorem}
 \begin{proof}
-The number of programs of at most $K$ calls is at most
-$(K+2)^{3K}$, allowing two indices per call and a choice of
-length. The root was already counted. Sum~\eqref{eq:fixed},
-choosing $c$ small enough to absorb the program count in the
-saving of $\eps N/2$ bits. For an exponential family the
-overhead at $k\le c_DN$ is bounded in bits by
-$O(c_D\lb(2+1/c_D)N)$ for all sufficiently large $N$.
-This follows from monotonicity of $s\ln(2+N/s)$ for $s>0$.
-Take $c_D$ small and absorb also $(K+1)D^{K+1}$, taking
-$D\ge1$.
+There are at most $18^{s+2}(s+2)!$ supports with $s$ compound
+expressions. To see this, label all $u=s+2$ expressions with
+distinct addresses. Each address holds one of the two inputs
+or a pair of addresses. The table determines all expressions
+by expansion, even when no single expression contains all the
+others. Each support gives $u!$ different tables. Thus we
+have at most $(2+u^2)^u/u!\le18^u u!$ supports, using
+$u^u\le 3^u u!$.
+
+\emph{Preserving the deductions.}
+For a given support we need one graph. Give each expression
+one vertex and each compound expression four copies of its
+equation, all pointing to that same vertex. Reserve one copy
+for each of the four modes, including no backward rule. This
+is a graph of equations for counting. The proof of
+Theorem~\ref{thm:count} with $k=4s$ applies unchanged.
+There are at most $4s+2$ vertices, the depth of every expression
+is at most $s$, and there are $4s$ equations. Unused vertex
+positions can be filled with copies of $a$.
+
+Map each original vertex to its expression and each call to
+the equation copy for its mode. Transfer the root, reference,
+cut and supplied set by this map. Activate the modes of the
+copies used, leaving the others without backward rules. Every
+known value stays known by induction on deductions. Equal
+expressions have identical histories, so the reference remains
+admissible and its price stays the same. The gcd of the cut
+is unchanged by removing duplicates. Each distinct supply or
+paid equation copy is now charged only once, so the numerical
+price can only decrease. In particular two occurrences used
+for different backward deductions retain both rules. This
+proves the claimed reduction even with arbitrarily many
+repetitions.
+
+\emph{Estimating the union.}
+For $L=\ln W$, apply $\ln x\le x-1$ to $x=\theta(1+L/m)$.
+Then
+\[
+       m\ln\big(e(1+L/m)\big)
+       \le \theta L+m(\theta-\ln\theta).
+\]
+Since $D_k\le2^{9(k+1)}$, $W=2^{1+3k}Y$ and $m\le4(k+1)$,
+\eqref{eq:rankin} gives
+$Z_k(Y)\le Y^{1+\theta}\exp(d_\theta(k+1))$.
+Squaring~\eqref{eq:box} therefore costs at most
+$900X^2 M Y^{1+\theta}\exp(d_\theta(k+1))$ for $M\ge1$
+graphs. At level $s\le K$ use $k=4s$ and
+$M\le18^{K+2}(K+2)!$. The union over all levels has size
+at most $K+1$ times the largest bound on a level. Absorb
+$(K+1)^2\le e^{2(K+1)}$ to get~\eqref{eq:support}.
+For the prescribed families use $k=s$ and $M\le D^{K+1}$.
 \end{proof}
 
-Here is an explicit integer form. Write $L(N)=1+\fl{\lb N}$
+\begin{corollary}\label{cor:restricted}
+Fix $0<\eps<2$. For any $0\le c<\eps$ and
+$0<\delta<(\eps-c)/2$, outside at most $2^{(2-\delta)N}$
+points, no program with at most $cN/\lb N$ distinct compound
+expressions has a strict hit of joint cost at most $2^{(2-\eps)N}$,
+for all sufficiently large $N$. This applies in particular to all
+programs with at most that many calls.
+
+For prescribed families of at most $D^{k+1}$ programs of each
+length $k$, $D\ge1$, any $0<\delta<\eps/2$ is allowed with a
+call budget $c_D N$ for sufficiently small $c_D>0$ depending on
+$\eps,\delta,D$.
+\end{corollary}
+\begin{proof}
+Take $Y=\fl{2^{(2-\eps)N}}$. For $K\le cN/\lb N$,
+$\lb((K+2)!)\le cN+o(N)$ and $b_\theta(K+1)=o(N)$
+for fixed $\theta>0$. Take $4\theta=\eps-c-2\delta$.
+The logarithm to base two of the right hand side of
+\eqref{eq:support} is at most
+$(4-\eps+2\theta+c)N+o(N)<(4-2\delta)N$ for large $N$.
+For the second assertion set $4\theta=\eps-2\delta$
+and $c_D=\theta\ln 2/(h_\theta+\ln D)$.
+\end{proof}
+
+\subsection{One exceptional set for all budgets}\label{sec:profile}
+
+Measure the cost on the natural log scale and put
+\[
+    \Phi_N(s)=\ln((s+2)!)+(s+1)
+       \left(100+16\ln\left(1+\frac{N}{s+1}\right)\right).
+\]
+
+\begin{theorem}\label{thm:profile}
+For every real $r\ge0$, outside at most $2^{2N-r}$ grid points,
+every strict hit on any program with $s$ distinct compound
+expressions satisfies
+\begin{equation}\label{eq:trade}
+                \ln(H_u B)+\Phi_N(s)>(2N-2r)\ln 2
+\end{equation}
+for every admissible description. The exceptional set depends
+only on the grid, $N$ and $r$.
+\end{theorem}
+\begin{proof}
+For each exceptional point choose one violation. Group by $s$.
+In a nonempty group let $Y$ be the largest chosen cost.
+Then $\ln Y+\Phi_N(s)\le (2N-2r)\ln 2$. Put
+$\theta=(1+N/(s+1))^{-1}$. We have $\theta N\le s+1$ and
+$b_\theta+4\ln 2\le100-16\ln\theta$, using
+$\ln 2<0.9$, $900\le2^{10}$ and $18\le2^5$.
+Hence $\theta\ln Y\le2(s+1)\ln 2$ and
+\[
+ \ln((s+2)!)+b_\theta(s+1)+\theta\ln Y
+            \le \Phi_N(s)-2(s+1)\ln 2 .
+\]
+By~\eqref{eq:support} this group has size at most
+$\card{V(s,Y)}\le 2^{2N-r}2^{-(s+1)}$. Sum over $s\ge0$.
+\end{proof}
+
+\subsection{An integer estimate for instruction lists}
+
+For the explicit small-budget bounds below we also record a
+direct count with integer exponents. The number of programs
+of at most $K$ calls is at most $(K+2)^{3K}$, allowing two
+indices per call and a choice of length. The root was already
+counted. Write $L(N)=1+\fl{\lb N}$
 for $N\ge1$ and let $U(K,Y)$ be the union over lengths up to $K$.
 For $K\le2N$,
 \begin{align}
@@ -580,6 +715,28 @@ simultaneously. Supplying the inputs always costs $ab<2^{2N}$.
 Thus the lower bound on the \emph{minimum} joint cost is tight
 up to a factor $2^{o(N)}$ on the indicated scale.
 
+The same construction gives a tradeoff against all competitors
+at once, with no length cutoff.
+
+\begin{corollary}\label{cor:firm}
+For all sufficiently large $N$ there is a single optimal
+program as in Theorem~\ref{thm:expensive} on at least
+$2^{2N-12A}$ points that also satisfy~\eqref{eq:trade}
+with $r=11A+1$ on every competing program.
+\end{corollary}
+\begin{proof}
+Remove from the set in Theorem~\ref{thm:expensive} the
+exceptional set in Theorem~\ref{thm:profile} for this $r$.
+It removes at most half. Since $A\ge1$ the stated bound follows.
+\end{proof}
+
+For instance, fix $c>0$. On those same points every competitor
+using at most $cN/\lb N$ distinct compound expressions pays
+at least $2^{(2-c)N-o(N)}$ in joint cost. Indeed
+$\Phi_N(s)$ increases in $s$ and at the largest allowed $s$
+the term after $\ln((s+2)!)$ is $o(N)$. The assertion is
+informative for $c<2$.
+
 \section{A restriction on the last call}\label{sec:shifted}
 
 The exceptional bounds remain useful on families with independent
@@ -640,6 +797,12 @@ increases the union in the upper bound.
 \texttt{Graph.decode\_cut}, \texttt{Graph.recover},
 \texttt{Graph.encoding}, \texttt{Graph.joint\_fixed},
 \texttt{Graph.joint\_family} and \texttt{rankin}.
+\item Theorem~\ref{thm:support} uses \texttt{ground\_count},
+\texttt{Table.covers}, \texttt{compact\_tilted} and
+\texttt{exponential\_tilted}. The results
+\texttt{compact\_saving} and \texttt{exponential\_saving}
+give Corollary~\ref{cor:restricted}. Theorem~\ref{thm:profile}
+uses \texttt{Profile.count} and \texttt{Profile.trade}.
 \item For a single program \texttt{Graph.joint\_bits}
 gives~\eqref{eq:one}. For all lengths up to the budget,
 \texttt{family\_bits} and \texttt{restricted\_lower} give
@@ -651,12 +814,13 @@ inputs for every list program.
 \item Theorem~\ref{thm:expensive} uses \texttt{many\_hard},
 \texttt{all\_costly}, \texttt{hard\_hit} and \texttt{hard\_ranks}.
 The packed bound enters through \texttt{Packed.Graph.popular}
-and \texttt{Packed.Graph.negligible}.
+and \texttt{Packed.Graph.negligible}. Corollary~\ref{cor:firm}
+uses \texttt{Profile.many} and \texttt{Profile.price}.
 \item The restriction on the last dividend uses
 \texttt{ShortGCD.Shifted.last\_original}. The prime counting
-argument, asymptotic deductions from the finite estimates,
-the two-slot specialization and the refined accounting of
-scales for exponential families are written proofs.
+argument, the illustrations following the theorems, the
+two-slot specialization and the refined accounting of scales
+for exponential families are written proofs.
 \end{itemize}
 
 The command below includes a check of $193\,199$ descriptions
@@ -665,8 +829,14 @@ one to four calls whose last output is 1 or 2. It tries every
 reverse topological order of the ancestors, every intermediate
 cut and every admissible reference, with the guide of
 Theorem~\ref{thm:last}. The figure counts tests, including
-repeated descriptions. Additional tests reproduce the companion
-note~\cite{note}. Neither the estimates nor the Lean proofs
+repeated descriptions. A separate test enumerates $31\,370$
+labelled tables of supports with up to three compound expressions.
+On the grid $3\le a\le12$, $1\le b<a$, keep one example for
+each strict program and hit vertex up to three calls. All
+$96\,068$ choices of supplied set and modes on these examples
+preserve the recovered values under projection, with strictly
+lower price in $11\,696$ cases. Additional tests reproduce the
+companion note~\cite{note}. Neither the estimates nor the Lean proofs
 depend on these enumerations. The second command replays
 the selected formal results and their dependencies.
 \begin{verbatim}

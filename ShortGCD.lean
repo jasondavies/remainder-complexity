@@ -50,6 +50,7 @@ public import ShortGCD.Modulus.Prime
 public import ShortGCD.Modulus.Cells
 public import ShortGCD.Counting.Harmonic
 public import ShortGCD.Counting.Traversal
+public import ShortGCD.Counting.Firm
 public import ShortGCD.TwoSlots.Normal
 public import ShortGCD.TwoSlots.Rate
 public import ShortGCD.TwoSlots.Gap

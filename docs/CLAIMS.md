@@ -2,10 +2,10 @@
 
 # Numbered results and proof coverage
 
-The 15 papers contain **129 numbered results**. The first link goes to the start of the result in the PDF. The TeX link opens the statement. The last column identifies the relevant declarations in the `ShortGCD` namespace. All cited Lean theorems and lemmas appear in the respective paper's proof export. Definitions are linked for context.
+The 15 papers contain **132 numbered results**. The first link goes to the start of the result in the PDF. The TeX link opens the statement. The last column identifies the relevant declarations in the `ShortGCD` namespace. All cited Lean theorems and lemmas appear in the respective paper's proof export. Definitions are linked for context.
 
-- **Lean** (106) means the cited declarations give the result, allowing changes of notation, elementary rearrangements or packaging.
-- **Mixed** (14) means formal results cover part of the argument. The manuscript supplies additional deductions or a model translation.
+- **Lean** (110) means the cited declarations give the result, allowing changes of notation, elementary rearrangements or packaging.
+- **Mixed** (13) means formal results cover part of the argument. The manuscript supplies additional deductions or a model translation.
 - **Written** (9) means the claim relies on a paper proof. A finite check alone earns no formal coverage.
 
 These classifications are an editorial audit. The scripts check labels, page numbers, declaration names and import reachability. They cannot determine whether a mathematical statement matches its formal specification. See [coverage notes](COVERAGE.md) for assumptions and unnumbered claims, [theorem index](THEOREMS.md) for the complete inventory and [verification guide](VERIFICATION.md) for replay instructions.
@@ -223,10 +223,13 @@ Verify with `./scripts/check.sh quotient-chains`.
 
 | Result | Proof | Scope and Lean entry points |
 | --- | --- | --- |
-| [Theorem 3.1](../paper/quotient-chains.pdf#page=3) [TeX](../paper/quotient-chains.tex#L202) | Lean | Fixed denominator, full grid and Rankin bound. [`Counting.Graph.joint_fixed`](../ShortGCD/Counting/Counts.lean#L36), [`Counting.Graph.joint_family`](../ShortGCD/Counting/Counts.lean#L50), [`Counting.rankin`](../ShortGCD/Counting/Counts.lean#L22) |
-| [Corollary 4.1](../paper/quotient-chains.pdf#page=5) [TeX](../paper/quotient-chains.tex#L325) | Mixed | Integer union bound in Lean. The choices of asymptotic budgets, including the exponential family case, are written. [`Counting.restricted_lower`](../ShortGCD/Counting/Families.lean#L73), [`Counting.Graph.joint_family`](../ShortGCD/Counting/Counts.lean#L50) |
-| [Theorem 5.1](../paper/quotient-chains.pdf#page=6) [TeX](../paper/quotient-chains.tex#L402) | Lean | Last-use estimate, equivalently the exclusion below a threshold. [`Counting.Graph.last_uses`](../ShortGCD/Counting/LastUse.lean#L37), [`Counting.Graph.whole`](../ShortGCD/Counting/LastUse.lean#L53) |
-| [Theorem 6.1](../paper/quotient-chains.pdf#page=7) [TeX](../paper/quotient-chains.tex#L549) | Lean | Simultaneous high costs, including all full traversals of all short programs. [`Counting.many_hard`](../ShortGCD/Counting/Main.lean#L78), [`Counting.all_costly`](../ShortGCD/Counting/Main.lean#L115), [`Counting.hard_hit`](../ShortGCD/Counting/Main.lean#L129), [`Counting.hard_ranks`](../ShortGCD/Counting/Traversal.lean#L92) |
+| [Theorem 3.1](../paper/quotient-chains.pdf#page=3) [TeX](../paper/quotient-chains.tex#L208) | Lean | Fixed denominator, full grid and Rankin bound. [`Counting.Graph.joint_fixed`](../ShortGCD/Counting/Counts.lean#L36), [`Counting.Graph.joint_family`](../ShortGCD/Counting/Counts.lean#L50), [`Counting.rankin`](../ShortGCD/Counting/Counts.lean#L22) |
+| [Theorem 4.1](../paper/quotient-chains.pdf#page=5) [TeX](../paper/quotient-chains.tex#L351) | Lean | Factorial bound using one table per syntactic support. All repetitions and all advice modes are allowed. [`Counting.ground_count`](../ShortGCD/Counting/Labelling.lean#L107), [`Counting.Table.covers`](../ShortGCD/Counting/Projection.lean#L122), [`Counting.compact_tilted`](../ShortGCD/Counting/Portfolio.lean#L79), [`Counting.exponential_tilted`](../ShortGCD/Counting/Portfolio.lean#L94) |
+| [Corollary 4.2](../paper/quotient-chains.pdf#page=6) [TeX](../paper/quotient-chains.tex#L418) | Lean | All c below the cost gap with c + 2δ < ε, and a linear budget for exponential families. [`Counting.compact_saving`](../ShortGCD/Counting/Savings.lean#L88), [`Counting.covered_saving`](../ShortGCD/Counting/Savings.lean#L102), [`Counting.exponential_saving`](../ShortGCD/Counting/Savings.lean#L111) |
+| [Theorem 4.3](../paper/quotient-chains.pdf#page=6) [TeX](../paper/quotient-chains.tex#L450) | Lean | A single exceptional set for all expression counts and costs, with explicit logarithmic overhead. [`Counting.Profile.count`](../ShortGCD/Counting/Profile.lean#L100), [`Counting.Profile.trade`](../ShortGCD/Counting/Profile.lean#L136) |
+| [Theorem 5.1](../paper/quotient-chains.pdf#page=7) [TeX](../paper/quotient-chains.tex#L537) | Lean | Last-use estimate, equivalently the exclusion below a threshold. [`Counting.Graph.last_uses`](../ShortGCD/Counting/LastUse.lean#L37), [`Counting.Graph.whole`](../ShortGCD/Counting/LastUse.lean#L53) |
+| [Theorem 6.1](../paper/quotient-chains.pdf#page=9) [TeX](../paper/quotient-chains.tex#L684) | Lean | Simultaneous high costs, including all full traversals of all short programs. [`Counting.many_hard`](../ShortGCD/Counting/Main.lean#L78), [`Counting.all_costly`](../ShortGCD/Counting/Main.lean#L115), [`Counting.hard_hit`](../ShortGCD/Counting/Main.lean#L129), [`Counting.hard_ranks`](../ShortGCD/Counting/Traversal.lean#L92) |
+| [Corollary 6.2](../paper/quotient-chains.pdf#page=9) [TeX](../paper/quotient-chains.tex#L721) | Lean | One optimal program on a large set of points satisfying the full tradeoff for all competitors. [`Counting.Profile.many`](../ShortGCD/Counting/Firm.lean#L44), [`Counting.Profile.price`](../ShortGCD/Counting/Firm.lean#L61) |
 
 ## Two-register remainder generation with and without reloads
 

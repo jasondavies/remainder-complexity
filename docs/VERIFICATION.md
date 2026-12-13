@@ -120,7 +120,7 @@ command for a smaller selection. The last two rows are supporting notes.
 | 38 | `./scripts/check.sh lower-bounds` | `./scripts/replay.sh lower-bounds` | [`relative_slopes`](../scripts/check_relative_slopes.py), [`recent_values`](../scripts/check_recent_values.py) |
 | 48 | `./scripts/check.sh closure-and-lookup` | `./scripts/replay.sh closure-and-lookup` | [`closure`](../scripts/check_closure.py) |
 | 45 | `./scripts/check.sh six-moves` | `./scripts/replay.sh six-moves` | [`six_moves`](../scripts/check_six_moves.py) |
-| 46 | `./scripts/check.sh quotient-chains` | `./scripts/replay.sh quotient-chains` | [`quotient_chains`](../scripts/check_quotient_chains.py) |
+| 70 | `./scripts/check.sh quotient-chains` | `./scripts/replay.sh quotient-chains` | [`quotient_chains`](../scripts/check_quotient_chains.py) |
 | 56 | `./scripts/check.sh two-register-generation` | `./scripts/replay.sh two-register-generation` | [`two_slots`](../scripts/check_two_slots.py) |
 | 23 | `./scripts/check.sh moments` | `./scripts/replay.sh moments` | [`moments`](../scripts/check_moments.py) |
 | 83 | `./scripts/check.sh foundations` | `./scripts/replay.sh foundations` | [`certificates`](../scripts/check_certificates.py), [`benchmark_certificates`](../scripts/benchmark_certificates.py), [`examples`](../remainder_only_certificate.py), [`prefix_lemma`](../scripts/check_prefix_lemma.py) |

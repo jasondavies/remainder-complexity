@@ -2,9 +2,9 @@
 
 # Theorem index
 
-Lean locates **5,514** explicit theorem and lemma declarations across **503** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
+Lean locates **5,578** explicit theorem and lemma declarations across **513** project modules. The full lists below include private lemmas. Structure projections and automatically generated equations are excluded.
 
-The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 697 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
+The [claim map](CLAIMS.md) links each numbered result to its proof status. The [verification guide](VERIFICATION.md) explains how to check the statements. The [axiom audit](../validation/Axioms.lean) prints 721 selected results. The [inventory](../validation/Inventory.lean) also checks every project constant, including supporting definitions and generated declarations.
 
 ## Results by paper
 
@@ -145,8 +145,11 @@ Verify 45 selected statements with `./scripts/check.sh six-moves --only lean`.
 - [`ShortGCD.Counting.many_hard`](../ShortGCD/Counting/Main.lean#L78)
 - [`ShortGCD.Counting.hard_ranks`](../ShortGCD/Counting/Traversal.lean#L92)
 - [`ShortGCD.Shifted.last_original`](../ShortGCD/ShiftedPrimes.lean#L68)
+- [`ShortGCD.Counting.compact_saving`](../ShortGCD/Counting/Savings.lean#L88)
+- [`ShortGCD.Counting.Profile.trade`](../ShortGCD/Counting/Profile.lean#L136)
+- [`ShortGCD.Counting.Profile.many`](../ShortGCD/Counting/Firm.lean#L44)
 
-Verify 46 selected statements with `./scripts/check.sh quotient-chains --only lean`.
+Verify 70 selected statements with `./scripts/check.sh quotient-chains --only lean`.
 
 ### [Two-register remainder generation with and without reloads](../paper/two-register-generation.tex)
 
@@ -186,7 +189,7 @@ Use `rg 'name' docs/index` for a local search. See the [dependency map](DEPENDEN
 - [Acceleration](index/Acceleration.md) contains 715 entries.
 - [Choice](index/Choice.md) contains 101 entries.
 - [Core](index/Core.md) contains 1,233 entries.
-- [Counting](index/Counting.md) contains 132 entries.
+- [Counting](index/Counting.md) contains 196 entries.
 - [Depth](index/Depth.md) contains 66 entries.
 - [Deterministic](index/Deterministic.md) contains 1,416 entries.
 - [Hierarchy](index/Hierarchy.md) contains 153 entries.

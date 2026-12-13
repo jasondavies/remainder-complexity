@@ -84,8 +84,12 @@ model is faithfully represented by a Lean type.
   counts only optimal productive hits for its lower estimate.
 * **[Histories and divisor ranks](../paper/quotient-chains.pdf).**
   The product bound charges one compatible pair of descriptions.
-  The choices of asymptotic budgets for general families are explained
-  in the paper. The weighted forward and backward bounds cannot yield
+  The formal proof counts distinct syntactic expressions even with
+  unlimited repetitions. It covers the factorial estimate, the
+  asymptotic budgets for general and exponential families, and the
+  tradeoff on all competing programs at once. The latter is stated
+  in natural units in [Profile](../ShortGCD/Counting/Profile.lean).
+  The weighted forward and backward bounds cannot yield
   the proposed unrestricted per-graph power saving. The last-operation
   claim for shifted primes is formal. The size estimate for that family
   is a separate written use of [prime distribution results](SOURCES.md#arithmetic-and-storage).

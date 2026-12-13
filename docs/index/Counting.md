@@ -80,6 +80,12 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Counting.family_bits`](../../ShortGCD/Counting/Families.lean#L50) ✓
 - [`ShortGCD.Counting.restricted_lower`](../../ShortGCD/Counting/Families.lean#L73) ✓
 
+## ShortGCD.Counting.Firm
+
+- [`ShortGCD.Counting.Profile.removed`](../../ShortGCD/Counting/Firm.lean#L29) ✓
+- [`ShortGCD.Counting.Profile.many`](../../ShortGCD/Counting/Firm.lean#L44) ✓
+- [`ShortGCD.Counting.Profile.price`](../../ShortGCD/Counting/Firm.lean#L61) ✓
+
 ## ShortGCD.Counting.Forward
 
 - [`ShortGCD.Counting.Expr.selected_cost`](../../ShortGCD/Counting/Forward.lean#L33)
@@ -125,6 +131,13 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Counting.Graph.mem_cheap`](../../ShortGCD/Counting/Joint.lean#L80)
 - [`ShortGCD.Counting.Graph.encoding`](../../ShortGCD/Counting/Joint.lean#L84) ✓
 
+## ShortGCD.Counting.Labelling
+
+- [`ShortGCD.Counting.Label.exists_table`](../../ShortGCD/Counting/Labelling.lean#L32)
+- [`ShortGCD.Counting.Label.unique`](../../ShortGCD/Counting/Labelling.lean#L45)
+- [`ShortGCD.Counting.ground_labels`](../../ShortGCD/Counting/Labelling.lean#L72) ✓
+- [`ShortGCD.Counting.ground_count`](../../ShortGCD/Counting/Labelling.lean#L107) ✓
+
 ## ShortGCD.Counting.Labels
 
 - [`ShortGCD.Counting.weight_cons`](../../ShortGCD/Counting/Labels.lean#L24)
@@ -167,6 +180,16 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Counting.Graph.multiply`](../../ShortGCD/Counting/Orders.lean#L92) private
 - [`ShortGCD.Counting.Graph.price_backwards`](../../ShortGCD/Counting/Orders.lean#L104) ✓
 
+## ShortGCD.Counting.Portfolio
+
+- [`ShortGCD.Counting.overhead_pos`](../../ShortGCD/Counting/Portfolio.lean#L22)
+- [`ShortGCD.Counting.max_level`](../../ShortGCD/Counting/Portfolio.lean#L28)
+- [`ShortGCD.Counting.upto_tilted`](../../ShortGCD/Counting/Portfolio.lean#L35)
+- [`ShortGCD.Counting.shapeRate_pos`](../../ShortGCD/Counting/Portfolio.lean#L59)
+- [`ShortGCD.Counting.table_exp`](../../ShortGCD/Counting/Portfolio.lean#L65)
+- [`ShortGCD.Counting.compact_tilted`](../../ShortGCD/Counting/Portfolio.lean#L79) ✓
+- [`ShortGCD.Counting.exponential_tilted`](../../ShortGCD/Counting/Portfolio.lean#L94) ✓
+
 ## ShortGCD.Counting.Potential
 
 - [`ShortGCD.Counting.Graph.follow_mem`](../../ShortGCD/Counting/Potential.lean#L38)
@@ -176,6 +199,30 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Counting.Graph.pool_expand`](../../ShortGCD/Counting/Potential.lean#L56)
 - [`ShortGCD.Counting.Graph.pay_bound`](../../ShortGCD/Counting/Potential.lean#L68)
 - [`ShortGCD.Counting.Graph.step_bound`](../../ShortGCD/Counting/Potential.lean#L88) ✓
+
+## ShortGCD.Counting.Profile
+
+- [`ShortGCD.Counting.Profile.stretch_ge`](../../ShortGCD/Counting/Profile.lean#L27)
+- [`ShortGCD.Counting.Profile.expense_nonneg`](../../ShortGCD/Counting/Profile.lean#L30)
+- [`ShortGCD.Counting.Profile.extra`](../../ShortGCD/Counting/Profile.lean#L37)
+- [`ShortGCD.Counting.Profile.threshold`](../../ShortGCD/Counting/Profile.lean#L59)
+- [`ShortGCD.Counting.Profile.one_level`](../../ShortGCD/Counting/Profile.lean#L67) ✓
+- [`ShortGCD.Counting.Profile.compact_mono`](../../ShortGCD/Counting/Profile.lean#L79)
+- [`ShortGCD.Counting.Profile.geometric`](../../ShortGCD/Counting/Profile.lean#L90)
+- [`ShortGCD.Counting.Profile.count`](../../ShortGCD/Counting/Profile.lean#L100) ✓
+- [`ShortGCD.Counting.Profile.cost_pos`](../../ShortGCD/Counting/Profile.lean#L129) ✓
+- [`ShortGCD.Counting.Profile.trade`](../../ShortGCD/Counting/Profile.lean#L136) ✓
+
+## ShortGCD.Counting.Projection
+
+- [`ShortGCD.Counting.Projection.eval`](../../ShortGCD/Counting/Projection.lean#L37)
+- [`ShortGCD.Counting.Projection.known`](../../ShortGCD/Counting/Projection.lean#L39)
+- [`ShortGCD.Counting.Projection.bill`](../../ShortGCD/Counting/Projection.lean#L63)
+- [`ShortGCD.Counting.Projection.noop`](../../ShortGCD/Counting/Projection.lean#L66)
+- [`ShortGCD.Counting.Projection.price`](../../ShortGCD/Counting/Projection.lean#L70) ✓
+- [`ShortGCD.Counting.Projection.valid`](../../ShortGCD/Counting/Projection.lean#L81)
+- [`ShortGCD.Counting.Table.lift`](../../ShortGCD/Counting/Projection.lean#L106)
+- [`ShortGCD.Counting.Table.covers`](../../ShortGCD/Counting/Projection.lean#L122) ✓
 
 ## ShortGCD.Counting.Rank
 
@@ -194,6 +241,23 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Counting.Recording.long`](../../ShortGCD/Counting/Records.lean#L84)
 - [`ShortGCD.Counting.Recording.bound`](../../ShortGCD/Counting/Records.lean#L98) ✓
 
+## ShortGCD.Counting.Savings
+
+- [`ShortGCD.Counting.two_log`](../../ShortGCD/Counting/Savings.lean#L22)
+- [`ShortGCD.Counting.factorial_log`](../../ShortGCD/Counting/Savings.lean#L24)
+- [`ShortGCD.Counting.reduce_square`](../../ShortGCD/Counting/Savings.lean#L35)
+- [`ShortGCD.Counting.level_threshold`](../../ShortGCD/Counting/Savings.lean#L50)
+- [`ShortGCD.Counting.compact_saving`](../../ShortGCD/Counting/Savings.lean#L88) ✓
+- [`ShortGCD.Counting.covered_saving`](../../ShortGCD/Counting/Savings.lean#L102) ✓
+- [`ShortGCD.Counting.exponential_saving`](../../ShortGCD/Counting/Savings.lean#L111) ✓
+
+## ShortGCD.Counting.Selection
+
+- [`ShortGCD.Counting.tables_count`](../../ShortGCD/Counting/Selection.lean#L27)
+- [`ShortGCD.Counting.compact_subset`](../../ShortGCD/Counting/Selection.lean#L44) ✓
+- [`ShortGCD.Counting.compact_of_list`](../../ShortGCD/Counting/Selection.lean#L60) ✓
+- [`ShortGCD.Counting.covered_subset`](../../ShortGCD/Counting/Selection.lean#L64) ✓
+
 ## ShortGCD.Counting.Spacing
 
 - [`ShortGCD.Counting.Constraint.ne_zero`](../../ShortGCD/Counting/Spacing.lean#L30)
@@ -201,6 +265,36 @@ Each link opens the declaration in the Lean source. A check mark denotes a resul
 - [`ShortGCD.Counting.Constraint.short`](../../ShortGCD/Counting/Spacing.lean#L43)
 - [`ShortGCD.Counting.Constraint.long`](../../ShortGCD/Counting/Spacing.lean#L62)
 - [`ShortGCD.Counting.combine_holds`](../../ShortGCD/Counting/Spacing.lean#L89)
+
+## ShortGCD.Counting.Supports
+
+- [`ShortGCD.Counting.compound_mem`](../../ShortGCD/Counting/Supports.lean#L30)
+- [`ShortGCD.Counting.Corpus.size`](../../ShortGCD/Counting/Supports.lean#L32)
+- [`ShortGCD.Counting.Corpus.depth`](../../ShortGCD/Counting/Supports.lean#L38)
+- [`ShortGCD.Counting.support_mem`](../../ShortGCD/Counting/Supports.lean#L58)
+- [`ShortGCD.Counting.support_add`](../../ShortGCD/Counting/Supports.lean#L61)
+- [`ShortGCD.Counting.support_closed`](../../ShortGCD/Counting/Supports.lean#L74) ✓
+- [`ShortGCD.Counting.Graph.compound_le`](../../ShortGCD/Counting/Supports.lean#L92) ✓
+- [`ShortGCD.Counting.mem_terms`](../../ShortGCD/Counting/Supports.lean#L101)
+- [`ShortGCD.Counting.mem_ground`](../../ShortGCD/Counting/Supports.lean#L114)
+
+## ShortGCD.Counting.Table
+
+- [`ShortGCD.Counting.Table.unfold_entry`](../../ShortGCD/Counting/Table.lean#L43)
+- [`ShortGCD.Counting.Table.exists_table`](../../ShortGCD/Counting/Table.lean#L51) ✓
+- [`ShortGCD.Counting.product_image_le`](../../ShortGCD/Counting/Table.lean#L88)
+
+## ShortGCD.Counting.Tilt
+
+- [`ShortGCD.Counting.charge_ge`](../../ShortGCD/Counting/Tilt.lean#L22)
+- [`ShortGCD.Counting.slope_pos`](../../ShortGCD/Counting/Tilt.lean#L24)
+- [`ShortGCD.Counting.log_tail`](../../ShortGCD/Counting/Tilt.lean#L29)
+- [`ShortGCD.Counting.tilt_arith`](../../ShortGCD/Counting/Tilt.lean#L40)
+- [`ShortGCD.Counting.flag_log`](../../ShortGCD/Counting/Tilt.lean#L47)
+- [`ShortGCD.Counting.tilted_count`](../../ShortGCD/Counting/Tilt.lean#L54) ✓
+- [`ShortGCD.Counting.square_root_bound`](../../ShortGCD/Counting/Tilt.lean#L74)
+- [`ShortGCD.Counting.bits_exp`](../../ShortGCD/Counting/Tilt.lean#L79)
+- [`ShortGCD.Counting.joint_tilted`](../../ShortGCD/Counting/Tilt.lean#L82) ✓
 
 ## ShortGCD.Counting.Traversal
 

@@ -76,10 +76,13 @@ the [target catalog](../validation/catalog.json).
 The [Main Conjecture paper](../paper/seeded-gcd.pdf) and
 [packed-divisors paper](../paper/packed-divisors.pdf) use the
 [Jason Davies](https://orcid.org/0009-0009-2264-445X) byline.
-Both papers and their [local submission sheets](../submission/hexagon/README.md)
-give the contributor's statement.
-
-> This work was done by GPT-6.3-Astra under my direction.
+The [Main Conjecture disclosure](../submission/hexagon/seeded-gcd.md)
+describes the role of GPT-6.3-Astra through Codex in the mathematical
+development, Lean proofs and writing. The contributor reports that
+no part has been checked and understood by a human. The
+[packed-divisors disclosure](../submission/hexagon/packed-divisors.md)
+is separate. Each form sheet reproduces the corresponding manuscript's
+provenance statement.
 
 The remaining manuscripts are AI-assisted drafts for independent review
 and use the project name. The earlier preprint's authorship declaration

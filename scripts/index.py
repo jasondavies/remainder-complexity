@@ -10,7 +10,7 @@ import re
 import sys
 
 import claim_map
-from papers import PAPERS, bibliography_entries
+from papers import PAPERS, bibliography_entries, companion_source
 from catalog import (
     ALLOWED, CATALOG, audits, compare, expected_axioms, goals, modules,
     require, run, setup, source_file,
@@ -233,11 +233,10 @@ def indexes(rows, deps, symbols):
     for tag, source in PAPERS.items():
         cited = []
         for _, entry in bibliography_entries(source.read_text(encoding="utf8")):
-            companion = re.search(r"\\texttt\{(paper/([\w-]+)\.(md|tex))\}", entry)
-            if companion:
-                path, name, ext = companion.groups()
-                note = " (note)" if ext == "md" else ""
-                cited.append(f"[`{name}`](../{path}){note}")
+            path = companion_source(entry)
+            if path:
+                note = " (note)" if path.suffix == ".md" else ""
+                cited.append(f"[`{path.stem}`](../{path}){note}")
         dep.append(f"| [`{tag}`](../{source}) | {', '.join(cited) or '—'} |")
     dep.extend(["", "## Other Lean references", "",
                 "These module references give context in the manuscript. To check the "

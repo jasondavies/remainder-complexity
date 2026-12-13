@@ -26,15 +26,25 @@ def bibliography_entries(text):
         yield match[1], " ".join(match[2].split())
 
 
+def companion_source(entry):
+    """Resolve a companion citation to the source used for title checks and indexing."""
+    match = re.search(r"\\proofsource\{(paper/[\w-]+\.pdf)\}", entry)
+    if match:
+        pdf = Path(match[1])
+        require(pdf.is_file(), f"Missing companion {pdf}")
+        return pdf.with_suffix(".tex")
+    match = re.search(r"\\texttt\{(paper/[\w-]+\.(?:md|tex))\}", entry)
+    return Path(match[1]) if match else None
+
+
 def check_bibliography(source, text, keys):
     entries = dict(bibliography_entries(text))
     require(entries.keys() == keys, f"Cannot parse bibliography of {source}")
     guide = Path("docs/SOURCES.md").read_text(encoding="utf8")
     for key, entry in entries.items():
         title = re.search(r"\\emph\{([^{}]+)\}", entry)
-        filename = re.search(r"\\texttt\{(paper/[\w-]+\.(?:md|tex))\}", entry)
-        if filename:
-            path = Path(filename[1])
+        path = companion_source(entry)
+        if path:
             require(path.is_file() and path != source, f"Bad companion {path} in {source}")
             if path.suffix == ".md":
                 expected = path.read_text(encoding="utf8").splitlines()[0].removeprefix("# ")

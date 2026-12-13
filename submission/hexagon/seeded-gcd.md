@@ -18,20 +18,18 @@
 
 ## Provenance statement
 
-This work was done by GPT-6.3-Astra under my direction.
+I initiated this investigation and directed GPT-6.3-Astra (OpenAI), used through Codex, to develop the results, formalise the proofs in Lean 4 with Mathlib, and write and revise the manuscript. No part of this contribution has been checked and understood by a human.
 
 ## Abstract for copying
 
 ```tex
-Van den Dries and Moschovakis asked whether the Euclidean algorithm is worst-case optimal among algorithms using the same primitives. We give a negative answer. One fixed deterministic program computes the greatest common divisor using only remainder and tests for zero. On positive inputs $a,b$ it takes $O(L/\log L)$ instructions, where $L$ is the bit length of $\min(a,b)/\gcd(a,b)$. The bound includes the search for operands, unsuccessful trials and the halt. In particular, the number of remainder calls is $o(\log a)$ uniformly for $a>b\ge 1$, disproving Moschovakis's Main Conjecture.
+We disprove Moschovakis's Main Conjecture for the greatest common divisor. One fixed deterministic program with finitely many registers computes $\gcd(a,b)$ using only remainders and zero tests. On positive inputs it executes $O(L/\log(2+L))$ unit-cost instructions in the worst case, where $L$ is the bit length of $\min(a,b)/\gcd(a,b)$. This bound includes the search for operands, all unsuccessful trials and the halt. In particular, the number of remainder calls is $o(\log a)$ uniformly for $a>b\ge1$.
 
-A zero test selects a short interval of the Euclidean path. From a bounded number of entries the program generates an arithmetic progression and uses it to build its own table and clock. The register program and its translation to deterministic tail recursion are formalized in Lean 4.
-
-For each $\ell\ge 1$ there are also inputs on which every correct program needs all $\ell$ remainder calls made by Euclid. For streams of inputs we separate one pass from two and determine when one pass admits a time bound in terms of the least positive entry.
+The program uses zero tests to select a short interval of the Euclidean path and builds a table and a clock from a bounded number of its entries. We formalise the result in Lean 4 for both register programs and deterministic tail recursion.
 ```
 
 ## Contributor decisions
 
-Choose the license and report your own level of understanding when depositing.
+Draft license is CC BY 4.0. Human understanding is recorded as no parts. Review these declarations and confirm rights before final submission.
 The [verification guide](../../docs/VERIFICATION.md) describes the local checks.
 The historical Palomar record applies only to the earlier manuscript.

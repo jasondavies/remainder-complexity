@@ -42,39 +42,37 @@
 \newcommand{\ph}{\varphi}
 \newcommand{\eqz}{\mathrm{eq}_0}
 \newcommand{\bitlen}{\operatorname{bits}}
+\newcommand{\proofsource}[2]{\href{https://github.com/jasondavies/remainder-complexity/blob/6fcafccda07126e9d1d32d9be227937b0f6e31e7/#1}{#2}}
 \newcommand{\seed}{\mathcal A}
 \title{\bfseries The Euclidean Algorithm\\Is Not Optimal Among Its Peers}
-\author{\href{https://orcid.org/0009-0009-2264-445X}{Jason Davies}}
+\author{Jason Davies\thanks{\href{mailto:jason@jasondavies.com}{\nolinkurl{jason@jasondavies.com}}}}
 \date{13 December 2026}
 \begin{document}
 \maketitle
+\vspace{-2em}
 \begin{abstract}
-Van den Dries and Moschovakis asked whether the Euclidean
-algorithm is worst-case optimal among algorithms using the
-same primitives. We give a negative answer. One fixed deterministic
-program computes the greatest common divisor using only remainder
-and tests for zero. On positive inputs $a,b$ it takes
-$O(L/\log L)$ instructions, where $L$ is the bit length of
-$\min(a,b)/\gcd(a,b)$. The bound includes the search for operands,
-unsuccessful trials and the halt. In particular, the number of
-remainder calls is $o(\log a)$ uniformly for $a>b\ge 1$,
-disproving Moschovakis's Main Conjecture.
+We disprove Moschovakis's Main Conjecture for the greatest common
+divisor. One fixed deterministic program with finitely many registers
+computes $\gcd(a,b)$ using only remainders and zero tests. On positive
+inputs it executes $O(L/\log(2+L))$ unit-cost instructions in the
+worst case, where $L$ is the bit length of $\min(a,b)/\gcd(a,b)$.
+This bound includes the search for operands, all unsuccessful
+trials and the halt. In particular,
+the number of remainder calls is $o(\log a)$ uniformly for $a>b\ge1$.
 
-A zero test selects a short interval of the Euclidean path.
-From a bounded number of entries the program generates an
-arithmetic progression and uses it to build its own table and
-clock. The register program and its translation to deterministic
-tail recursion are formalized in Lean 4.
-
-For each $\ell\ge 1$ there are also inputs on which every correct
-program needs all $\ell$ remainder calls made by Euclid. For
-streams of inputs we separate one pass from two and determine
-when one pass admits a time bound in terms of the least positive
-entry.
+The program uses zero tests to select a short interval of the
+Euclidean path and builds a table and a clock from a bounded
+number of its entries. We formalise the result in Lean 4 for both
+register programs and deterministic tail recursion.
 \end{abstract}
 
 {\small\noindent\textit{2020 Mathematics Subject Classification.} 03D15, 11A05, 68Q17, 11Y16.\par
 \noindent\textit{Keywords.} Euclidean algorithm, greatest common divisor, remainder, intrinsic complexity.\par}
+
+\smallskip
+\noindent\textbf{AI disclosure.} The mathematical development, Lean
+proofs and manuscript were produced by AI under the author's direction.
+Section~\ref{sec:checks} describes the provenance and scope of verification.
 
 {\small\tableofcontents}
 
@@ -136,20 +134,26 @@ divisor, so the convention $a\rem 0=a$ of \cite[p.~391]{peers}
 leaves the program unchanged. The zero conditional of
 \cite[p.~394]{peers} suffices for every branch.
 
-The order in \eqref{eq:bits} matches the bound in \cite{earlier}
-for derivations that may choose any two earlier values freely.
-The program families there depend on a prescribed positive
-coefficient. Here a single finite program beats every positive
-coefficient for all sufficiently large first inputs.
+The earlier paper~\cite{earlier} left the Main Conjecture for
+algorithms open. It obtained the same order of growth as
+\eqref{eq:bits} for derivations whose operand choices may depend
+on the input. For each $\varepsilon>0$ it also gave a nondeterministic
+finite-register program that, on every input $a\ge b\ge1$, has a
+successful computation using at most $\varepsilon\log a+O_\varepsilon(1)$
+remainder calls. Here one fixed deterministic program works for every
+$\varepsilon>0$. Its entire execution, including operand search,
+failed trials and the halt, takes fewer than $\varepsilon\log a$
+instructions for all sufficiently large $a$, uniformly in $b\ge1$.
+
 A companion paper~\cite{packed} improves that unrestricted
 generation bound to $O(L\log\log L/(\log L)^2)$. A fixed
 program must also find the operands, keep the necessary values in
 finitely many registers and recognize the answer. The constants
 here are enormous. A matching lower bound in $L$ remains open.
 
-For inputs bounded by $N$, Bshouty~\cite{bshouty} obtained
+For inputs bounded by $N$, Bshouty~\cite[Theorem~i, p.~3]{bshouty} obtained
 $O(\log N/\log\log N)$ time on a random access machine with
-shifts and indirect addressing, as described in~\cite[p.~2]{earlier}.
+shifts and indirect addressing.
 Here the program must build and access its table with a fixed
 number of registers using only the two Euclidean primitives.
 
@@ -689,6 +693,47 @@ in the analysis. All physical registers are natural numbers.
 The initial values are integral by Section~\ref{sec:improve}.
 Thereafter each physical formula uses guarded remainders of
 integers, so the resulting encodings remain integral.
+
+Table~\ref{tab:representations} records what must be available when
+a layer or stage begins. The renewal step in the last row supplies
+the initial data for the first block.
+
+\begin{table}[htbp]
+\centering
+\caption{Register contents and invariants in Sections~\ref{sec:arithmetic}--\ref{sec:improve}.}
+\label{tab:representations}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{.12\linewidth}p{.405\linewidth}p{.425\linewidth}@{}}
+\toprule
+ & Stored values and bounds & Preparation and update \\
+\midrule
+Raw & $H+z$ with $|z|\le Z$.
+ & Start with the input pair at the opening center. Each layer
+ encodes its raw outputs at the next center. \\[3pt]
+Word & $H+u\omega(W)$ for both $W=V,V_-$, with $|u|\le B^2$.
+ Both registers are integral even for fractional $u$.
+ & Setup supplies constants. The opening conversion gives $1,y/x$.
+ A layer updates both encodings together. \\[3pt]
+Clock & Pairs of adjacent positive Fibonacci terms on each track,
+ including the masks in \eqref{eq:masks}.
+ & Setup or transfer supplies the pairs. Each layer moves every
+ track to $i-64\ge1$. \\[3pt]
+Main stage & Raw $u,v$ and words $\lambda u,\lambda v$ with
+ $0<v<u\le x$ and $1\le\lambda u\le D$.
+ & Start at $(x,y)$ with $\lambda=1/x$. Short combinations preserve
+ the gcd. A small enough positive $w$ triggers transfer. \\[3pt]
+Reader & The main stage supplies multiples of $w$ and combinations
+ of $c,w$ for $0<B^{64}w<x$. The scale is $Jw$.
+ & Recover $c\rem w$ without storing the full quotient. Return $w$
+ or complete the next main pair at its new center. \\[3pt]
+Renewal & Scaled copies of the list $\pi(x,y)$ of
+ Section~\ref{sec:improve}, all with the same $x>y\ge0$.
+ & Start with the opening list. Apply the same choices to every
+ copy to return the gcd or renew with a common smaller pair. \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 Write primes for the next index $i-64\ge1$. From $F_{j+2}\ge2F_j$
 for $j\ge1$ we have
@@ -2345,13 +2390,32 @@ and the least positive entry alone.
 
 \section{Checks and scope}\label{sec:checks}
 
+\paragraph{Provenance.}
+I initiated this investigation and directed GPT-6.3-Astra
+(OpenAI), used through Codex, to develop the results, formalise
+the proofs in Lean 4 with Mathlib, and write and revise the
+manuscript. No part of this contribution has been checked and
+understood by a human.
+
+\paragraph{Sources.}
+The Lean proofs, verification scripts and companion manuscripts
+are in \url{https://github.com/jasondavies/remainder-complexity}.
+For the proof sources used here see
+\href{https://github.com/jasondavies/remainder-complexity/tree/6fcafccda07126e9d1d32d9be227937b0f6e31e7}{revision \nolinkurl{6fcafcc}}.
+The \proofsource{docs/VERIFICATION.md}{verification guide} gives
+the build and replay commands. The development pins
+\proofsource{lean-toolchain}{Lean 4.35.0} and
+\proofsource{lake-manifest.json}{Mathlib revision \nolinkurl{56a0058}}.
+The \proofsource{docs/CLAIMS.md}{claim index} maps numbered results
+to Lean declarations and identifies the written proofs in the appendix.
+
 \paragraph{What the formal statements say.}
 The accompanying \texttt{remainder-complexity} library uses
 Lean 4 \cite{lean} and Mathlib \cite{mathlib}.
 All names below are in the \texttt{ShortGCD} namespace.
 
 The theorem \path{Acceleration.counterexample} in
-\path{Acceleration/Main.lean} quantifies first over the register
+\proofsource{ShortGCD/Acceleration/Main.lean}{\texttt{Acceleration/Main.lean}} quantifies first over the register
 count and the program, then over all inputs and speed parameters. The program is deterministic.
 Every run from the two input registers, with arbitrary initial values
 elsewhere, returns the gcd within the instruction bound. The time
@@ -2361,10 +2425,10 @@ The theorem gives a finite exceptional set for every positive
 coefficient of $\log a$, even with a non-strict inequality.
 
 The self-contained statement \texttt{Primitive.FastGCD} in
-\texttt{Primitive.lean} imports only Mathlib. Reading an uninitialised
+\proofsource{ShortGCD/Primitive.lean}{\texttt{Primitive.lean}} imports only Mathlib. Reading an uninitialised
 register or using a zero divisor gives no result. The function
 \texttt{run} takes a time budget inaccessible to the program.
-The theorem \texttt{Acceleration.primitive\_counterexample} proves
+The theorem \proofsource{ShortGCD/Acceleration/Primitive.lean}{\texttt{Acceleration.primitive\_counterexample}} proves
 this statement via Corollary~\ref{cor:copies}, formalised in
 \texttt{NoCopies.lean}.
 
@@ -2478,10 +2542,11 @@ NanoDa and \texttt{con-ron} in verified mode.
 
 Two finite checks in the \path{scripts} directory accompany the proofs.
 \path{check_greedy_probe.py} and \path{check_seeded_gcd.py} test
-misleading zeroes in the scan and arithmetic using physical remainders. The scan check counts intervals through
-level five and also through level four. In Lean the last offer
-is made at level five and the loop stops on entering level four. In the renewal example, 678 requested
-entries of the opening list are generated from two Fibonacci inputs.
+misleading zeroes in the scan and arithmetic using physical remainders.
+The scan check counts intervals through levels five and four
+separately. In Lean the last offer is made at level five and the
+loop stops on entering level four. In the renewal example, two
+Fibonacci inputs generate 678 entries of the opening list.
 The test replays two successive reductions along selected branches,
 including operations on the multipliers.
 
@@ -2726,8 +2791,6 @@ for these scales when $S$ is large and $\sum_T D_T\le S$, the
 expected cost of all subsequent scales is $O(\Phi(S))$.
 \end{proof}
 
-\paragraph{Provenance.} This work was done by GPT-6.3-Astra under my direction.
-
 \begingroup
 \small\raggedright
 \begin{thebibliography}{99}
@@ -2750,18 +2813,18 @@ Preprint, October 2026.
 \bibitem{packed} J.~Davies.
 \emph{Shorter remainder derivations by extracting small prime factors}.
 Companion manuscript, December 2026.
-\texttt{paper/packed-divisors.tex}.
+\proofsource{paper/packed-divisors.pdf}{PDF}.
 \bibitem{fixed} The \texttt{remainder-complexity} project.
 \emph{Sublogarithmic gcd with a fixed number of registers}.
 Companion research draft.
-\texttt{paper/fixed-register-gcd.tex}.
+\proofsource{paper/fixed-register-gcd.pdf}{PDF}.
 \bibitem{lucas} The \texttt{remainder-complexity} project.
 \emph{A deterministic remainder algorithm for Fibonacci and Lucas pairs}.
 Companion research draft.
-\texttt{paper/lucas-gcd.tex}.
+\proofsource{paper/lucas-gcd.pdf}{PDF}.
 \bibitem{cert} The \texttt{remainder-complexity} project.
 \emph{The exact cost of certifying a greatest common divisor}.
-Companion research draft, \texttt{paper/remainder-certificates.tex}.
+Companion research draft. \proofsource{paper/remainder-certificates.pdf}{PDF}.
 \bibitem{mosch} Y.~N. Moschovakis.
 \emph{Abstract Recursion and Intrinsic Complexity}. Cambridge University
 Press and Association for Symbolic Logic, 2019.

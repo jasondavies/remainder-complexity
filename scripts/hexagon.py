@@ -12,7 +12,7 @@ from papers import PAPERS, RECORD, audit_source, compile_one, digest
 OUTPUT = Path("submission/hexagon")
 AUTHOR = "Jason Davies"
 ORCID = "0009-0009-2264-445X"
-PROVENANCE = "This work was done by GPT-6.3-Astra under my direction."
+EMAIL = "jason@jasondavies.com"
 TAGS = {
     "seeded-gcd": ("math.LO", "cs.CC", "cs.LO", "math.NT"),
     "packed-divisors": ("cs.CC", "math.NT", "math.LO"),
@@ -32,9 +32,13 @@ def author_sheet(tag, text):
     require(" ".join(printed.replace("\\\\", " ").split()) == title, f"Check the title of {tag}")
     require(field(text, r"pdfauthor=\{([^}]+)\}") == AUTHOR, f"Check the author of {tag}")
     byline = r"\author{\href{https://orcid.org/" + ORCID + "}{" + AUTHOR + "}}"
-    require(text.count(byline) == 1, f"Check the ORCID in {tag}")
-    require(text.count(r"\paragraph{Provenance.} " + PROVENANCE) == 1,
-            f"Check the disclosure in {tag}")
+    if tag == "seeded-gcd":
+        footnote = r"\thanks{\href{mailto:" + EMAIL + r"}{\nolinkurl{" + EMAIL + "}}}"
+        byline = r"\author{" + AUTHOR + footnote + "}"
+    require(text.count(byline) == 1, f"Check the byline in {tag}")
+    provenance = " ".join(field(text, r"\\paragraph\{Provenance\.\}\s*(.*?)\n\n").split())
+    require("GPT-6.3-Astra" in provenance and "\\" not in provenance,
+            f"Check the plain-text disclosure in {tag}")
     require("Research draft" not in text and "For review" not in text,
             f"Review the running heads of {tag}")
     msc = field(text, r"\\textit\{2020 Mathematics Subject Classification\.\} ([^\.]+)\.")
@@ -45,6 +49,12 @@ def author_sheet(tag, text):
     require(abstract.count("$") % 2 == 0 and all(cmd not in abstract for cmd in
             (r"\ref", r"\cite", r"\begin", r"\input")), f"Check the abstract for {tag}")
     subjects = TAGS[tag]
+    decisions = "Choose the license and report your own level of understanding when depositing."
+    if tag == "seeded-gcd":
+        require("No part of this contribution has been checked and understood by a human."
+                in provenance, "Review human understanding for the seeded-gcd draft.")
+        decisions = ("Draft license is CC BY 4.0. Human understanding is recorded as no parts. "
+                     "Review these declarations and confirm rights before final submission.")
     return f"""# {title}
 
 [Upload {tag}.tex](../../paper/{tag}.tex) · [Preview](../../paper/{tag}.pdf) · [Deposit guide](README.md)
@@ -65,7 +75,7 @@ def author_sheet(tag, text):
 
 ## Provenance statement
 
-{PROVENANCE}
+{provenance}
 
 ## Abstract for copying
 
@@ -75,7 +85,7 @@ def author_sheet(tag, text):
 
 ## Contributor decisions
 
-Choose the license and report your own level of understanding when depositing.
+{decisions}
 The [verification guide](../../docs/VERIFICATION.md) describes the local checks.
 The historical Palomar record applies only to the earlier manuscript.
 """
